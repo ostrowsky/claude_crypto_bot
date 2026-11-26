@@ -626,9 +626,14 @@ start_rl_worker_bg.ps1   — запуск только RL worker
 
 ### Остановка
 ```
-stop_bot_bg.ps1          — остановка бота (по PID из .runtime/bot_bg.json)
+stop_bot_bg.ps1          — остановка только бота: pyembed python с bot.py и его обёртка bot_bg_runner.cmd
 stop_rl_headless.bat     — остановка RL worker (по PID из .runtime/rl_worker_bg.json)
 ```
+**До 26.11.2026 `stop_bot_bg.ps1` останавливал ВСЕ процессы `pyembed\python.exe`.** В их числе были
+задачи трейдера (executor, FC-DEMO в `run_shadow.cmd`, wide scan, recorder), RL worker и пайплайн, так что
+`restart_bot.bat` мог оборвать двуногий ордер на демо-счёте посередине. Теперь скрипт сверяет командную
+строку каждого процесса, включая PID из pid-файла, с `bot.py` и никогда не трогает `gpt_crypto_bot`. В
+конце он печатает, что оставил работать. Спека: `docs/specs/features/stop-bot-scope-1126-spec.md`.
 
 ### Python
 - Бот использует **встроенный Python:** `pyembed\python.exe`

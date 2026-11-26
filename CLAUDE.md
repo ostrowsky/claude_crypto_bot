@@ -506,9 +506,14 @@ start_rl_worker_bg.ps1   - RL worker only
 
 ### Stop
 ```
-stop_bot_bg.ps1          - stop bot (PID from .runtime/bot_bg.json)
+stop_bot_bg.ps1          - stop the bot only: pyembed python running bot.py, plus its bot_bg_runner.cmd wrapper
 stop_rl_headless.bat     - stop RL worker (PID from .runtime/rl_worker_bg.json)
 ```
+**Until 2026-11-26 `stop_bot_bg.ps1` stopped EVERY `pyembed\python.exe` process.** That included the
+trader's tasks (executor, FC-DEMO in `run_shadow.cmd`, wide scan, recorder), the RL worker and the
+pipeline, so `restart_bot.bat` could cut a two-leg demo order in half. Now it checks each command line,
+and pid-file PIDs too, against `bot.py`, and never touches `gpt_crypto_bot`. It prints what it left
+running. Spec: `docs/specs/features/stop-bot-scope-1126-spec.md`.
 
 ### Python / cwd
 - Bot uses **embedded Python:** `pyembed\python.exe`.
