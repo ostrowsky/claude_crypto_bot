@@ -1190,6 +1190,31 @@ rocket-days −0.04 pp [−0.36, +0.25], all −0.044 pp [−0.082, −0.006], m
 not accepted. Do not re-test σ̂/HAR/GARCH buffers on 15m data. Spec:
 `docs/specs/features/sigma-trail-1005-spec.md`.
 
+### correlation_guard: swap / confirmed cluster / prune choice — REFUTED (2026-11-26)
+
+Trigger SEI 11-26: blocked at 00:32 because ENS took the cluster slot a minute earlier. At 10:01 the
+prune of a 6-member cluster cut SEI at +1.89%; the exit message read "ATR-трейл пробит".
+Pre-registered (commit 282c9bc), 07-07..11-23, 351 winner-days, 2 773 blocked bars. Cluster
+reconstruction valid (92% reach the cap, 79% logged names match).
+- **H1 swap** (the blocked candidate replaces the member furthest below entry if stronger on the day):
+  goal −0.13 / −0.92 pp, refuted. Post-hoc (the replay holds 3× the bot's real hold, so the cascade
+  was inflated): at best +0.78 [0.00, +1.87] from **3 of 351** days, and it cuts 3–5 winner-day legs.
+- **H2 confirmed cluster** (admit a 3rd member when all members are ≥ +1%): reaches 0 winner-days. In
+  the live cap-3 window it would keep 11 relaxed trades at −1.40% vs −0.77% dropped. Refuted.
+- **H3 prune**: removing it loses ~1 pp per pruned leg (per trade −0.017 [−0.026, −0.007]); pruning
+  the lowest-P&L leg changes nothing measurable. Prune kept.
+
+The early winners the guard blocks look like the rest at the block. Do not re-test swap,
+confirmed-cluster or prune-choice variants on price state.
+
+Open defects, no behaviour change:
+- `CORR_GUARD_THRESHOLD_BULL` / `_BEAR` are dead: the flags are read from `state`, which nothing
+  sets. Live is always 0.65.
+- A prune exit is labelled as an ATR-trail exit, and EX1 counts it as `atr_trail`.
+- Entry counts direct neighbours, while prune counts single-linkage clusters.
+
+Spec: `docs/specs/features/corr-guard-swap-1126-spec.md`.
+
 ### correlation_guard cluster cap 2 → 3 — ROLLED BACK to 2 (2026-11-18)
 
 Live 2026-10-16..11-18, operator-approved after the compromise test below. The cap

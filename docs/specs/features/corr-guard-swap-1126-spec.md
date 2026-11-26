@@ -144,3 +144,75 @@ would-prune-instead) with a pre-registered live readout; live behaviour only by 
 - Recomputed rho uses spot/futures history from the stores; the bot fetches futures first. Validity is
   checked against the logged member names.
 - The cap-3 window has been seen (readout CORR-CAP3); the H2 split by leg state has not.
+
+## Results — pre-registered run (2026-11-26, after commit 282c9bc)
+
+`docs/audit/results/CORR_SWAP_1126.json`. Period 07-07 .. 11-23: 3 061 bot trades (replayed; 50
+prune-truncated; 0 censored), 2 773 guard-blocked bars, 50 logged prunes, p = 0.805. Current set: mean
+−0.185%, max drawdown −986.5, worst day −94.8, 9.40% of 351 winner-days entered before the crossing.
+
+**Reconstruction validity: OK.** The recomputed cluster reaches the cap on 92.2% of blocked bars; all
+logged member names are recomputed members on 79.2% (bound 70%).
+
+| arm | changes | added / swapped-in trades | goal Δ pp [CI] | per trade [CI] | max DD / worst day | verdict |
+|---|---|---|---|---|---|---|
+| H1a swap, margin 0 | 114 swaps, 22 overlay admits, 234 real trades removed by the path | +0.140% (n=136) | −0.13 [−1.56, +1.36] | −0.014 [−0.068, +0.040] | −931 (−6%) / −94.8 | **refuted** (goal ≤ 0) |
+| H1b swap, margin +2 pp | 75 swaps, 16 admits, 159 removed | +0.049% (n=91) | −0.92 [−2.06, +0.00] | −0.009 [−0.048, +0.032] | −975 / −91.2 | **refuted** (goal ≤ 0) |
+| H2 confirmed cluster | 58 admits, 105 removed | +0.407% (n=58) | −0.46 [−1.15, +0.00] | −0.039 [−0.089, +0.006] | −977 / −94.8 | **refuted** (goal ≤ 0; live check FAIL) |
+| H3a no prune | 50 restored | — | capture +2.69 [−5.00, +15.75] | −0.017 [−0.026, −0.007] | −1031 (+4.5%) / −94.8 | inconclusive |
+| H3b prune by P&L | 16 switched (25 same leg) | — | capture +2.69 [−5.00, +14.08] | −0.002 [−0.010, +0.009] | −986 / −94.8 | inconclusive (16 < 30 units) |
+
+Intervals: H1, H3 97.5%; H2 95%. Victims on winner-days: H1a 1 (−4.8 pp), H1b 3 (−31.1 pp).
+
+**H2 live check (cap-3 window, realized P&L): FAIL.** Of 132 relaxed trades the H2 rule keeps 11
+(mean −1.40%) and drops 121 (mean −0.77%); rest −0.64%. Worst day −29.6 vs −26.8 (+10.4%, bound 10%).
+A cluster whose members are in profit does NOT pick the better extra entries — the opposite on this
+(small) sample. **H2 is refuted and does not explain the clustered losses.**
+
+**H3.** Restoring the pruned legs to their full replayed trades loses −52.1 pp over 50 prunes
+(−1.04 pp per prune; per trade −0.017 [−0.026, −0.007]): on average the prune cuts legs that would have
+given back more. Picking the lowest-P&L leg instead changes 16 prunes and nothing measurable. Prune is
+kept as is; the SEI 11-26 cut is not typical.
+
+**Defect of the instrument found after the run (TH-13, disclosed).** The replay holds a position a
+median 7.7 h (mean 13.4 h) against the bot's real 2.5 h (mean 3.9 h); 65% of replays hold longer. A
+counterfactual position therefore occupies its cluster slot ~3x longer than the bot would, and the
+cascade (real entries blocked by it: 175 in H1a) is inflated. The goal Δ of H1 and H2 is biased DOWN.
+The pre-registered verdicts stand; the sensitivity below is post-hoc and cannot overturn them.
+
+## Sensitivity — post-hoc, after the run (`--occupancy median|none`)
+
+`CORR_SWAP_1126_sens_median.json`, `CORR_SWAP_1126_sens_none.json`. A counterfactual position holds its
+slot for the bot's median real hold (15m 2.0 h, 1h 5.0 h), or there is no cascade at all (the parents'
+p-only model, an upper bound for the goal).
+
+| arm | occupancy | goal Δ pp [CI] | reach: winner-days with an eligible bar before the crossing | per trade | victims on winner-days (capture) | would-be verdict |
+|---|---|---|---|---|---|---|
+| H1a | median | +0.78 [+0.00, +1.87] | **3 of 351** | −0.029 [−0.089, +0.023] | 5 (−102.8 pp) | inconclusive |
+| H1a | none | +0.78 [+0.00, +1.87] | 3 of 351 | −0.001 [−0.049, +0.041] | 3 (−76.6 pp) | inconclusive |
+| H1b | median / none | +0.00 | **0** | −0.002 / −0.001 | 3 (−24.4 pp) | refuted |
+| H2 | median / none | +0.00 | **0** | −0.025 / +0.012 | — | refuted |
+
+**Reading.**
+- The occupancy bias moves the sign of H1a's goal, not the conclusion: at best +0.78 pp from 3 days,
+  lower bound 0, while the swaps cut 3–5 legs that were themselves on winner-days (−77 to −103 pp of
+  capture, goal 3). Swapped-in trades are better than the average trade (+0.24 to +0.36% vs −0.185%), so
+  the swap is a mild P&L idea, not a goal idea.
+- H1b and H2 never reach a winner-day before its crossing. A blocked early winner is rarely stronger on
+  the day than a losing leg by 2 pp, and its cluster is rarely in profit: the early winners the guard
+  blocks look like the rest at the moment of the block.
+- **Conclusion.** Re-choosing WHO the guard admits or cuts, with the state available at the block
+  (leg P&L, day return), does not recover the early winner-days the guard costs (+2.8 pp with the guard
+  off). The cost is the same detection problem as the late entries (`late-entry-0930`): at the moment of
+  the block, nothing in price separates the early winner from the others. Do not re-test swap /
+  confirmed-cluster / prune-choice variants on price state; the prune stays as is (it saves ~1 pp per
+  pruned leg).
+
+## Open defects (not fixed here, no behaviour change)
+
+1. Dead thresholds: `CORR_GUARD_THRESHOLD_BULL` / `_BEAR` never apply (flags read from `state`, set in
+   `config._bull_day_active`). Live = 0.65 always.
+2. A prune exit is reported as "ATR-трейл пробит" in Telegram and in the `exit` event, and EX1
+   (`_backtest_ex1_realized_potential.py`) counts it as `atr_trail` — 50 such exits in this period.
+3. Entry counts direct neighbours, prune counts single-linkage clusters; a cluster can grow past the cap
+   through entries (6 members on 2026-11-26) and is then pruned.

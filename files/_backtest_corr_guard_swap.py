@@ -42,6 +42,12 @@ CROSS = 0.025
 H1 = timedelta(hours=1)
 M15 = timedelta(minutes=15)
 RESULT = HERE.parent / "docs" / "audit" / "results" / "CORR_SWAP_1126.json"
+# How long a counterfactual (swapped-in / admitted) position holds its cluster slot.
+#   replay  -- until its replayed exit: the PRE-REGISTERED run.
+#   median  -- POST-HOC SENSITIVITY (added after the run): the bot's median real hold for that tf;
+#              the replay holds ~3x longer than the bot (median 7.7 h vs 2.5 h), inflating the cascade.
+#   none    -- POST-HOC SENSITIVITY: no cascade at all (upper bound, the parents' p-only model).
+OCCUPANCY = "replay"
 
 
 # ----------------------------------------------------------------------------- pure rules ---
@@ -361,6 +367,12 @@ def main():
     positions = collections.defaultdict(list)
     for x in trades:
         positions[x["sym"]].append((x["t"], x["t_exit"] or end + timedelta(days=2)))
+    med_hold = {}
+    for tf_ in ("15m", "1h"):
+        hs = sorted(x["t_exit"] - x["t"] for x in trades if x["t_exit"] and x["tf"] == tf_)
+        med_hold[tf_] = hs[len(hs) // 2] if hs else timedelta(hours=2)
+    print("occupancy of counterfactual positions: %s (bot median real hold 15m %s, 1h %s)"
+          % (OCCUPANCY, med_hold["15m"], med_hold["1h"]))
     prunes = [e for e in prunes if e["_dt"] < end]
     relaxed = [e for e in relaxed if e["_dt"] < end]
 
@@ -468,6 +480,8 @@ def main():
             if kind == "E":
                 x = obj
                 s = x["sym"]
+                if OCCUPANCY == "none":
+                    continue
                 if s in added and t < added[s]:
                     removed_trades.add(x["id"]); stats["removed_held_virtual"] += 1
                 elif s in cool and t < cool[s] and not (s in removed and t < removed[s]):
@@ -507,7 +521,7 @@ def main():
             mem = members(c, o_ovl, rf)
             cap = cap_at(t)
             action, victim = None, None
-            if (added or removed) and len(mem) < cap and \
+            if OCCUPANCY != "none" and (added or removed) and len(mem) < cap and \
                     len(members(c, open_at(t, positions, {}, {}) - {c}, rf)) >= cap:
                 action = "admit_overlay"     # blocked for real, free on the counterfactual path
             elif arm in H1_MARGIN:
@@ -550,8 +564,9 @@ def main():
             else:
                 units.append((r[1], 1, [(day, r[1])], action))
             stats[action] += 1
-            added[c] = r[2]
-            cool[c] = r[2] + GV.STEP.get(tf, M15) * cooldown_n
+            occ_end = r[2] if OCCUPANCY == "replay" else min(r[2], e["_bo"] + med_hold.get(tf, med_hold["15m"]))
+            added[c] = occ_end
+            cool[c] = occ_end + GV.STEP.get(tf, M15) * cooldown_n
             if pre:
                 eligible[(c, day)] += 1
         return units, eligible, removed_trades, stats, victims_w
@@ -575,6 +590,9 @@ def main():
                 k = eligible.get((sym, day), 0)
                 contrib.append(1 - (1 - p) ** k if k else 0.0)
         gpt = 100 * sum(contrib) / n
+        print("  goal parts: expected days gained %.2f (over %d days with eligible bars), days lost %d (x p = %.2f)"
+              % (sum(c for c in contrib if c > 0), sum(1 for c in contrib if c > 0),
+                 sum(1 for c in contrib if c < 0), -sum(c for c in contrib if c < 0)))
         alpha = (1 - ci) / 2
         gb = sorted(100 * sum(rnd.choices(contrib, k=n)) / n for _ in range(BOOT))
         glo, ghi = gb[int(alpha * BOOT)], gb[int((1 - alpha) * BOOT) - 1]
@@ -741,10 +759,15 @@ def main():
         results["arms"][arm] = {"units": len(units), "stats": dict(stats), "capture": [cpt, clo, chi],
                                 "per_trade": [tpt, tlo, thi], "max_dd": [dd_new, dd_cur],
                                 "worst_day": [worst_new, worst_cur], "month_share": ms, "verdict": vv}
-    RESULT.parent.mkdir(parents=True, exist_ok=True)
-    RESULT.write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
-    print("\nresults -> %s" % RESULT)
+    out = RESULT if OCCUPANCY == "replay" else RESULT.with_name("CORR_SWAP_1126_sens_%s.json" % OCCUPANCY)
+    results["occupancy"] = OCCUPANCY
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
+    print("\nresults -> %s" % out)
 
 
 if __name__ == "__main__":
+    if "--occupancy" in sys.argv:
+        OCCUPANCY = sys.argv[sys.argv.index("--occupancy") + 1]
+        assert OCCUPANCY in ("replay", "median", "none"), OCCUPANCY
     main()

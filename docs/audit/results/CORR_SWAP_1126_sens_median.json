@@ -1,0 +1,225 @@
+{
+ "spec": "corr-guard-swap-1126",
+ "period": [
+  "2026-07-07",
+  "2026-11-24"
+ ],
+ "p": 0.8046007403490217,
+ "K": 2.0,
+ "n_trades": 3061,
+ "n_blocks": 2773,
+ "n_prunes": 50,
+ "validity": {
+  "reach_cap": 0.9217454020915975,
+  "names": 0.7919221060223585,
+  "n": 2773,
+  "valid": true
+ },
+ "current": {
+  "mean": -0.1853750400609966,
+  "max_dd": -986.5292079369768,
+  "worst_day": -94.75096019671955
+ },
+ "winner_days": 351,
+ "arms": {
+  "H1a": {
+   "units": 284,
+   "kinds": {
+    "swap": 125,
+    "removed": 131,
+    "admit_overlay": 28
+   },
+   "stats": {
+    "kept_blocked": 2497,
+    "swap": 125,
+    "removed_cascade": 77,
+    "busy": 68,
+    "removed_held_virtual": 26,
+    "removed_cooldown": 28,
+    "admit_overlay": 28,
+    "cooldown": 52,
+    "victim_replay_over": 3
+   },
+   "goal": [
+    0.7772760680925132,
+    0.0,
+    1.8733662439647065
+   ],
+   "goal_now": 9.401709401709402,
+   "per_trade": [
+    -0.029123915219043645,
+    -0.0894382935211055,
+    0.022879188091522007
+   ],
+   "max_dd": [
+    -984.7177691109758,
+    -986.5292079369768
+   ],
+   "worst_day": [
+    -94.75096019671955,
+    -94.75096019671955
+   ],
+   "month_share": 1.0,
+   "victims_winner_days": [
+    5,
+    -102.82934937049157
+   ],
+   "verdict": "inconclusive"
+  },
+  "H1b": {
+   "units": 194,
+   "kinds": {
+    "swap": 71,
+    "admit_overlay": 35,
+    "removed": 88
+   },
+   "stats": {
+    "kept_blocked": 2591,
+    "swap": 71,
+    "admit_overlay": 35,
+    "busy": 46,
+    "removed_held_virtual": 24,
+    "removed_cascade": 46,
+    "cooldown": 30,
+    "removed_cooldown": 18
+   },
+   "goal": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "goal_now": 9.401709401709402,
+   "per_trade": [
+    -0.0022599996016743618,
+    -0.03488911536839173,
+    0.029930518720805377
+   ],
+   "max_dd": [
+    -997.2096412128853,
+    -986.5292079369768
+   ],
+   "worst_day": [
+    -94.75096019671955,
+    -94.75096019671955
+   ],
+   "month_share": 1.0,
+   "victims_winner_days": [
+    3,
+    -24.379490667060157
+   ],
+   "verdict": "refuted"
+  },
+  "H2": {
+   "units": 131,
+   "kinds": {
+    "admit_h2": 62,
+    "removed": 69
+   },
+   "stats": {
+    "kept_blocked": 2105,
+    "admit_h2": 62,
+    "busy": 21,
+    "removed_cascade": 37,
+    "removed_cooldown": 10,
+    "removed_held_virtual": 22,
+    "cooldown": 15
+   },
+   "goal": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "goal_now": 9.401709401709402,
+   "per_trade": [
+    -0.024868721498469,
+    -0.07424004647813888,
+    0.017623560106848707
+   ],
+   "max_dd": [
+    -981.4617222954101,
+    -986.5292079369768
+   ],
+   "worst_day": [
+    -94.75096019671955,
+    -94.75096019671955
+   ],
+   "month_share": 1.0,
+   "victims_winner_days": null,
+   "verdict": "refuted"
+  },
+  "H3a": {
+   "units": 50,
+   "stats": {
+    "restored": 50
+   },
+   "capture": [
+    2.686826555439692,
+    -5.000000000000016,
+    15.747306221758784
+   ],
+   "per_trade": [
+    -0.017016863930962935,
+    -0.025472369025279107,
+    -0.006699540580820527
+   ],
+   "max_dd": [
+    -1030.4501530309858,
+    -986.5292079369768
+   ],
+   "worst_day": [
+    -94.75096019671955,
+    -94.75096019671955
+   ],
+   "month_share": 0.8,
+   "verdict": "inconclusive"
+  },
+  "H3b": {
+   "units": 16,
+   "stats": {
+    "other_over": 9,
+    "same_leg": 25,
+    "switched": 16
+   },
+   "capture": [
+    2.686826555439692,
+    -5.000000000000016,
+    14.080639555092112
+   ],
+   "per_trade": [
+    -0.0016839006147977321,
+    -0.01036988945765949,
+    0.008800825775626957
+   ],
+   "max_dd": [
+    -986.339534796728,
+    -986.5292079369768
+   ],
+   "worst_day": [
+    -94.75096019671955,
+    -94.75096019671955
+   ],
+   "month_share": 1.0,
+   "verdict": "inconclusive"
+  }
+ },
+ "H2_live_cap3": {
+  "kept": 11,
+  "dropped": 121,
+  "kept_mean": -1.3957272727272725,
+  "dropped_mean": -0.7683388429752065,
+  "per_trade": [
+   -0.022046651012450957,
+   -0.06554998478062352
+  ],
+  "max_dd": [
+   -249.63999999999996,
+   -234.287
+  ],
+  "worst_day": [
+   -29.635000000000005,
+   -26.800000000000004
+  ],
+  "pass": false
+ },
+ "occupancy": "median"
+}

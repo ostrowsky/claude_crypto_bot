@@ -23,6 +23,11 @@ class TestPreRegistration(unittest.TestCase):
         self.assertEqual(X.RHO_1H_CLOSED, 47)
         self.assertEqual(X.VALIDITY_MIN, 0.70)
 
+    def test_occupancy_default_is_the_pre_registered_replay(self):
+        # median / none are post-hoc sensitivities added after the run (spec: Sensitivity)
+        self.assertEqual(X.OCCUPANCY, "replay")
+        self.assertEqual(X.RESULT.name, "CORR_SWAP_1126.json")
+
     def test_cap3_window(self):
         self.assertFalse(X.in_cap3_window(datetime(2026, 10, 16, 23, tzinfo=timezone.utc)))
         self.assertTrue(X.in_cap3_window(datetime(2026, 10, 17, 0, tzinfo=timezone.utc)))
