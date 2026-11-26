@@ -218,6 +218,10 @@ def exit_class(r: str) -> str:
     r = str(r or "")
     if r.startswith("режим лидера"):
         return "leader mode"
+    if r.startswith("corr_guard prune"):          # forced-exit-label-1126-spec.md
+        return "corr prune"
+    if r.startswith("portfolio rotation"):
+        return "portfolio rotation"
     if "WEAK" in r:
         return "WEAK: " + ("RSI divergence" if "RSI" in r else "volume exhaustion" if "объём" in r
                            else "EMA fan" if "EMA-веер" in r else "other")

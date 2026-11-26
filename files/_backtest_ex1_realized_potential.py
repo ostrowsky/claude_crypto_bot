@@ -118,6 +118,27 @@ else:
     USE_ZIGZAG = False
 
 
+def classify_exit_reason(reason: str) -> str:
+    """Coarse exit class. Forced exits (prune / rotation) come first: until 2026-11-26 they were
+    logged as "ATR-трейл пробит" and counted as atr_trail (forced-exit-label-1126-spec.md)."""
+    r_lower = str(reason or "").lower()
+    if r_lower.startswith("corr_guard prune"):
+        return "corr_prune"
+    if r_lower.startswith("portfolio rotation"):
+        return "rotation"
+    if "atr" in r_lower or "трейл" in r_lower or "trail" in r_lower:
+        return "atr_trail"
+    if "max_hold" in r_lower or "время" in r_lower or "лимит" in r_lower:
+        return "time_max_hold"
+    if "ema20" in r_lower or "ema 20" in r_lower:
+        return "ema20_weakness"
+    if "rsi" in r_lower:
+        return "rsi"
+    if "macd" in r_lower:
+        return "macd"
+    return "other"
+
+
 def _normalize_pct(v):
     """eod_return_pct in dataset is sometimes decimal, sometimes %.
     Heuristic: if abs > 5 -> already in %; else multiply by 100.
@@ -187,20 +208,7 @@ with io.open(ROOT/"files"/"bot_events.jsonl", encoding="utf-8") as f:
             if ent["price"] <= 0 or ex_p <= 0: continue
             pnl_pct = (ex_p - ent["price"]) / ent["price"] * 100
             reason = (e.get("reason") or "")
-            # Classify exit reason coarsely
-            r_lower = reason.lower()
-            if "atr" in r_lower or "трейл" in r_lower or "trail" in r_lower:
-                exit_class = "atr_trail"
-            elif "max_hold" in r_lower or "время" in r_lower or "лимит" in r_lower:
-                exit_class = "time_max_hold"
-            elif "ema20" in r_lower or "ema 20" in r_lower:
-                exit_class = "ema20_weakness"
-            elif "rsi" in r_lower:
-                exit_class = "rsi"
-            elif "macd" in r_lower:
-                exit_class = "macd"
-            else:
-                exit_class = "other"
+            exit_class = classify_exit_reason(reason)
             # Phase D: try ZigZag potential first if cache available, else proxy
             potential = None
             potential_source = "proxy"

@@ -210,6 +210,8 @@ p-only model, an upper bound for the goal).
 
 ## Open defects (not fixed here, no behaviour change)
 
+Update 2026-11-26: defects 1 and 2 are fixed in [`forced-exit-label-1126`](forced-exit-label-1126-spec.md); defect 3 stays open.
+
 1. Dead thresholds: `CORR_GUARD_THRESHOLD_BULL` / `_BEAR` never apply (flags read from `state`, set in
    `config._bull_day_active`). Live = 0.65 always.
 2. A prune exit is reported as "ATR-трейл пробит" in Telegram and in the `exit` event, and EX1

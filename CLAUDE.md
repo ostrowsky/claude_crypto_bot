@@ -1207,11 +1207,16 @@ reconstruction valid (92% reach the cap, 79% logged names match).
 The early winners the guard blocks look like the rest at the block. Do not re-test swap,
 confirmed-cluster or prune-choice variants on price state.
 
-Open defects, no behaviour change:
-- `CORR_GUARD_THRESHOLD_BULL` / `_BEAR` are dead: the flags are read from `state`, which nothing
-  sets. Live is always 0.65.
-- A prune exit is labelled as an ATR-trail exit, and EX1 counts it as `atr_trail`.
-- Entry counts direct neighbours, while prune counts single-linkage clusters.
+Defects found here:
+- **FIXED 11-26 (`forced-exit-label-1126-spec.md`, flag `FORCED_EXIT_LABEL_ENABLED`).** Prune and
+  rotation exits were labelled "ATR-трейл пробит". Now `forced_exit.mark` records the real reason when
+  the stop is raised; the SELL message, the `exit` event, EX1 (`corr_prune` / `rotation`) and
+  `incident_analyst` use it. `rl_bootstrap` no longer scores these exits as "price moved against".
+- **FIXED 11-26.** `CORR_GUARD_THRESHOLD_BULL` was dead: `get_bull_bear_flags` now reads
+  `config._bull_day_active`. BULL is set to 0.65, the value that has always applied live, so the guard
+  is unchanged; 0.60 would need a test. `_BEAR` has no source (the bot has no bear-day signal).
+- Open: entry counts direct neighbours, while prune counts single-linkage clusters.
+- Live only after a bot restart.
 
 Spec: `docs/specs/features/corr-guard-swap-1126-spec.md`.
 
@@ -1666,6 +1671,7 @@ MODE_RANGE_QUALITY_GUARD_ENABLED = False      # OFF by operator 2026-10-01; shad
 MODEL_HEALTH_ENABLED = True                   # morning-report model health: own-target AUC, input PSI, run manifests (2026-10-05, model-health-1005-spec.md)
 ML_PROMOTION_MATCHED_ADMISSION_ENABLED = False  # SHADOW: ML promotion + live floor at the incumbent's admitted share (2026-10-09, ml-admission-match-1009-spec.md)
 RSI_DIV_HOLD_SHADOW_ENABLED = True            # SHADOW: logs weak_exit_shadow when a 15m RSI-divergence exit has >= +0.5% (readout WEAK-HOLD-SHADOW 11-30, weak-exit-shadow-1020-spec.md)
+FORCED_EXIT_LABEL_ENABLED = True              # prune / rotation exits carry their real reason, not "ATR-трейл пробит" (2026-11-26, forced-exit-label-1126-spec.md)
 ```
 
 ---

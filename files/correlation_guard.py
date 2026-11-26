@@ -458,8 +458,14 @@ def get_or_create_cache(state_dict: dict) -> CorrelationCache:
 
 
 def get_bull_bear_flags(state_dict: dict) -> Tuple[bool, bool]:
-    """Извлекает флаги бычьего/медвежьего дня из state.__dict__."""
-    is_bull = bool(state_dict.get("bull_day", False))
+    """Флаги бычьего/медвежьего дня.
+
+    The bot keeps the bull-day flag in config._bull_day_active; until 2026-11-26 this read
+    state.bull_day, which nothing sets, so CORR_GUARD_THRESHOLD_BULL never applied
+    (forced-exit-label-1126-spec.md). The bot has no bear-day signal: the state key stays as
+    the only (unset) source, so CORR_GUARD_THRESHOLD_BEAR does not apply either.
+    """
+    is_bull = bool(getattr(config, "_bull_day_active", False)) or bool(state_dict.get("bull_day", False))
     is_bear = bool(state_dict.get("bear_day", False))
     return is_bull, is_bear
 

@@ -44,6 +44,7 @@ import critic_dataset
 import ml_dataset
 import correlation_guard as corr_guard
 import rotation
+import forced_exit
 
 log = logging.getLogger(__name__)
 
@@ -3326,6 +3327,9 @@ def _pos_to_dict(pos: "OpenPosition") -> dict:
         "buy_notified": getattr(pos, "buy_notified", True),
         "leader_mode": bool(getattr(pos, "leader_mode", False)),
         "leader_since_ts": int(getattr(pos, "leader_since_ts", 0) or 0),
+        "forced_exit_kind": getattr(pos, "forced_exit_kind", "") or "",
+        "forced_exit_stop": float(getattr(pos, "forced_exit_stop", 0.0) or 0.0),
+        "forced_exit_detail": getattr(pos, "forced_exit_detail", "") or "",
     }
 
 def _pos_from_dict(d: dict) -> "OpenPosition":
@@ -3365,6 +3369,9 @@ def _pos_from_dict(d: dict) -> "OpenPosition":
         buy_notified=d.get("buy_notified", True),  # True = старые позиции не получат повтор
         leader_mode=bool(d.get("leader_mode", False)),
         leader_since_ts=int(d.get("leader_since_ts", 0) or 0),
+        forced_exit_kind=str(d.get("forced_exit_kind", "") or ""),
+        forced_exit_stop=float(d.get("forced_exit_stop", 0.0) or 0.0),
+        forced_exit_detail=str(d.get("forced_exit_detail", "") or ""),
     )
 
 def save_positions(positions: dict) -> None:
@@ -3688,6 +3695,13 @@ class OpenPosition:
     # position is held on a wide trail and every other exit is skipped.
     leader_mode: bool = False
     leader_since_ts: int = 0
+
+    # Forced exit (forced_exit.py, forced-exit-label-1126-spec.md): the correlation_guard
+    # prune and the ML rotation raise trail_stop to force an exit; this records why, so the
+    # exit is not reported and learned from as an ATR-trail exit.
+    forced_exit_kind: str = ""
+    forced_exit_stop: float = 0.0
+    forced_exit_detail: str = ""
 
     def pnl_pct(self, current_price: float) -> float:
         return (current_price / self.entry_price - 1.0) * 100.0
@@ -5558,6 +5572,8 @@ async def _poll_coin(
                         if _weak_pos is not None and _weak_price is not None:
                             _evicted = rotation.evict_position(_weak_pos, float(_weak_price))
                             if _evicted:
+                                forced_exit.mark(_weak_pos, "rotation",
+                                                 "место для %s: %s" % (sym, _rot_decision.reason))
                                 log.info(
                                     "ML-ROTATION eviction %s for %s [%s]: %s",
                                     _rot_decision.weak_sym, sym, tf, _rot_decision.reason,
@@ -6269,16 +6285,20 @@ async def _poll_coin(
     if pos.trail_stop > 0 and close_now < pos.trail_stop:
         pnl      = pos.pnl_pct(close_now)
         pnl_icon = "🟢" if pnl >= 0 else "🔴"
+        # A prune / rotation raised the stop to force this exit: report the real reason
+        # (forced-exit-label-1126-spec.md). None -> an ordinary ATR-trail exit.
+        _forced_texts = forced_exit.exit_texts(pos)
+        _tg_reason = _forced_texts[0] if _forced_texts else f"ATR-трейлинг пробит (стоп `{pos.trail_stop:.6g}`)"
         await send(
             f"🔴 *СИГНАЛ ПРОДАЖИ*\n\n"
             f"*{sym}*  `[{tf}]`\n"
             f"💰 Выход: `{close_now:.6g}`\n"
-            f"📉 Причина: ATR-трейлинг пробит (стоп `{pos.trail_stop:.6g}`)\n"
+            f"📉 Причина: {_tg_reason}\n"
             f"{pnl_icon} Изменение от входа: `{pnl:+.2f}%`\n"
             f"🎯 Точность прогнозов: {pos.prediction_summary()}\n"
             f"⏱ Баров в позиции: {pos.bars_elapsed}"
         )
-        _exit_reason_atr = f"ATR-трейл пробит (стоп {pos.trail_stop:.6g})"
+        _exit_reason_atr = _forced_texts[1] if _forced_texts else f"ATR-трейл пробит (стоп {pos.trail_stop:.6g})"
         botlog.log_exit(sym=sym, tf=tf, mode=getattr(pos,"signal_mode","trend"),
                         entry_price=pos.entry_price, exit_price=close_now,
                         reason=_exit_reason_atr,
@@ -6831,6 +6851,7 @@ async def monitoring_loop(state: MonitorState, send: SendFn) -> None:
                                 # Следующий poll-цикл (через POLL_SEC) закроет позицию
                                 # стандартным ATR-trail путём — отправит SELL + запишет в critic/botlog.
                                 _prune_pos.trail_stop = _prune_price * 1.001  # +0.1% — гарантированный триггер
+                                forced_exit.mark(_prune_pos, "corr_prune", _pc.reason)
                     except Exception as _cg_err:
                         log.warning("corr_guard periodic update failed: %s", _cg_err)
 

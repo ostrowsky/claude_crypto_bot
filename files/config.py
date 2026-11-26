@@ -1354,8 +1354,15 @@ CORR_GUARD_SHADOW: bool = False  # 2026-07-07 ENFORCE: 11d shadow = 43 would-blo
 CORR_GUARD_TF: str = "1h"                        # таймфрейм для расчёта корреляций
 CORR_GUARD_WINDOW_BARS: int = 48                 # окно в барах (~2 суток на 1h)
 CORR_GUARD_THRESHOLD: float = 0.65              # порог кластеризации (базовый)
-CORR_GUARD_THRESHOLD_BULL: float = 0.60         # порог в бычий день (строже)
-CORR_GUARD_THRESHOLD_BEAR: float = 0.99         # порог в медвежий день (фактически off)
+# 2026-11-26 (forced-exit-label-1126-spec.md): BULL/BEAR were dead -- get_bull_bear_flags read
+# state.bull_day/bear_day, which nothing sets, so 0.65 applied on every day. The bull flag is now
+# read from config._bull_day_active, and BULL = 0.65 keeps the guard exactly as it has run live.
+# 0.60 (the old, never-applied value) would make the guard stricter on bull days: test it first.
+CORR_GUARD_THRESHOLD_BULL: float = 0.65         # порог в бычий день (= базовый; менять только после теста)
+CORR_GUARD_THRESHOLD_BEAR: float = 0.99         # НЕ ДЕЙСТВУЕТ: в боте нет признака медвежьего дня
+# Forced exits (prune / rotation raise trail_stop) are reported with their real reason instead of
+# "ATR-трейл пробит" (forced-exit-label-1126-spec.md). Rollback: False + restart.
+FORCED_EXIT_LABEL_ENABLED: bool = True
 # 2026-10-16 (corr-cap3-live-1016-spec.md, operator-approved): 2 -> 3, for entry AND
 # prune. Backtest over the whole enforcement period: +1.08 pp early winner-days
 # [+0.27, +2.43], trades non-inferior, max drawdown +9.9% (bound 10%, marginal);
