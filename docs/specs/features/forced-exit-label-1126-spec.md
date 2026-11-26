@@ -87,3 +87,10 @@ threshold has always been `CORR_GUARD_THRESHOLD` = 0.65, while config claimed 0.
 The first `corr_prune` or rotation eviction must be followed by an `exit` event whose reason starts
 with "corr_guard prune" / "portfolio rotation", and its SELL message must show the same. Until the bot
 is restarted, the old text continues.
+
+**Result: PASS (2026-11-26).** Bot restarted 17:18:19 UTC (after the code files' mtime 12:57–12:58 UTC).
+- CELRUSDT: `corr_prune` at 17:18:52 (cluster 0 size 4->2, P&L −2.1%).
+- `exit` at 17:19:59 with reason "corr_guard prune: corr_cluster_prune: cluster 0 size 4->2, …".
+- The operator received the Telegram SELL "Причина: Кластерный прунинг (гард корреляций): …
+  (стоп 0.0019009)". The Markdown rendered and the message was not dropped.
+- `positions.json` was rewritten with the `forced_exit_*` fields on all 4 open positions.
