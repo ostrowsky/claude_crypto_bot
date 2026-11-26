@@ -1194,7 +1194,7 @@ not accepted. Do not re-test σ̂/HAR/GARCH buffers on 15m data. Spec:
 
 Trigger SEI 11-26: blocked at 00:32 because ENS took the cluster slot a minute earlier. At 10:01 the
 prune of a 6-member cluster cut SEI at +1.89%; the exit message read "ATR-трейл пробит".
-Pre-registered (commit 282c9bc), 07-07..11-23, 351 winner-days, 2 773 blocked bars. Cluster
+Pre-registered (commit de6ccb8), 07-07..11-23, 351 winner-days, 2 773 blocked bars. Cluster
 reconstruction valid (92% reach the cap, 79% logged names match).
 - **H1 swap** (the blocked candidate replaces the member furthest below entry if stronger on the day):
   goal −0.13 / −0.92 pp, refuted. Post-hoc (the replay holds 3× the bot's real hold, so the cascade

@@ -145,7 +145,7 @@ would-prune-instead) with a pre-registered live readout; live behaviour only by 
   checked against the logged member names.
 - The cap-3 window has been seen (readout CORR-CAP3); the H2 split by leg state has not.
 
-## Results — pre-registered run (2026-11-26, after commit 282c9bc)
+## Results — pre-registered run (2026-11-26, after commit de6ccb8)
 
 `docs/audit/results/CORR_SWAP_1126.json`. Period 07-07 .. 11-23: 3 061 bot trades (replayed; 50
 prune-truncated; 0 censored), 2 773 guard-blocked bars, 50 logged prunes, p = 0.805. Current set: mean
