@@ -394,3 +394,7 @@ TH-05 (метрика знает, чего не знает: слепой ден�
 Откат: вернуть `faulthandler.dump_traceback_later(540, exit=True)` и прежнюю обёртку.
 
 TH-05 (метрика знает, что сканер стоит), TH-07 (флаг не нужен: торговое поведение не меняется; откат указан), TH-12.
+
+Тесты: 8 новых в классах `TestPoolWatchdog`, `TestStepBudget`, `TestWrapperLockedLog`, `TestStaleScannerAlarm`;
+до кода все 8 падают (нет `_POOLS`, `_tracked_pool`, `_abort_step`, `kill_pool_workers`, `last_step_age_h`,
+параметра `gen_start_budget_sec`; обёртка и отчёт без проверки).

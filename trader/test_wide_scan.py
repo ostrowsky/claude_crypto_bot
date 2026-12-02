@@ -643,3 +643,132 @@ class TestReadoutAnomaly(unittest.TestCase):
                 if verdict == "ANOMALY":
                     self.assertEqual(len(out["anomaly"]["blind_runs"]), 1)
                 self.assertTrue((d / "READOUT_W1.json").exists())
+
+
+# --------------------------------------------------------------------------- journal 2026-12-02: stall after a timeout
+class _FakeProc:
+    def __init__(self, log):
+        self.log = log
+
+    def kill(self):
+        self.log.append("kill")
+
+
+class _FakePool:
+    def __init__(self, log, n=3):
+        self._processes = {k: _FakeProc(log) for k in range(n)}
+
+
+class TestPoolWatchdog(unittest.TestCase):
+    def test_kill_pool_workers_on_a_real_busy_pool(self):
+        import time
+        import wide_scan as W
+        from concurrent.futures import ProcessPoolExecutor
+        ex = ProcessPoolExecutor(max_workers=2)
+        W._POOLS.add(ex)
+        try:
+            futs = [ex.submit(time.sleep, 60) for _ in range(2)]
+            t0 = time.time()
+            while len(getattr(ex, "_processes", {}) or {}) < 2 and time.time() - t0 < 30:
+                time.sleep(0.1)
+            procs = list(ex._processes.values())
+            self.assertEqual(len(procs), 2)
+            self.assertEqual(W.kill_pool_workers(), 2)
+            for p in procs:
+                p.join(5)
+                self.assertFalse(p.is_alive())
+        finally:
+            W._POOLS.discard(ex)
+            for f in futs:
+                f.cancel()
+            ex.shutdown(wait=False, cancel_futures=True)
+
+    def test_abort_kills_the_pools_before_exit(self):
+        import wide_scan as W
+        log = []
+        pool = _FakePool(log)
+        W._POOLS.add(pool)
+        try:
+            W._abort_step(exit_fn=lambda code: log.append(("exit", code)))
+        finally:
+            W._POOLS.discard(pool)
+        self.assertEqual(log, ["kill", "kill", "kill", ("exit", 3)])
+        self.assertEqual(W.STEP_LIMIT_SEC, 540)
+
+    def test_tracked_pool_registers_for_the_block_only(self):
+        import wide_scan as W
+        with W._tracked_pool(1) as ex:
+            self.assertIn(ex, W._POOLS)
+        self.assertNotIn(ex, W._POOLS)
+        with self.assertRaises(RuntimeError):
+            with W._tracked_pool(1) as ex2:
+                raise RuntimeError("boom")
+        self.assertNotIn(ex2, W._POOLS)
+
+
+class TestStepBudget(unittest.TestCase):
+    def test_over_budget_defers_without_state_then_the_next_run_counts(self):
+        import wide_scan as W
+        series = universe_series()
+        ex = FakeExchange(series)
+        gen_calls = []
+
+        def gen(sym, tf, arr, now=None, start_ms=None):
+            gen_calls.append(sym)
+            return []
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            s = W.run_step(at(110), ex, list(series), root, gen_fn=gen, gen_start_budget_sec=-1)
+            self.assertEqual(s.get("deferred"), "budget")
+            self.assertEqual(gen_calls, [])
+            self.assertTrue(any((root / "bars").glob("*")))                 # candles kept for the next run
+            self.assertFalse((root / "steps.jsonl").exists())
+            self.assertFalse((root / "events.jsonl").exists())
+            self.assertIsNone(W._load_state(root).get("last_bar_close"))
+            s2 = W.run_step(at(110, sec=300), ex, list(series), root, gen_fn=gen)
+            self.assertIsNone(s2.get("deferred"))
+            self.assertEqual(s2["evaluated"], 4)
+            self.assertTrue((root / "steps.jsonl").exists())
+            self.assertEqual(W.GEN_START_BUDGET_SEC, 360)
+
+    def test_step_skips_book_and_outcomes_when_deferred(self):
+        import inspect
+        import wide_scan as W
+        src = inspect.getsource(W.step)
+        self.assertIn("deferred", src)
+        main_src = inspect.getsource(W.main)
+        self.assertIn("_abort_step", main_src)
+        self.assertNotIn("exit=True", main_src)
+
+
+class TestWrapperLockedLog(unittest.TestCase):
+    def test_wrapper_checks_the_log_before_writing_and_fails_loudly(self):
+        txt = (HERE / "run_wide_scan.cmd").read_text(encoding="utf-8", errors="replace")
+        first_append = txt.index('>> "%LOG%"')
+        self.assertIn("wide_scan_failures.log", txt)
+        check = txt.index("wide_scan_failures.log")
+        self.assertLess(check, first_append)                               # the check comes before any write
+        self.assertIn("exit /b 1", txt)
+
+
+class TestStaleScannerAlarm(unittest.TestCase):
+    def test_last_step_age_from_steps(self):
+        import wide_scan as W
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            rows = step_rows(utc(2026, 12, 1, 18, 0), 4)                 # last bar 18:45, written at 18:47:27
+            (root / "steps.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+            age = W.last_step_age_h(root, now=utc(2026, 12, 2, 10, 0))
+            self.assertAlmostEqual(age, (utc(2026, 12, 2, 10, 0) - (utc(2026, 12, 1, 18, 45) + timedelta(seconds=147)))
+                                   .total_seconds() / 3600, places=6)
+            self.assertIsNone(W.last_step_age_h(Path(d) / "nothing", now=utc(2026, 12, 2)))
+
+    def test_report_block_raises_the_alarm(self):
+        import trader_report as TR
+        txt = TR.build("2026-12-01", [], wide={"day": "2026-12-01", "coverage": None, "leaders": None,
+                                               "last_step_age_h": 15.2})
+        self.assertIn("СКАНЕР СТОИТ", txt)
+        self.assertIn("15.2", txt)
+        txt = TR.build("2026-12-01", [], wide={"day": "2026-12-01", "coverage": None, "leaders": None,
+                                               "last_step_age_h": 0.2})
+        self.assertNotIn("СКАНЕР СТОИТ", txt)
