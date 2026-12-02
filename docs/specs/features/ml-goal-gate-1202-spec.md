@@ -104,3 +104,8 @@ The readout code is written before the flag is switched on; switching on without
 ### 2026-12-02 — spec
 
 Written after the causal check in §1. Code, tests and readout follow.
+
+### 2026-12-02 — tests (before the code)
+
+`files/test_ml_goal_gate_1202.py`: 12 tests. Before the code all 12 fail: no module `ml_goal_gate`, no config keys,
+no new `botlog` fields, no wiring in `monitor.py`.
