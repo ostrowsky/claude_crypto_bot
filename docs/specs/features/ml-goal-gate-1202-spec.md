@@ -73,6 +73,35 @@ ANOMALY at once:
 
 The readout code is written before the flag is switched on; switching on without it is not allowed.
 
+**How it is computed (added 2026-12-02, before the code).**
+- **Rows:** `ml_goal_shadow` events that carry `gate_source` (`goal` or `ml_fallback`), i.e. logged with the flag on.
+  The actual decision is `gate_pass`; the counterfactual is the old rule's `live_pass`.
+- **Shared code:** the goal arithmetic and the per-trade statistic of `ML-GOAL-SHADOW` move unchanged into
+  `readouts._goal_vs_alt(r, ctx, rows, alt)`. There `rows[k]["live_pass"]` is the actual decision and `alt` is the
+  counterfactual admitted set. `readout_ml_goal_shadow` calls it with the weekly GOAL admission, exactly as before.
+  `readout_ml_goal_gate` calls it with `live_pass := gate_pass` and `alt :=` the rows the old rule passed.
+- **Sign:** `_goal_vs_alt` measures "counterfactual minus actual", so for the gate readout that is old minus goal.
+  The gate readout flips it: Δ = −Δ(old − goal), its interval is [−hi, −lo], and the same for the per-trade statistic.
+  The estimator is asymmetric (lost days are counted exactly, gained ones through p), so the flipped number is "what
+  reverting to the old rule would cost", not a mirror of the shadow readout. Disclosed here, before any data.
+- **Equivalence check of the move:** `readout_ml_goal_shadow` on the events up to 2026-11-23 must give the numbers
+  measured before the move: goal +5.18 [+1.82, +8.97], per trade +0.183 [+0.004, +0.381].
+- **Registry entry:** added when the flag is switched on, with `window_from` = the first full UTC day with the flag on,
+  `due` = 28 comparable days later, `min_days` 28, `min_trades` 20, `fn` `readout_ml_goal_gate`,
+  `flag` `ML_GOAL_GATE_ENABLED`. There is no entry while the flag is off.
+- **Anomaly**, computed by `goal_gate_anomaly(rows, comparable, model_age_days)`:
+  - the share of `ml_fallback` rows is above 20% on 2 consecutive days;
+  - over the last 7 days with rows, the ratio of admitted rows (gate vs old rule) is outside [0.5, 1.5];
+  - more than 5% null scores;
+  - the model is older than 3 days at the latest row.
+
+Tests for this part (before the code):
+- `gate_rows` keeps only events with `gate_source`, and maps `gate_pass` → `live_pass` and `live_pass` → `old_pass`;
+- `goal_gate_anomaly` fires on each of the four conditions and not on a clean set;
+- `readout_ml_goal_gate` passes the swapped rows and the old-rule set to `_goal_vs_alt`, flips the goal and per-trade
+  numbers and their intervals, and applies the verdict table to the flipped numbers;
+- the readout is registered in `FNS`.
+
 ## 4. Tests (before the code, `files/test_ml_goal_gate_1202.py`)
 
 1. `compute_gate_floor(rows, day, window_days, min_rows)`:
