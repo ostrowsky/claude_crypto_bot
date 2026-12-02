@@ -50,6 +50,9 @@ GEN_BARS_15M = 250                 # >= 4x the bot's slowest EMA (50): the seed'
 GEN_BARS_FOR_1H = 4 * 250
 FETCH_WORKERS = 8
 GEN_WORKERS = 6                    # process pool for the B2 generator (8 cores; speed, journal 10-28)
+STEP_LIMIT_SEC = 540               # task CryptoBot_TraderWideScan limit is 10 min (spec journal 2026-12-02)
+GEN_START_BUDGET_SEC = 360         # past this, defer the step before the pool starts; the next run finishes it
+_POOLS: set = set()                # process pools of the running step; the watchdog kills their workers
 LEADER_TOP = 3
 LEADER_MIN_RET = 0.05
 SURGE_MULT = 5.0
@@ -415,18 +418,63 @@ def _gen_task(task):
     return gen(sym, tf, arr, cfg=cfg, rules=rules, now=datetime.fromisoformat(now_iso), start_ms=start_ms)
 
 
+class _tracked_pool:
+    """ProcessPoolExecutor registered in _POOLS while the block runs, so the watchdog can kill its workers."""
+
+    def __init__(self, workers, initializer=None):
+        from concurrent.futures import ProcessPoolExecutor
+        self.ex = ProcessPoolExecutor(max_workers=workers, initializer=initializer)
+
+    def __enter__(self):
+        _POOLS.add(self.ex)
+        return self.ex
+
+    def __exit__(self, *exc):
+        try:
+            self.ex.shutdown(wait=True)
+        finally:
+            _POOLS.discard(self.ex)
+        return False
+
+
+def kill_pool_workers() -> int:
+    """Kill every worker process of the registered pools; returns how many were killed. Never raises."""
+    n = 0
+    for ex in list(_POOLS):
+        for p in list((getattr(ex, "_processes", None) or {}).values()):
+            try:
+                p.kill()
+                n += 1
+            except Exception:                                   # noqa: BLE001 -- best effort on the way out
+                pass
+    return n
+
+
+def _abort_step(exit_fn=None):
+    """Watchdog: an orphaned pool worker keeps wide_scan.log open and every later run of the task does nothing
+    (spec journal 2026-12-02), so the pool goes first, then the process."""
+    import os
+    kill_pool_workers()
+    try:
+        sys.stdout.flush()
+    except Exception:                                           # noqa: BLE001
+        pass
+    (exit_fn or os._exit)(3)
+
+
 def _run_gen(tasks, now, gen_fn, workers):
     if gen_fn is not None or not workers or workers <= 1 or len(tasks) < 2:
         g = gen_fn or default_gen()
         return [g(sym, tf, arr, now=now, start_ms=sm) or [] for sym, tf, arr, sm in tasks]
-    from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(max_workers=workers, initializer=_gen_init) as ex:
+    with _tracked_pool(workers, initializer=_gen_init) as ex:
         return [r or [] for r in ex.map(_gen_task, [(sym, tf, arr, now.isoformat(), sm) for sym, tf, arr, sm in tasks],
                                         chunksize=8)]
 
 
 def run_step(now: datetime, fetch, universe, root: Path, gen_fn=None, enabled: bool = True, watchlist=(),
-             seed_dir: Path | None = None, workers: int | None = None) -> dict:
+             seed_dir: Path | None = None, workers: int | None = None,
+             gen_start_budget_sec: float = GEN_START_BUDGET_SEC) -> dict:
+    t_start = time.monotonic()
     out = {"enabled": bool(enabled), "same_bar": False, "evaluated": 0, "errors": {}, "events": 0, "universe": len(universe)}
     if not enabled:
         return out
@@ -499,6 +547,12 @@ def run_step(now: datetime, fetch, universe, root: Path, gen_fn=None, enabled: b
             latest[sym] = (a, n - 1)
         except Exception as ex:
             out["errors"][sym] = repr(ex)[:200]
+    if time.monotonic() - t_start > gen_start_budget_sec:
+        # candles are already in bars/; state and steps.jsonl are not written, so the next run (5 min later) fetches
+        # almost nothing and evaluates the same bars inside its budget (spec journal 2026-12-02)
+        out["deferred"] = "budget"
+        out["fetch_sec"] = round(time.monotonic() - t_start, 1)
+        return out
     gen_out = _run_gen(tasks, now, gen_fn, workers if workers is not None else (None if gen_fn else GEN_WORKERS))
     by_sym = {}
     for (sym, tf, arr, sm), evs in zip(tasks, gen_out):
@@ -710,7 +764,7 @@ def step(now: datetime | None = None) -> dict:
     t0 = time.time()
     res = run_step(now, live_fetch(client), universe, ROOT, watchlist=st.get("watchlist", []), seed_dir=HS.HIST_DIR)
     res["scan_sec"] = round(time.time() - t0, 1)
-    if not res.get("same_bar"):
+    if not res.get("same_bar") and not res.get("deferred"):
         res["book"] = book_step(ROOT, datetime.now(timezone.utc))
         res["outcomes"] = label_outcomes(ROOT, datetime.now(timezone.utc))
     return res
@@ -740,6 +794,22 @@ def coverage_by_day(root: Path = ROOT) -> dict:
             for d, x in by.items()}
 
 
+def last_step_age_h(root: Path = ROOT, now: datetime | None = None):
+    """Hours since the last line of steps.jsonl was written; None without steps."""
+    p = Path(root) / "steps.jsonl"
+    if not p.exists():
+        return None
+    last = None
+    with io.open(p, encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                last = line
+    if last is None:
+        return None
+    ts = datetime.fromisoformat(json.loads(last)["ts"])
+    return ((now or datetime.now(timezone.utc)) - ts).total_seconds() / 3600
+
+
 def report(day: str | None = None, root: Path = ROOT) -> dict:
     import daily_revenue as DR
     day = day or (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -754,6 +824,7 @@ def report(day: str | None = None, root: Path = ROOT) -> dict:
     e7 = dict(_book_series(TC.RUNTIME / "shadow" / "state.json", "x4_floor8"))
     paired = DR.paired(list(wide.items()), list(e7.items())) if wide and e7 else None
     return {"day": day, "coverage": cov, "leaders": leaders, "early_seen": es, "early_seen_outside_bot": es_out,
+            "last_step_age_h": last_step_age_h(root),
             "x4_wide_day": wide.get(day), "x4_floor8_day": e7.get(day), "paired_all": paired,
             "disk_mb": round(sum(p.stat().st_size for p in (Path(root) / "bars").glob("*.npz")) / 1e6, 1)
             if (Path(root) / "bars").exists() else 0.0}
@@ -858,7 +929,13 @@ def main(argv=None) -> int:
     cmd = argv[0] if argv else ""
     if cmd == "step":
         import faulthandler
-        faulthandler.dump_traceback_later(540, exit=True)        # task CryptoBot_TraderWideScan limit: 10 min
+        import threading
+        # dump the threads 5 s before the limit, then the watchdog kills the pool workers and the process; letting
+        # faulthandler exit killed only this process and left orphaned workers holding wide_scan.log (journal 12-02)
+        faulthandler.dump_traceback_later(STEP_LIMIT_SEC - 5, exit=False)
+        dog = threading.Timer(STEP_LIMIT_SEC, _abort_step)
+        dog.daemon = True
+        dog.start()
         print(json.dumps(step(), ensure_ascii=False, default=str)[:2000])
         return 0
     if cmd == "report":

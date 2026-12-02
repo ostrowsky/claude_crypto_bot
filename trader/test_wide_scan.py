@@ -750,6 +750,32 @@ class TestWrapperLockedLog(unittest.TestCase):
         self.assertLess(check, first_append)                               # the check comes before any write
         self.assertIn("exit /b 1", txt)
 
+    @unittest.skipUnless(__import__("os").name == "nt", "cmd.exe only")
+    def test_guard_really_fails_on_a_locked_log(self):
+        """The guard block of the real wrapper, run against a log held open without write sharing."""
+        import ctypes
+        import subprocess
+        from ctypes import wintypes
+        txt = (HERE / "run_wide_scan.cmd").read_text(encoding="utf-8", errors="replace")
+        guard = txt[txt.index('(type nul >> "%LOG%")'):txt.index("echo ==== %DATE%")]
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            log, fail = d / "wide_scan.log", d / "wide_scan_failures.log"
+            script = d / "guard.cmd"
+            script.write_text("@echo off\nsetlocal\nset LOG=%s\nset FAIL=%s\n%s\necho ok >> \"%%LOG%%\"\nendlocal\nexit /b 0\n"
+                              % (log, fail, guard), encoding="ascii", errors="replace")
+            log.write_text("", encoding="ascii")
+            self.assertEqual(subprocess.run(["cmd", "/c", str(script)]).returncode, 0)
+            self.assertFalse(fail.exists())
+            k = ctypes.WinDLL("kernel32", use_last_error=True)
+            k.CreateFileW.restype = wintypes.HANDLE
+            h = k.CreateFileW(str(log), 0x40000000, 0, None, 3, 0x80, None)    # GENERIC_WRITE, no sharing
+            try:
+                self.assertEqual(subprocess.run(["cmd", "/c", str(script)]).returncode, 1)
+            finally:
+                k.CloseHandle(h)
+            self.assertIn("locked", fail.read_text(encoding="ascii", errors="replace"))
+
 
 class TestStaleScannerAlarm(unittest.TestCase):
     def test_last_step_age_from_steps(self):

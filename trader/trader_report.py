@@ -110,6 +110,9 @@ def _seen_line(label: str, es) -> str:
 def _wide_block(w) -> list:
     """W1 scanner of the whole spot market (wide-scan-shadow-w1-1028-spec.md §3)."""
     L = ["5. Весь рынок (сканер W1, все пары спота)"]
+    age = (w or {}).get("last_step_age_h")
+    if age is not None and age > 1.0:                       # wide-scan-shadow-w1-1028-spec.md, journal 2026-12-02
+        L.append(f"  СКАНЕР СТОИТ: последний шаг {age:.1f} ч назад (норма -- каждые 15 мин)")
     if not w or not w.get("coverage") or not w.get("leaders"):
         L.append("  нет данных сканера за эти сутки (сутки не полные или сканер не работал)")
         return L
