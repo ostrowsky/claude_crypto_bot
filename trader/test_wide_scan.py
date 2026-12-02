@@ -505,3 +505,139 @@ class TestDailyReportBlock(unittest.TestCase):
         src = (HERE / "trader_report.py").read_text(encoding="utf-8")
         self.assertIn("wide_scan", src)
         self.assertIn("wide=", src)
+
+
+# --------------------------------------------------------------------------- §4 readout: counted days, blind runs
+SLOT = timedelta(minutes=15)
+
+
+def step_rows(start, n, share=1.0, universe=500):
+    """n consecutive 15m steps from `start` (UTC datetime); share = fresh pairs / universe, or a callable(i)."""
+    out = []
+    for i in range(n):
+        s = share(i) if callable(share) else share
+        fresh = int(round(s * universe))
+        bc = start + i * SLOT
+        out.append({"ts": (bc + timedelta(seconds=147)).isoformat(), "bar_close": bc.isoformat(), "universe": universe,
+                    "evaluated": fresh, "fresh_pairs": fresh, "errors": universe - fresh, "events": 0,
+                    "latency_sec": 147.0})
+    return out
+
+
+def utc(y, m, d, h=0, mi=0):
+    return datetime(y, m, d, h, mi, tzinfo=timezone.utc)
+
+
+class TestReadoutCounting(unittest.TestCase):
+    """wide-scan-shadow-w1-1028-spec.md §4 and journal 2026-12-02: a day counts only when the scanner worked."""
+
+    def cov(self, bars_share, pair_share):
+        return {"bars_share": bars_share, "pair_share": pair_share, "latency_p50": 147.0, "latency_p95": 148.0}
+
+    def test_counted_needs_both_shares_and_both_books(self):
+        import wide_scan as W
+        cov = {"2026-11-15": self.cov(1.0, 0.589),       # every step written, 59% of pairs: the 11-16 case
+               "2026-11-16": self.cov(0.94, 1.0),        # steps missing
+               "2026-11-17": self.cov(0.95, 0.95),       # the edge counts
+               "2026-11-18": self.cov(1.0, 1.0),
+               "2026-11-19": self.cov(1.0, 1.0)}         # absent from E7
+        books = {d: 0.0 for d in cov}
+        e7 = {d: 0.0 for d in cov if d != "2026-11-19"}
+        self.assertEqual(W.counted_days(cov, books, e7), ["2026-11-17", "2026-11-18"])
+        self.assertEqual((W.COUNTED_COVERAGE, W.COUNTED_PAIR_SHARE), (0.95, 0.95))
+
+    def test_coverage_of_a_blind_day_from_steps(self):
+        import wide_scan as W
+        rows = step_rows(utc(2026, 11, 16), 96, share=lambda i: 0.0 if i < 40 else 1.0)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "steps.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+            c = W.coverage_by_day(Path(d))["2026-11-16"]
+        self.assertAlmostEqual(c["bars_share"], 1.0)
+        self.assertAlmostEqual(c["pair_share"], 56 / 96)
+        self.assertEqual(W.counted_days({"2026-11-16": c}, {"2026-11-16": 0.0}, {"2026-11-16": 0.0}), [])
+
+
+class TestBlindRuns(unittest.TestCase):
+    def run_of(self, blind_slots, today="2026-11-20", lead=8, tail=8):
+        """lead good slots, `blind_slots` with no fresh pairs, tail good slots, from 2026-11-15 00:00."""
+        import wide_scan as W
+        rows = step_rows(utc(2026, 11, 15), lead + blind_slots + tail,
+                         share=lambda i: 0.0 if lead <= i < lead + blind_slots else 1.0)
+        return W.blind_runs(rows, today)
+
+    def test_ten_hour_outage_is_not_an_anomaly(self):
+        r = self.run_of(40)                                   # 23:45 .. 09:30 on 11-16 is 40 slots
+        self.assertEqual(r["runs"], [])
+        self.assertAlmostEqual(r["longest_blind_hours"], 10.0)
+
+    def test_exactly_a_day_is_not_longer_than_a_day(self):
+        r = self.run_of(96)
+        self.assertEqual(r["runs"], [])
+        self.assertAlmostEqual(r["longest_blind_hours"], 24.0)
+
+    def test_a_day_and_a_slot_is(self):
+        import wide_scan as W
+        r = self.run_of(97)
+        self.assertEqual(len(r["runs"]), 1)
+        run = r["runs"][0]
+        self.assertAlmostEqual(run["hours"], 24.25)
+        self.assertEqual(run["from"], utc(2026, 11, 15, 2).isoformat())
+        self.assertEqual(run["to"], (utc(2026, 11, 15, 2) + 96 * SLOT).isoformat())   # the last blind slot
+        self.assertEqual((W.BLIND_MAX_SLOTS, W.BLIND_PAIR_SHARE), (96, 0.90))
+
+    def test_low_share_counts_as_blind_and_ninety_percent_does_not(self):
+        import wide_scan as W
+        rows = step_rows(utc(2026, 11, 15), 120, share=lambda i: 0.89 if i < 100 else 1.0)
+        self.assertEqual(len(W.blind_runs(rows, "2026-11-20")["runs"]), 1)
+        rows = step_rows(utc(2026, 11, 15), 120, share=0.90)
+        self.assertEqual(W.blind_runs(rows, "2026-11-20")["longest_blind_hours"], 0.0)
+
+    def test_missing_steps_are_blind(self):
+        import wide_scan as W
+        rows = step_rows(utc(2026, 11, 15), 8) + step_rows(utc(2026, 11, 15, 2) + 97 * SLOT, 8)
+        r = W.blind_runs(rows, "2026-11-20")
+        self.assertEqual(len(r["runs"]), 1)
+        self.assertAlmostEqual(r["runs"][0]["hours"], 24.25)
+
+    def test_slots_of_the_readout_day_are_not_counted(self):
+        import wide_scan as W
+        rows = step_rows(utc(2026, 11, 28), 192)            # good through 11-29 23:45, nothing after
+        self.assertEqual(W.blind_runs(rows, "2026-12-01")["runs"], [])             # 11-30: exactly 96 missing slots
+        self.assertAlmostEqual(W.blind_runs(rows, "2026-12-01")["longest_blind_hours"], 24.0)
+        self.assertEqual(len(W.blind_runs(rows, "2026-12-02")["runs"]), 1)         # 11-30 and 12-01: 192
+        blind_today = step_rows(utc(2026, 11, 29), 96) + step_rows(utc(2026, 11, 30), 96, share=0.0)
+        self.assertEqual(W.blind_runs(blind_today, "2026-11-30")["longest_blind_hours"], 0.0)
+
+    def test_no_steps(self):
+        import wide_scan as W
+        self.assertEqual(W.blind_runs([], "2026-12-01"), {"runs": [], "longest_blind_hours": 0.0})
+
+
+class TestReadoutAnomaly(unittest.TestCase):
+    def build(self, d, blind_slots):
+        start = utc(2026, 11, 1)
+        rows = step_rows(start, 96 * 30, share=lambda i: 0.0 if 96 * 15 <= i < 96 * 15 + blind_slots else 1.0)
+        (d / "steps.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        marks = {(start + timedelta(days=k)).strftime("%Y-%m-%d"): 10_000.0 for k in range(31)}
+        (d / "shadow").mkdir()
+        (d / "shadow" / "state.json").write_text(json.dumps(
+            {"started_utc": "2026-10-31T00:00:00+00:00", "books": {"x4_wide": {"day_start_eq": marks}}}),
+            encoding="utf-8")
+        e7 = d / "e7_state.json"
+        e7.write_text(json.dumps({"started_utc": "2026-10-31T00:00:00+00:00",
+                                  "books": {"x4_floor8": {"day_start_eq": marks}}}), encoding="utf-8")
+        return e7
+
+    def test_ten_hours_collecting_twenty_five_hours_anomaly(self):
+        import wide_scan as W
+        for blind, verdict in ((40, "COLLECTING"), (100, "ANOMALY")):
+            with tempfile.TemporaryDirectory() as t:
+                d = Path(t)
+                out = W.readout(d, today="2026-12-01", e7_state=self.build(d, blind))
+                self.assertEqual(out["verdict"], verdict, blind)
+                self.assertEqual("anomaly" in out, verdict == "ANOMALY", blind)
+                self.assertAlmostEqual(out["longest_blind_hours"], blind / 4, msg=blind)
+                self.assertEqual(out["counted_days"], 29 if blind == 40 else 28, blind)    # one or two blind days
+                if verdict == "ANOMALY":
+                    self.assertEqual(len(out["anomaly"]["blind_runs"]), 1)
+                self.assertTrue((d / "READOUT_W1.json").exists())
