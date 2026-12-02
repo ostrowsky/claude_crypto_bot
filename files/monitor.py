@@ -278,16 +278,26 @@ def _ml_general_score(
         return None
 
 
-def _ml_goal_shadow_log(sym, tf, mode, feat, data, i, is_bull_day, ml_proba, ml_min, ml_max) -> None:
-    """Score the candidate with the GOAL-label SHADOW model and log it beside the live
-    score (ml-goal-shadow-1012-spec.md). No decision reads it; never raises."""
+def _ml_goal_score(sym, tf, mode, feat, data, i, is_bull_day):
+    """The GOAL-label model's score for a candidate (ml-goal-shadow-1012-spec.md); None on any failure."""
     try:
         import ml_goal_shadow
-        s = ml_goal_shadow.score(sym=sym, tf=tf, signal_type=mode, is_bull_day=is_bull_day, feat=feat,
-                                 data=data, i=i, btc_vs_ema50=float(getattr(config, "_btc_vs_ema50", 0.0)))
-        botlog.log_ml_goal_shadow(sym, tf, int(data["t"][i]), mode, float(data["c"][i]), s, float(ml_proba),
-                                  float(ml_min), float(ml_max), not (ml_proba < ml_min or ml_proba > ml_max),
-                                  ml_goal_shadow.model_trained_at())
+        return ml_goal_shadow.score(sym=sym, tf=tf, signal_type=mode, is_bull_day=is_bull_day, feat=feat,
+                                    data=data, i=i, btc_vs_ema50=float(getattr(config, "_btc_vs_ema50", 0.0)))
+    except Exception:
+        return None
+
+
+def _ml_goal_shadow_log(sym, tf, mode, data, i, goal_score, ml_proba, ml_min, ml_max,
+                        gate_floor=None, gate_source=None, gate_pass=None) -> None:
+    """Log the GOAL score beside the ML gate decision; live_pass stays the OLD rule's decision
+    (ml-goal-gate-1202-spec.md). Never raises."""
+    try:
+        import ml_goal_shadow
+        botlog.log_ml_goal_shadow(sym, tf, int(data["t"][i]), mode, float(data["c"][i]), goal_score,
+                                  float(ml_proba), float(ml_min), float(ml_max),
+                                  not (ml_proba < ml_min or ml_proba > ml_max), ml_goal_shadow.model_trained_at(),
+                                  goal_floor=gate_floor, gate_source=gate_source, gate_pass=gate_pass)
     except Exception:
         pass
 
@@ -4589,18 +4599,35 @@ async def _poll_coin(
                         if _cal is not None:
                             _min = _cal
                     _max = float(getattr(config, "ML_GENERAL_HARD_BLOCK_MAX", 1.01))
+                    _goal_on = bool(getattr(config, "ML_GOAL_GATE_ENABLED", False))
+                    _goal_score = None
+                    if getattr(config, "ML_GOAL_SHADOW_ENABLED", False) or _goal_on:
+                        _goal_score = await asyncio.to_thread(
+                            _ml_goal_score, sym, tf, preview_mode, feat, data, i, is_bull_day_now)
+                    # ml-goal-gate-1202-spec.md: with ML_GOAL_GATE_ENABLED the GOAL score at the
+                    # nightly floor decides; no score or no fresh floor -> the old rule decides.
+                    import ml_goal_gate
+                    _max_age = float(getattr(config, "ML_GOAL_GATE_FLOOR_MAX_AGE_H", 36))
+                    _gate_pass, _gate_src, _gate_floor = ml_goal_gate.gate_decision(
+                        goal_score=_goal_score,
+                        floor_info=ml_goal_gate.read_floor(max_age_h=_max_age) if _goal_on else None,
+                        ml_proba=ml_proba, ml_min=_min, ml_max=_max, enabled=_goal_on,
+                        now=datetime.now(timezone.utc), max_age_h=_max_age)
                     if getattr(config, "ML_GOAL_SHADOW_ENABLED", False):
-                        # GOAL-label model in SHADOW (ml-goal-shadow-1012-spec.md): logged
-                        # beside the live score; no decision reads it; fails open.
-                        await asyncio.to_thread(
-                            _ml_goal_shadow_log, sym, tf, preview_mode, feat, data, i,
-                            is_bull_day_now, ml_proba, _min, _max)
-                    if ml_proba < _min or ml_proba > _max:
-                        reason = f"ML proba {ml_proba:.3f} outside profitable zone [{_min:.2f},{_max:.2f}]"
+                        _ml_goal_shadow_log(sym, tf, preview_mode, data, i, _goal_score, ml_proba, _min, _max,
+                                            _gate_floor, _gate_src, _gate_pass)
+                    if not _gate_pass:
+                        if _gate_src == "goal":
+                            reason = f"ML goal score {_goal_score:.4f} below floor {_gate_floor:.4f}"
+                            _zone_code = "ml_goal_gate"
+                        else:
+                            reason = f"ML proba {ml_proba:.3f} outside profitable zone [{_min:.2f},{_max:.2f}]"
+                            _zone_code = "ml_zone"
                         _log_critic_candidate(
                             sym=sym, tf=tf, bar_ts=int(data["t"][i]),
                             signal_type=preview_mode, feat=feat, data=data, i=i,
-                            action="blocked", reason_code="ml_proba_zone",
+                            action="blocked",
+                            reason_code="ml_goal_gate" if _gate_src == "goal" else "ml_proba_zone",
                             reason=reason, stage="ml_proba_zone",
                             candidate_score=candidate_score, base_score=base_score,
                             score_floor=score_floor,
@@ -4615,7 +4642,7 @@ async def _poll_coin(
                         log.info("ML ZONE BLOCK %s [%s]: %s", sym, tf, reason)
                         botlog.log_blocked(
                             sym, tf, float(c[i]), reason, signal_type="ml_proba_zone",
-                            reason_code="ml_zone", gate="ml_proba_zone",
+                            reason_code=_zone_code, gate="ml_proba_zone",
                             **_build_block_context(
                                 feat=feat, i=i,
                                 candidate_score=candidate_score,

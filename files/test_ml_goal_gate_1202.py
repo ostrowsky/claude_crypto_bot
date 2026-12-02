@@ -153,6 +153,19 @@ class TestConfigAndWiring(unittest.TestCase):
         self.assertEqual((config.ML_GOAL_GATE_WINDOW_DAYS, config.ML_GOAL_GATE_MIN_ROWS,
                           config.ML_GOAL_GATE_FLOOR_MAX_AGE_H), (7, 300, 36))
 
+    def test_monitor_log_keeps_live_pass_as_the_old_rule(self):
+        import numpy as np
+        import monitor
+        got = []
+        data = {"t": np.array([1764000000000], dtype=np.int64), "c": np.array([3.1])}
+        with mock.patch.object(botlog, "_write", side_effect=got.append):
+            # old rule blocks (0.10 < 0.15), the goal gate passes
+            monitor._ml_goal_shadow_log("ICPUSDT", "15m", "trend", data, 0, 0.03, 0.10, 0.15, 1.01,
+                                        0.02, "goal", True)
+        e = got[0]
+        self.assertIs(e["live_pass"], False)
+        self.assertEqual((e["goal_score"], e["goal_floor"], e["gate_source"], e["gate_pass"]), (0.03, 0.02, "goal", True))
+
     def test_monitor_decides_through_the_gate(self):
         mon = (ROOT / "files" / "monitor.py").read_text(encoding="utf-8")
         self.assertIn("gate_decision", mon)

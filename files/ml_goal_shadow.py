@@ -190,7 +190,14 @@ def main() -> int:
     if not getattr(config, "ML_GOAL_SHADOW_ENABLED", False):
         print("[ml_goal_shadow] disabled (ML_GOAL_SHADOW_ENABLED=False)")
         return 0
-    print("[ml_goal_shadow] " + json.dumps(train()))
+    res = train()
+    print("[ml_goal_shadow] " + json.dumps(res))
+    try:                                       # ml-goal-gate-1202-spec.md: the live gate's floor, written nightly
+        import ml_goal_gate
+        info = ml_goal_gate.nightly_floor(res.get("trained_at"))
+        print("[ml_goal_gate] floor " + json.dumps(info))
+    except Exception as e:                     # never fails the shadow retrain
+        print("[ml_goal_gate] floor not written: %r" % (e,))
     return 0
 
 

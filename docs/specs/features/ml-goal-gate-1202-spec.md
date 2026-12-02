@@ -109,3 +109,25 @@ Written after the causal check in §1. Code, tests and readout follow.
 
 `files/test_ml_goal_gate_1202.py`: 12 tests. Before the code all 12 fail: no module `ml_goal_gate`, no config keys,
 no new `botlog` fields, no wiring in `monitor.py`.
+
+### 2026-12-02 — code, flag OFF
+
+- `files/ml_goal_gate.py`: `compute_gate_floor`, `write_floor`, `read_floor`, `gate_decision`, `load_rows`,
+  `nightly_floor`.
+- `ml_goal_shadow.main()` writes the floor after training; a failure there never fails the shadow retrain.
+- `monitor.py`: `_ml_goal_score` (in a worker thread) and `_ml_goal_shadow_log` (with the gate fields). The hard
+  block decides through `gate_decision`; a goal block is `ml_goal_gate` in both the `blocked` event and the critic row.
+- `botlog.log_ml_goal_shadow` has optional `goal_floor`, `gate_source`, `gate_pass`.
+- Config: `ML_GOAL_GATE_ENABLED = False`, `_WINDOW_DAYS 7`, `_MIN_ROWS 300`, `_FLOOR_MAX_AGE_H 36`.
+- CLAUDE.md and PROJECT_CONTEXT.md updated.
+
+With the flag off the decision is the old rule exactly; the only live change after a restart is three more fields in
+the `ml_goal_shadow` event.
+
+Checks:
+- 13 of 13 gate tests (one added with the code: the monitor log keeps `live_pass` as the old rule when the goal gate
+  passes) and 16 of 16 shadow tests.
+- The bot tests that touch `monitor` / `botlog`: 577 run. The same 34 fail with and without this change (pre-existing).
+  One more, `test_T35_lru_eviction_no_full_clear`, failed once in the full run with the change and passes 3 of 3 alone
+  in both checkouts: order-dependent state in `ml_dataset`, not this change.
+- Not done: the code of readout `ML-GOAL-GATE`; a restart of the bot.

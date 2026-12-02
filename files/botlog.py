@@ -254,9 +254,11 @@ def log_mode_range_shadow(sym: str, tf: str, mode: str, price: float, reason: st
 
 
 def log_ml_goal_shadow(sym: str, tf: str, bar_ts: int, mode, price: float, goal_score, ml_proba: float,
-                       ml_min: float, ml_max: float, live_pass: bool, model_trained_at) -> None:
-    """The GOAL-label shadow model's score beside the live ML gate decision
-    (ml-goal-shadow-1012-spec.md). No decision reads it."""
+                       ml_min: float, ml_max: float, live_pass: bool, model_trained_at,
+                       goal_floor=None, gate_source=None, gate_pass=None) -> None:
+    """The GOAL-label model's score beside the ML gate decision (ml-goal-shadow-1012-spec.md).
+    live_pass is always the OLD rule's decision; gate_source / gate_pass say what the gate did
+    (ml-goal-gate-1202-spec.md)."""
     _write({
         "event": "ml_goal_shadow",
         "sym": sym,
@@ -270,6 +272,9 @@ def log_ml_goal_shadow(sym: str, tf: str, bar_ts: int, mode, price: float, goal_
         "ml_max": ml_max,
         "live_pass": live_pass,
         "model_trained_at": model_trained_at,
+        "goal_floor": goal_floor,
+        "gate_source": gate_source,
+        "gate_pass": gate_pass,
     })
 
 
