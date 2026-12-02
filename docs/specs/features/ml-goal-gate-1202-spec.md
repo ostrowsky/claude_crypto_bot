@@ -1,0 +1,106 @@
+# ML gate on the GOAL-label model, behind a flag (2026-12-02)
+
+- **Slug:** `ml-goal-gate-1202`
+- **Status:** code behind `ML_GOAL_GATE_ENABLED = False`. Switching it on is the operator's decision and needs a bot
+  restart.
+- **Rollback:** `ML_GOAL_GATE_ENABLED = False` plus a restart. The shadow (`ML_GOAL_SHADOW_ENABLED`) keeps running
+  either way.
+- **Truth harness:** TH-03, TH-05, TH-06, TH-07, TH-10, TH-11, TH-12.
+- **Follows:** [`ml-goal-shadow-1012`](ml-goal-shadow-1012-spec.md). Its readout `ML-GOAL-SHADOW` returned **KEEP** on
+  2026-11-23 (final): early winner-days **+5.25 pp [+1.77, +8.81]** on 67 days, 0 days lost; per trade **+0.201 pp
+  [−0.02, +0.452]**. By that spec KEEP means "propose switching the gate to the GOAL label, as a separate flagged change
+  with its own floor". This is that change.
+
+## 1. What the shadow proved, and what it did not
+
+The readout admitted, for each ISO week, the top `round(s·n)` rows of that same week by `goal_score`, where `s` was the
+share the live gate admitted that week. That rule looks at the whole week, so a live gate cannot use it.
+
+**Check before this spec (2026-12-02, exploratory: the same events the readout already used).** I reran the readout
+on 2026-10-13..11-22 with a **causal** admission:
+- for each day, the floor comes from the previous 7 full days only;
+- `s` is the share of those rows the old rule passed, and the floor is the score at rank `round(s·n)` among them;
+- with fewer than 300 rows in those days there is no floor and the old rule decides.
+
+| admission | early winner-days | per trade | admitted vs old rule |
+|---|---|---|---|
+| weekly, after the fact (registered) | +5.18 pp [+1.82, +8.97] | +0.183 [+0.004, +0.381] | — |
+| causal, previous 7 days | +5.18 pp [+1.82, +8.97] | +0.201 [−0.038, +0.440] | 0.97× overall |
+
+- The registered row reproduces the readout within the event set: the final readout had 5.25 [1.77, 8.81].
+- The goal number is the same to the digit. The gained days come from rows both rules admit; this was not checked row
+  by row.
+- **By day the causal rule is unstable:** it admitted 0.34×..3.26× of the old rule's volume (p10..p90). By ISO week it
+  admitted 0.65×..1.78×, and 0.97..1.03× over the last three weeks. The cause is the score scale: the model is retrained
+  nightly, and the median `goal_score` moved between 0.0019 and 0.0194 from day to day.
+
+## 2. The change
+
+1. **Nightly floor.** After its training, `ml_goal_shadow.main()` computes the floor from the `ml_goal_shadow` events of
+   the previous `ML_GOAL_GATE_WINDOW_DAYS = 7` full UTC days. It writes `files/ml_goal_gate_floor.json` atomically:
+   `floor`, `share`, `n_rows`, `from`, `to`, `computed_at`, `model_trained_at`.
+   - With fewer than `ML_GOAL_GATE_MIN_ROWS = 300` rows no file is written.
+   - The ranking uses only non-null scores; `n` counts every row.
+2. **Live decision** (`ml_goal_gate.gate_decision`), at the existing ML hard-block point in `monitor.py`:
+   - flag off → the old rule (`ml_proba` in `[ml_min, ml_max]`), source `ml`;
+   - flag on, a goal score, and a floor file younger than `ML_GOAL_GATE_FLOOR_MAX_AGE_H = 36` h → pass iff
+     `goal_score >= floor`, source `goal`;
+   - flag on but no score or no fresh floor → the old rule, source `ml_fallback`. The gate fails to the old gate, never
+     open.
+   - Only the hard block changes. The `ml_proba` bonus to `candidate_score` (`ML_GENERAL_SCORE_WEIGHT`) is unchanged.
+3. **Logging.** The `ml_goal_shadow` event keeps its fields; `live_pass` still means **the old rule passes**, so the share
+   that anchors the floor does not change meaning once the gate is on. New fields: `goal_floor`, `gate_source`,
+   `gate_pass`.
+4. **Block reason.** A goal block is logged as `reason_code = "ml_goal_gate"` (stage `ml_proba_zone`, so every gate
+   report keeps counting it at the same place), with the score and the floor in the text.
+
+## 3. Readout after switching on — fixed now
+
+`ML-GOAL-GATE`, window from the day the flag is on, due 28 comparable days later. The old rule's decision stays logged
+(`live_pass`), so the old gate is now the counterfactual: the same goal arithmetic and per-trade statistic as
+`ML-GOAL-SHADOW`, with the roles swapped.
+
+| verdict | condition |
+|---|---|
+| KEEP | Δ ≥ +0.5 pp AND its lower bound > 0 AND the per-trade lower bound ≥ −0.10 pp |
+| ROLLBACK_SUGGESTED | Δ ≤ 0 OR the per-trade upper bound < −0.10 pp |
+| INCONCLUSIVE | otherwise; extend the window, criteria never loosened |
+
+ANOMALY at once:
+- `ml_fallback` on more than 20% of gate rows on 2 days running;
+- over the trailing 7 days, the goal gate admits outside [0.5×, 1.5×] of what the old rule would;
+- more than 5% null scores.
+
+The readout code is written before the flag is switched on; switching on without it is not allowed.
+
+## 4. Tests (before the code, `files/test_ml_goal_gate_1202.py`)
+
+1. `compute_gate_floor(rows, day, window_days, min_rows)`:
+   - the floor is the score at rank `round(s·n)`;
+   - rows of the decision day and later are not used;
+   - nulls are not ranked but are counted in `n`;
+   - below `min_rows` there is no floor.
+2. `write_floor` / `read_floor`: written atomically; a missing file, an older file than the age limit, or an unreadable
+   file reads as `None`.
+3. `gate_decision`: flag off, flag on with a fresh floor (and `score == floor` passes), no score, stale floor — each
+   gives the expected pass and source.
+4. `botlog.log_ml_goal_shadow` writes `goal_floor`, `gate_source`, `gate_pass` and keeps the old fields.
+5. `ml_goal_shadow.main()` writes the floor after training (training and events mocked).
+6. Config defaults: `ML_GOAL_GATE_ENABLED False`, `ML_GOAL_GATE_WINDOW_DAYS 7`, `ML_GOAL_GATE_MIN_ROWS 300`,
+   `ML_GOAL_GATE_FLOOR_MAX_AGE_H 36`.
+7. Wiring: the ML hard-block in `monitor.py` decides through `gate_decision` and blocks with `ml_goal_gate` on a goal
+   block.
+
+## 5. What this does not do
+
+- It does not switch the gate on.
+- It does not retrain or change the GOAL model.
+- The maximum-period evidence remains the 03-24..10-12 walk-forward of `goal-aligned-ml-label-1012` (a ceiling without
+  downstream gates) plus the 31-day shadow. There is no longer backtest of the live switch itself.
+- It does not touch `ML-ADMISSION-MATCH` (in ANOMALY since its due date); that is separate work.
+
+## 6. Journal
+
+### 2026-12-02 — spec
+
+Written after the causal check in §1. Code, tests and readout follow.
