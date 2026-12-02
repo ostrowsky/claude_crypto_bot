@@ -62,7 +62,10 @@ RATE_PER_SEC = 15.0                # klines weight 2 -> 1 800 / min, 30% of REQU
 KEYS_MAX = 20_000
 READOUT_NOT_BEFORE = "2026-12-01"
 READOUT_MIN_DAYS = 30
-COUNTED_COVERAGE = 0.95
+COUNTED_COVERAGE = 0.95            # share of the day's 96 steps written
+COUNTED_PAIR_SHARE = 0.95          # share of the universe refreshed (spec journal 2026-12-02: both must hold)
+BLIND_PAIR_SHARE = 0.90            # a step below this, or no step, is a blind 15m slot
+BLIND_MAX_SLOTS = 96               # §4: an anomaly is coverage < 90% for LONGER than a day
 
 
 def _ms(dt: datetime) -> int:
@@ -768,18 +771,60 @@ def adjusted_paired(days, wide: dict, e7: dict, wide_dir: Path, e7_dir: Path, co
     return DR.paired([(d, wa[d]) for d in days], [(d, ea[d]) for d in days])
 
 
-def readout(root: Path = ROOT, today: str | None = None) -> dict:
+def counted_days(cov: dict, wide: dict, e7: dict) -> list:
+    """§4: a day counts only if the scanner wrote its steps AND refreshed the universe, and both books have it."""
+    return sorted(d for d in set(wide) & set(e7)
+                  if cov.get(d, {}).get("bars_share", 0) >= COUNTED_COVERAGE
+                  and cov.get(d, {}).get("pair_share", 0) >= COUNTED_PAIR_SHARE)
+
+
+def blind_runs(steps: list, today: str) -> dict:
+    """Consecutive blind 15m slots (no step, or < BLIND_PAIR_SHARE fresh) from the first step to 00:00 UTC of `today`.
+    Only runs longer than BLIND_MAX_SLOTS are returned; the longest run is always reported."""
+    fresh = {}
+    for r in steps:
+        t = datetime.fromisoformat(r["bar_close"])
+        u = r.get("universe", 0)
+        fresh[t] = max(fresh.get(t, 0.0), (r.get("fresh_pairs", 0) / u) if u else 0.0)
+    if not fresh:
+        return {"runs": [], "longest_blind_hours": 0.0}
+    slot = timedelta(minutes=15)
+    end = datetime.strptime(today, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    runs, longest, start, n, t = [], 0, None, 0, min(fresh)
+
+    def close():
+        nonlocal longest
+        if n:
+            longest = max(longest, n)
+            if n > BLIND_MAX_SLOTS:
+                runs.append({"from": start.isoformat(), "to": (start + (n - 1) * slot).isoformat(), "hours": n / 4})
+
+    while t < end:
+        if fresh.get(t, 0.0) < BLIND_PAIR_SHARE:
+            if not n:
+                start = t
+            n += 1
+        else:
+            close()
+            n = 0
+        t += slot
+    close()
+    return {"runs": runs, "longest_blind_hours": longest / 4}
+
+
+def readout(root: Path = ROOT, today: str | None = None, e7_state: Path | None = None) -> dict:
     import daily_revenue as DR
     today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     cov = coverage_by_day(root)
     wide = dict(_book_series(Path(root) / "shadow" / "state.json", "x4_wide"))
-    e7 = dict(_book_series(TC.RUNTIME / "shadow" / "state.json", "x4_floor8"))
-    days = sorted(d for d in set(wide) & set(e7) if cov.get(d, {}).get("bars_share", 0) >= COUNTED_COVERAGE)
+    e7 = dict(_book_series(Path(e7_state) if e7_state else TC.RUNTIME / "shadow" / "state.json", "x4_floor8"))
+    days = counted_days(cov, wide, e7)
+    blind = blind_runs(_read_jsonl(Path(root) / "steps.jsonl"), today)
     out = {"spec": "wide-scan-shadow-w1-1028-spec.md", "today": today, "counted_days": len(days),
-           "not_before": READOUT_NOT_BEFORE, "min_days": READOUT_MIN_DAYS}
-    bad = [d for d, x in cov.items() if x["pair_share"] < 0.90 and d < today]
-    if bad:
-        out["anomaly"] = {"low_coverage_days": bad}
+           "not_before": READOUT_NOT_BEFORE, "min_days": READOUT_MIN_DAYS,
+           "longest_blind_hours": blind["longest_blind_hours"]}
+    if blind["runs"]:
+        out["anomaly"] = {"blind_runs": blind["runs"]}
     if today < READOUT_NOT_BEFORE or len(days) < READOUT_MIN_DAYS:
         out["verdict"] = "COLLECTING"
     else:

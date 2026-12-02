@@ -558,11 +558,12 @@ class TestReadoutCounting(unittest.TestCase):
 
 
 class TestBlindRuns(unittest.TestCase):
-    def run_of(self, blind_slots, today="2026-11-20", lead=8, tail=8):
-        """lead good slots, `blind_slots` with no fresh pairs, tail good slots, from 2026-11-15 00:00."""
+    def run_of(self, blind_slots, today="2026-11-20", lead=8):
+        """Steps from 2026-11-15 00:00 to 00:00 of `today`: lead good slots, `blind_slots` with no fresh pairs, the rest
+        good (steps must reach the readout day, or the missing tail is itself a blind run)."""
         import wide_scan as W
-        rows = step_rows(utc(2026, 11, 15), lead + blind_slots + tail,
-                         share=lambda i: 0.0 if lead <= i < lead + blind_slots else 1.0)
+        n = int((datetime.strptime(today, "%Y-%m-%d").replace(tzinfo=timezone.utc) - utc(2026, 11, 15)) / SLOT)
+        rows = step_rows(utc(2026, 11, 15), n, share=lambda i: 0.0 if lead <= i < lead + blind_slots else 1.0)
         return W.blind_runs(rows, today)
 
     def test_ten_hour_outage_is_not_an_anomaly(self):
@@ -587,15 +588,16 @@ class TestBlindRuns(unittest.TestCase):
 
     def test_low_share_counts_as_blind_and_ninety_percent_does_not(self):
         import wide_scan as W
-        rows = step_rows(utc(2026, 11, 15), 120, share=lambda i: 0.89 if i < 100 else 1.0)
-        self.assertEqual(len(W.blind_runs(rows, "2026-11-20")["runs"]), 1)
-        rows = step_rows(utc(2026, 11, 15), 120, share=0.90)
-        self.assertEqual(W.blind_runs(rows, "2026-11-20")["longest_blind_hours"], 0.0)
+        rows = step_rows(utc(2026, 11, 15), 192, share=lambda i: 0.89 if i < 100 else 1.0)
+        self.assertEqual(len(W.blind_runs(rows, "2026-11-17")["runs"]), 1)
+        rows = step_rows(utc(2026, 11, 15), 192, share=0.90)
+        self.assertEqual(W.blind_runs(rows, "2026-11-17")["longest_blind_hours"], 0.0)
 
     def test_missing_steps_are_blind(self):
         import wide_scan as W
-        rows = step_rows(utc(2026, 11, 15), 8) + step_rows(utc(2026, 11, 15, 2) + 97 * SLOT, 8)
-        r = W.blind_runs(rows, "2026-11-20")
+        after = utc(2026, 11, 15, 2) + 97 * SLOT
+        rows = step_rows(utc(2026, 11, 15), 8) + step_rows(after, int((utc(2026, 11, 17) - after) / SLOT))
+        r = W.blind_runs(rows, "2026-11-17")
         self.assertEqual(len(r["runs"]), 1)
         self.assertAlmostEqual(r["runs"][0]["hours"], 24.25)
 
@@ -630,7 +632,7 @@ class TestReadoutAnomaly(unittest.TestCase):
 
     def test_ten_hours_collecting_twenty_five_hours_anomaly(self):
         import wide_scan as W
-        for blind, verdict in ((40, "COLLECTING"), (100, "ANOMALY")):
+        for blind, verdict in ((40, "COLLECTING"), (110, "ANOMALY")):    # 110: 14 blind slots on day 2 -> 85% pairs
             with tempfile.TemporaryDirectory() as t:
                 d = Path(t)
                 out = W.readout(d, today="2026-12-01", e7_state=self.build(d, blind))
