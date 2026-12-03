@@ -193,3 +193,15 @@ Operator: "Yes, switch on". Tests changed first: `test_defaults` expects `ML_GOA
 `test_registry_entry_exists_iff_the_flag_is_on` expects one `ML-GOAL-GATE` entry (`window_from` 2026-12-04, the first
 full UTC day after today's restart; `due` 2027-01-01, 28 days; `min_days` 28, `min_trades` 20). Both fail before the
 change.
+
+### 2026-12-03 — switched on (operator)
+
+`ML_GOAL_GATE_ENABLED = True`; registry entry `ML-GOAL-GATE` (window 2026-12-04..2027-01-01). Tests: 18 of 18 gate,
+16 of 16 shadow, 155 of 155 readout-related bot tests. Live only after a bot restart.
+
+Found at switch-on: no floor file exists yet. The nightly learning run of 2026-12-02 has hung since 05:06 that morning,
+and the 12-03 run was refused because the first one was still running. Its process is starved, not deadlocked: the host
+CPU is at 100% at 1.5 GHz, ThrottleStop is not running, and the job runs at BelowNormal priority (0 s of CPU over a 20 s
+sample). So `ml_goal_shadow` has not retrained since 2026-12-01 04:47 UTC, and no floor has been written. Until a floor
+exists the gate takes the old rule (`ml_fallback`). If that lasts 2 days, the readout reports ANOMALY, and also if the
+model passes 3 days of age. Both would be real states, not defects.

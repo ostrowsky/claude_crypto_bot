@@ -1284,7 +1284,7 @@ predates the 2026-09-07 ML scale change, so only 0–2% of blocked candidates
 reach it. The config is unchanged. Spec:
 `docs/specs/features/rotation-goal-1119-spec.md`.
 
-### ML gate on the GOAL model — code behind a flag, OFF (2026-12-02)
+### ML gate on the GOAL model — ON since 2026-12-03 (operator)
 
 Readout `ML-GOAL-SHADOW` was final **KEEP** on 2026-11-23: early winner-days +5.25 pp
 [+1.77, +8.81] on 67 days, 0 lost; per trade +0.201 pp [−0.02, +0.452]. Its admission was
@@ -1301,8 +1301,9 @@ trade +0.201 [−0.038, +0.440], at 0.97× the old volume. But the daily volume 
 - `ml_goal_shadow` events keep `live_pass` as the OLD rule's decision and add `goal_floor`,
   `gate_source`, `gate_pass`.
 
-**The flag stays off** until the operator switches it on (restart needed) and the code of
-readout `ML-GOAL-GATE` (pre-registered in the spec) exists. Rollback: False + restart.
+**Switched on by the operator 2026-12-03** (readout code in `readouts.readout_ml_goal_gate`, 3cbbf52).
+Readout `ML-GOAL-GATE`: window from 2026-12-04, due 2027-01-01, roles swapped against the shadow
+readout (the old rule is the counterfactual). Rollback: False + restart.
 Spec: `docs/specs/features/ml-goal-gate-1202-spec.md`.
 
 ### GOAL-label ML model in SHADOW (2026-10-12)
@@ -1690,7 +1691,7 @@ L3_EXIT_VALIDATOR_ENABLED = True              # L3 can test exit / leader-mode k
 TREND_SCOUT_AUTO_APPLY_REQUIRES_L3 = True     # scout edits config only on an L3 accept (2026-09-29)
 TREND_SCOUT_TG_ONLY_ACTIONABLE = True         # scout writes to Telegram only for L3-backed changes (2026-10-02, scout-tg-actionable-1002-spec.md)
 ML_GOAL_SHADOW_ENABLED = True                 # GOAL-label ML model scored in SHADOW at the ML gate, no decision reads it (2026-10-12, ml-goal-shadow-1012-spec.md)
-ML_GOAL_GATE_ENABLED = False                  # ML hard block by the GOAL model at its nightly 7-day floor; OFF until the operator switches it on (2026-12-02, ml-goal-gate-1202-spec.md)
+ML_GOAL_GATE_ENABLED = True                  # ML hard block by the GOAL model at its nightly 7-day floor; ON since 2026-12-03 (operator), readout ML-GOAL-GATE due 2027-01-01 (ml-goal-gate-1202-spec.md)
 ML_PROMOTION_GATE_ENABLED = True              # nightly ML model replaces the live one unless clearly worse (ml_promotion_gate.py, 2026-09-29)
 ML_FLOOR_CALIBRATION_ENABLED = False          # per-model ML floor: SHADOW until readout ML-FLOOR-SHADOW (2026-09-29)
 ML_MODEL_HOT_RELOAD_ENABLED = True            # retrained ML model picked up without a restart (2026-09-29)

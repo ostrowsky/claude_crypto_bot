@@ -1224,7 +1224,7 @@ True включает ОБЕ половины: ворота решают на р
 заблокированных кандидатов. Конфиг не менялся. Спека:
 `docs/specs/features/rotation-goal-1119-spec.md`.
 
-### ML-гейт на модели цели — код под флагом, ВЫКЛЮЧЕН (2026-12-02)
+### ML-гейт на модели цели — ВКЛЮЧЁН оператором 2026-12-03
 
 Readout `ML-GOAL-SHADOW` 23.11 дал итоговый **KEEP**: ранних дней-победителей +5.25 п.п.
 [+1.77, +8.81] на 67 днях, ни одного потерянного; на сделку +0.201 п.п. [−0.02, +0.452].
@@ -1241,8 +1241,9 @@ Readout `ML-GOAL-SHADOW` 23.11 дал итоговый **KEEP**: ранних д
 - в событиях `ml_goal_shadow` поле `live_pass` по-прежнему означает решение СТАРОГО правила,
   добавлены `goal_floor`, `gate_source`, `gate_pass`.
 
-**Флаг выключен**, пока оператор его не включит (нужен перезапуск) и пока нет кода readout
-`ML-GOAL-GATE`, критерии которого зафиксированы в спеке. Откат: False + перезапуск.
+**Включён оператором 2026-12-03** (код readout — `readouts.readout_ml_goal_gate`, 3cbbf52).
+Readout `ML-GOAL-GATE`: окно с 2026-12-04, срок 2027-01-01, роли переставлены относительно
+теневого readout (старое правило — контрфактическое). Откат: False + перезапуск.
 Спека: `docs/specs/features/ml-goal-gate-1202-spec.md`.
 
 ### Модель ML с меткой цели — в ТЕНИ (2026-10-12)
@@ -1575,7 +1576,7 @@ L3_EXIT_VALIDATOR_ENABLED = True              # L3 проверяет ключи
 TREND_SCOUT_AUTO_APPLY_REQUIRES_L3 = True     # scout меняет конфиг только по accept L3 (2026-09-29)
 TREND_SCOUT_TG_ONLY_ACTIONABLE = True         # scout пишет в Telegram только про изменения, принятые L3 (2026-10-02, scout-tg-actionable-1002-spec.md)
 ML_GOAL_SHADOW_ENABLED = True                 # модель ML с меткой цели в ТЕНИ на ML-гейте, решения её не читают (2026-10-12, ml-goal-shadow-1012-spec.md)
-ML_GOAL_GATE_ENABLED = False                  # ML-блок по модели цели на её ночном 7-дневном пороге; ВЫКЛ, пока оператор не включит (2026-12-02, ml-goal-gate-1202-spec.md)
+ML_GOAL_GATE_ENABLED = True                  # ML-блок по модели цели на её ночном 7-дневном пороге; ВКЛ с 2026-12-03 (оператор), readout ML-GOAL-GATE к 2027-01-01 (ml-goal-gate-1202-spec.md)
 ML_PROMOTION_GATE_ENABLED = True              # ночная ML-модель заменяет живую, если не явно хуже (ml_promotion_gate.py, 2026-09-29)
 ML_FLOOR_CALIBRATION_ENABLED = False          # порог ML под модель: SHADOW до проверки ML-FLOOR-SHADOW (2026-09-29)
 ML_MODEL_HOT_RELOAD_ENABLED = True            # переобученная ML-модель подхватывается без перезапуска (2026-09-29)

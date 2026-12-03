@@ -247,6 +247,7 @@ class TestGateReadout(unittest.TestCase):
         self.assertTrue(e["switched_on_utc"].startswith("2026-12-03"))
         for k in ("keep", "rollback", "otherwise", "anomaly"):
             self.assertIn(k, e["criteria"])
+        self.assertIn("ML_GOAL_GATE_ENABLED = False", e["rollback"])             # rollback names the flag (TH-07)
 
     def test_shadow_readout_delegates_with_the_weekly_admission(self):
         import readouts as R

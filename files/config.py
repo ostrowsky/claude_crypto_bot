@@ -1518,8 +1518,8 @@ ML_GOAL_SHADOW_RELOAD_CHECK_SEC: int = 60
 # ML hard block decided by the GOAL model (2026-12-02, ml-goal-gate-1202-spec.md), after ML-GOAL-SHADOW = KEEP
 # (+5.25 pp early winner-days [+1.77, +8.81], per trade +0.201 [-0.02, +0.452]). Floor: the GOAL score at the old
 # rule's admitted share over the previous 7 full days, written nightly by ml_goal_shadow. No score or no fresh floor
-# -> the old rule decides. OFF until the operator switches it on and readout ML-GOAL-GATE exists. Rollback: False.
-ML_GOAL_GATE_ENABLED: bool = False
+# -> the old rule decides. ON since 2026-12-03 (operator), readout ML-GOAL-GATE due 2027-01-01. Rollback: False.
+ML_GOAL_GATE_ENABLED: bool = True   # switched on by the operator 2026-12-03; rollback = False + restart
 ML_GOAL_GATE_WINDOW_DAYS: int = 7
 ML_GOAL_GATE_MIN_ROWS: int = 300
 ML_GOAL_GATE_FLOOR_MAX_AGE_H: int = 36

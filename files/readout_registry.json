@@ -305,6 +305,31 @@
     "otherwise": "inconclusive -> do not deploy; a longer window is a new entry, the criterion is not relaxed"
    },
    "rollback": "nothing to undo while in shadow; RSI_DIV_HOLD_SHADOW_ENABLED = False + restart stops the logging"
+  },
+  {
+   "id": "ML-GOAL-GATE",
+   "title": "ML hard block decided by the GOAL-label model at its causal 7-day floor (vs the old ml_proba rule)",
+   "kind": "computed",
+   "fn": "readout_ml_goal_gate",
+   "flag": "ML_GOAL_GATE_ENABLED",
+   "switched_on_utc": "2026-12-03T12:00:00Z",
+   "window_from": "2026-12-04",
+   "due": "2027-01-01",
+   "min_days": 28,
+   "min_trades": 20,
+   "spec": "docs/specs/features/ml-goal-gate-1202-spec.md",
+   "expected": {
+    "shadow_goal_delta_pp": "+5.25 [+1.77, +8.81] (ML-GOAL-SHADOW final, weekly admission after the fact)",
+    "causal_floor_goal_delta_pp": "+5.18 [+1.82, +8.97] (exploratory rerun, previous-7-day floor)",
+    "causal_floor_trade_delta_pp": "+0.201 [-0.038, +0.440] (exploratory)"
+   },
+   "criteria": {
+    "anomaly": "ml_fallback on > 20% of gate rows on 2 days running, OR over the trailing 7 days the goal gate admits outside [0.5x, 1.5x] of the old rule, OR > 5% null scores, OR the model older than 3 days at the latest row",
+    "keep": "winner-days entered before the crossing, goal gate minus old rule, delta >= +0.5 pp AND its lower 95% > 0 AND per-trade lower 95% >= -0.10 pp",
+    "rollback": "delta <= 0 OR per-trade upper 95% < -0.10 pp",
+    "otherwise": "inconclusive; extend the window with a new entry, criteria never loosened"
+   },
+   "rollback": "ML_GOAL_GATE_ENABLED = False + restart"
   }
  ]
 }
