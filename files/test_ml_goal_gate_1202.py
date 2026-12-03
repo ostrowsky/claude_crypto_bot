@@ -172,5 +172,67 @@ class TestConfigAndWiring(unittest.TestCase):
         self.assertIn('"ml_goal_gate"', mon)
 
 
+def gev(k, gate_source, gate_pass, live_pass, score=0.01, day=0):
+    t = D + timedelta(days=day, minutes=15 * k)
+    return {"event": "ml_goal_shadow", "sym": f"S{k}USDT", "tf": "15m", "bar_ts": int(t.timestamp() * 1000),
+            "mode": "trend", "goal_score": score, "live_pass": live_pass, "gate_source": gate_source,
+            "gate_pass": gate_pass, "model_trained_at": "2026-11-20T00:55:00+00:00", "_dt": t + timedelta(minutes=20)}
+
+
+def grow(day, src="goal", gate=True, old=True, score=0.01):
+    return {"dec": D + timedelta(days=day, hours=1), "goal_score": score, "live_pass": gate, "old_pass": old,
+            "gate_source": src}
+
+
+class TestGateReadout(unittest.TestCase):
+    def test_gate_rows_swap_the_roles(self):
+        import readouts as R
+        evs = [gev(0, "goal", True, False), gev(1, "ml_fallback", False, False), gev(2, None, None, True),
+               gev(0, "goal", True, False)]                                       # a duplicate bar
+        rows = R.gate_rows(evs)
+        self.assertEqual(len(rows), 2)                                           # no gate_source: flag was off
+        self.assertEqual([(x["live_pass"], x["old_pass"], x["gate_source"]) for x in rows],
+                         [(True, False, "goal"), (False, False, "ml_fallback")])
+        self.assertEqual(rows[0]["dec"] - rows[0]["bo"], timedelta(minutes=15))
+
+    def test_anomaly_conditions(self):
+        import readouts as R
+        clean = [grow(d) for d in range(7) for _ in range(20)]
+        self.assertFalse(R.goal_gate_anomaly(clean, [], model_age_days=0.5))
+        fb = [grow(d, src="ml_fallback" if (d in (2, 3) and k < 5) else "goal") for d in range(7) for k in range(20)]
+        self.assertTrue(R.goal_gate_anomaly(fb, [], 0.5))                       # 25% fallback two days running
+        fb1 = [grow(d, src="ml_fallback" if (d == 2 and k < 5) else "goal") for d in range(7) for k in range(20)]
+        self.assertFalse(R.goal_gate_anomaly(fb1, [], 0.5))                     # one day only
+        wide = [grow(d, gate=True, old=(k < 6)) for d in range(7) for k in range(20)]
+        self.assertTrue(R.goal_gate_anomaly(wide, [], 0.5))                     # gate admits 20 vs 6: ratio 3.3
+        nulls = [grow(d, score=None if k < 2 else 0.01) for d in range(7) for k in range(20)]
+        self.assertTrue(R.goal_gate_anomaly(nulls, [], 0.5))                    # 10% null scores
+        self.assertTrue(R.goal_gate_anomaly(clean, [], model_age_days=4.0))
+
+    def test_readout_swaps_flips_and_judges(self):
+        import readouts as R
+        evs = [gev(k, "goal", k % 2 == 0, k < 3) for k in range(6)]
+        seen = {}
+
+        def fake_core(r, ctx, rows, alt, out):
+            seen["rows"], seen["alt"] = rows, alt
+            out.update(goal={"winner_days": 50, "entered_early_now": 9, "delta_pp": -2.0, "lo95": -3.5, "hi95": -0.5,
+                             "days_lost": 1, "expected_gained": 0.3},
+                       per_trade={"combined_minus_current_pp": -0.05, "lo95": -0.2, "hi95": 0.1, "current": 40},
+                       _n_trades=30)
+            return out
+        reg = {"id": "ML-GOAL-GATE", "window_from": "2026-11-20", "due": "2026-12-30", "min_days": 28, "min_trades": 20}
+        with mock.patch.object(R, "scan_events", return_value=evs), mock.patch.object(R, "_goal_vs_alt", side_effect=fake_core):
+            out = R.readout_ml_goal_gate(reg, {"days": ["2026-11-20"], "now": D})
+        self.assertEqual([x["live_pass"] for x in seen["rows"]], [True, False, True, False, True, False])
+        self.assertEqual(seen["alt"], {0, 1, 2})                                 # the rows the old rule passed
+        g, t = out["goal"], out["per_trade"]
+        self.assertEqual((g["delta_pp"], g["lo95"], g["hi95"]), (2.0, 0.5, 3.5))
+        self.assertEqual((t["goal_minus_old_pp"], t["lo95"], t["hi95"]), (0.05, -0.1, 0.2))
+        self.assertEqual(out["old_minus_goal"]["goal"]["delta_pp"], -2.0)        # raw numbers kept beside
+        self.assertEqual(out["_verdict"], "KEEP")
+        self.assertIn("readout_ml_goal_gate", R.FNS)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

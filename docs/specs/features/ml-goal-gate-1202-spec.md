@@ -160,3 +160,9 @@ Checks:
   One more, `test_T35_lru_eviction_no_full_clear`, failed once in the full run with the change and passes 3 of 3 alone
   in both checkouts: order-dependent state in `ml_dataset`, not this change.
 - Not done: the code of readout `ML-GOAL-GATE`; a restart of the bot.
+
+### 2026-12-03 — readout tests (before the code)
+
+`TestGateReadout` in `files/test_ml_goal_gate_1202.py`: 3 tests (rows with roles swapped, the four anomaly
+conditions, the readout passing swapped rows to `_goal_vs_alt` and flipping the numbers). Before the code all 3 fail:
+no `gate_rows`, `goal_gate_anomaly`, `_goal_vs_alt`.
