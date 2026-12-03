@@ -205,3 +205,13 @@ CPU is at 100% at 1.5 GHz, ThrottleStop is not running, and the job runs at Belo
 sample). So `ml_goal_shadow` has not retrained since 2026-12-01 04:47 UTC, and no floor has been written. Until a floor
 exists the gate takes the old rule (`ml_fallback`). If that lasts 2 days, the readout reports ANOMALY, and also if the
 model passes 3 days of age. Both would be real states, not defects.
+
+### 2026-12-03 — live
+
+- The floor was written by hand at 09:46 UTC with the same function the nightly step runs
+  (`ml_goal_gate.nightly_floor`), because the nightly run was starved. Floor 0.00729, share 0.400, 2 140 rows
+  (11-26..12-02), model trained 12-01 04:47 UTC. This is a deviation from "written nightly", disclosed here.
+- Bot restarted detached at 10:33 UTC (pid 28512, `bot_stderr.log` backed up by the operator to
+  `.runtime/bot_stderr.pre_goalgate_1203.log`).
+- First `ml_goal_shadow` event after the restart (10:38 UTC): `gate_source = goal`, `goal_floor = 0.00729`,
+  `gate_pass = True`. The gate decides live.
