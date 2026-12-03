@@ -215,3 +215,15 @@ model passes 3 days of age. Both would be real states, not defects.
   `.runtime/bot_stderr.pre_goalgate_1203.log`).
 - First `ml_goal_shadow` event after the restart (10:38 UTC): `gate_source = goal`, `goal_floor = 0.00729`,
   `gate_pass = True`. The gate decides live.
+
+### 2026-12-03 — evening block, kept by the operator
+
+- The host rebooted at 15:26 local; the starved nightly run died with it (it had reached the bandit samples at 13:53).
+  The bot came back at 15:40 with the gate on and the hand-written floor.
+- 14:40..21:41 UTC: the gate blocked 193 of 194 candidates that the old rule passed. Cause, checked on the
+  11-26..12-02 events at the same floor: the GOAL score depends on the time of the UTC day (the label is an early row
+  of a winner-day). Share at or above the floor by UTC hours: 00-06 68-69%, 06-12 20-48%, 12-21 3-9%, 21-24 31%; the
+  old rule passes 22-62% in every band. So the gate moves entries to the early UTC hours; a full day stays near the
+  old volume (0.97x in the causal check). Admission must be judged per full day or over 7 days, as the anomaly rule does.
+- Not explained: after the reboot the old rule passed 194 of 194 (usually 22-62%). Small sample; to be read on full days.
+- Operator decision: keep the gate on.
