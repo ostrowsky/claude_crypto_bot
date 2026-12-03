@@ -149,7 +149,7 @@ class TestNightly(unittest.TestCase):
 
 class TestConfigAndWiring(unittest.TestCase):
     def test_defaults(self):
-        self.assertIs(config.ML_GOAL_GATE_ENABLED, False)
+        self.assertIs(config.ML_GOAL_GATE_ENABLED, True)                         # operator switched on 2026-12-03
         self.assertEqual((config.ML_GOAL_GATE_WINDOW_DAYS, config.ML_GOAL_GATE_MIN_ROWS,
                           config.ML_GOAL_GATE_FLOOR_MAX_AGE_H), (7, 300, 36))
 
@@ -233,13 +233,20 @@ class TestGateReadout(unittest.TestCase):
         self.assertEqual(out["_verdict"], "KEEP")
         self.assertIn("readout_ml_goal_gate", R.FNS)
 
-    def test_no_registry_entry_while_the_flag_is_off(self):
+    def test_registry_entry_exists_iff_the_flag_is_on(self):
         import readouts as R
-        fns = [x.get("fn") for x in R.load_registry()]
+        reg = [x for x in R.load_registry() if x.get("fn") == "readout_ml_goal_gate"]
         if not config.ML_GOAL_GATE_ENABLED:
-            self.assertNotIn("readout_ml_goal_gate", fns)                        # spec §3: added at switch-on
-        else:
-            self.assertIn("readout_ml_goal_gate", fns)
+            self.assertEqual(reg, [])                                            # spec §3: added at switch-on
+            return
+        self.assertEqual(len(reg), 1)
+        e = reg[0]
+        self.assertEqual((e["id"], e["flag"], e["min_days"], e["min_trades"]),
+                         ("ML-GOAL-GATE", "ML_GOAL_GATE_ENABLED", 28, 20))
+        self.assertEqual((e["window_from"], e["due"]), ("2026-12-04", "2027-01-01"))
+        self.assertTrue(e["switched_on_utc"].startswith("2026-12-03"))
+        for k in ("keep", "rollback", "otherwise", "anomaly"):
+            self.assertIn(k, e["criteria"])
 
     def test_shadow_readout_delegates_with_the_weekly_admission(self):
         import readouts as R

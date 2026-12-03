@@ -186,3 +186,10 @@ Checks:
   (`test_notify_blocks_never_raise`).
 
 The flag stays off. Switching it on (registry entry, restart) is the operator's decision.
+
+### 2026-12-03 — switch-on tests (before the change)
+
+Operator: "Yes, switch on". Tests changed first: `test_defaults` expects `ML_GOAL_GATE_ENABLED = True`, and
+`test_registry_entry_exists_iff_the_flag_is_on` expects one `ML-GOAL-GATE` entry (`window_from` 2026-12-04, the first
+full UTC day after today's restart; `due` 2027-01-01, 28 days; `min_days` 28, `min_trades` 20). Both fail before the
+change.
