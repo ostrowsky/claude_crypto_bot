@@ -613,10 +613,7 @@ def readout_ml_goal_shadow(r: dict, ctx: dict) -> dict:
     """GOAL-label ML model in shadow vs the live gate (ml-goal-shadow-1012-spec.md):
     at the live gate's weekly admitted share, would it reach more winner-days before
     the crossing, with trades (as the bot takes them) no worse?"""
-    import config as cfg
     import goal_validator as GV
-    import indicators as I
-    import _backtest_trend_start_detector as TD
     evs = scan_events(r["window_from"], {"ml_goal_shadow"})
     days = list(ctx["days"])
     seen, rows = set(), []
@@ -647,7 +644,23 @@ def readout_ml_goal_shadow(r: dict, ctx: dict) -> dict:
     if not rows:
         out["note"] = "no shadow rows yet"
         return out
-    shadow = goal_shadow_admit(rows)
+    _goal_vs_alt(r, ctx, rows, goal_shadow_admit(rows), out)
+    goal, trade = out.get("goal") or {}, out.get("per_trade") or {}
+    if goal.get("winner_days") and "lo95" in trade:
+        out["_verdict"] = goal_shadow_verdict(goal["delta_pp"], goal["lo95"], trade["lo95"], trade["hi95"])
+    return out
+
+
+def _goal_vs_alt(r: dict, ctx: dict, rows: list, alt: set, out: dict) -> dict:
+    """Goal arithmetic and per-trade statistic of ML-GOAL-SHADOW, measured as COUNTERFACTUAL minus ACTUAL:
+    rows[k]["live_pass"] is the actual gate decision, `alt` the counterfactual admitted set
+    (ml-goal-gate-1202-spec.md §3: moved here unchanged from readout_ml_goal_shadow)."""
+    import config as cfg
+    import goal_validator as GV
+    import indicators as I
+    import _backtest_trend_start_detector as TD
+    days = list(ctx["days"])
+    shadow = alt
     idx = {(x["sym"], x["tf"], x["bo"]): j for j, x in enumerate(rows)}
     entries, windows = GV.load_bot_log(r["window_from"])
     ent = []
@@ -746,8 +759,95 @@ def readout_ml_goal_shadow(r: dict, ctx: dict) -> dict:
                      current_mean=round(sum(v for _, v in cur) / len(cur), 3),
                      added_mean=round(sum(v for _, v in add) / len(add), 3) if add else None)
     out["per_trade"] = trade
-    if n and "lo95" in trade:
-        out["_verdict"] = goal_shadow_verdict(goal["delta_pp"], goal["lo95"], trade["lo95"], trade["hi95"])
+    return out
+
+
+GG_FALLBACK_MAX = 0.20      # share of ml_fallback rows on a day
+GG_FALLBACK_DAYS = 2        # ... on this many consecutive days
+GG_RATIO_BAND = (0.5, 1.5)  # gate admitted / old rule admitted, last 7 days with rows
+GG_RATIO_DAYS = 7
+
+
+def gate_rows(evs) -> list:
+    """ml_goal_shadow events logged with the gate flag on, one per (sym, tf, bar_ts); the actual decision
+    is gate_pass, the old rule's decision becomes old_pass (ml-goal-gate-1202-spec.md §3)."""
+    import goal_validator as GV
+    seen, rows = set(), []
+    for e in evs:
+        tf = str(e.get("tf") or "")
+        if e.get("gate_source") not in ("goal", "ml_fallback"):
+            continue
+        if tf not in GV.STEP or not e.get("sym") or not isinstance(e.get("bar_ts"), (int, float)):
+            continue
+        k = (e["sym"], tf, int(e["bar_ts"]))
+        if k in seen:
+            continue
+        seen.add(k)
+        bo = datetime.fromtimestamp(int(e["bar_ts"]) / 1000, timezone.utc)
+        rows.append({"sym": e["sym"], "tf": tf, "bo": bo, "dec": bo + GV.STEP[tf], "mode": e.get("mode"),
+                     "live_pass": bool(e.get("gate_pass")), "old_pass": bool(e.get("live_pass")),
+                     "gate_source": e.get("gate_source"),
+                     "goal_score": float(e["goal_score"]) if isinstance(e.get("goal_score"), (int, float)) else None,
+                     "trained_at": e.get("model_trained_at"), "ts": e.get("_dt")})
+    return rows
+
+
+def goal_gate_anomaly(rows, comparable, model_age_days) -> bool:
+    if rows and sum(1 for x in rows if x["goal_score"] is None) / len(rows) > GS_NULL_MAX:
+        return True
+    if model_age_days is not None and model_age_days > GS_MODEL_AGE_DAYS:
+        return True
+    by = collections.defaultdict(list)
+    for x in rows:
+        by[x["dec"].date()].append(x)
+    run = 0
+    for d in sorted(by):
+        fb = sum(1 for x in by[d] if x["gate_source"] == "ml_fallback") / len(by[d])
+        run = run + 1 if fb > GG_FALLBACK_MAX else 0
+        if run >= GG_FALLBACK_DAYS:
+            return True
+    last = sorted(by)[-GG_RATIO_DAYS:]
+    gate = sum(1 for d in last for x in by[d] if x["live_pass"])
+    old = sum(1 for d in last for x in by[d] if x["old_pass"])
+    if old and not (GG_RATIO_BAND[0] <= gate / old <= GG_RATIO_BAND[1]):
+        return True
+    return bool(gate and not old)
+
+
+def readout_ml_goal_gate(r: dict, ctx: dict) -> dict:
+    """The ML hard block decided by the GOAL model vs the old rule as the counterfactual
+    (ml-goal-gate-1202-spec.md §3). _goal_vs_alt measures old minus goal; this flips it."""
+    rows = gate_rows(scan_events(r["window_from"], {"ml_goal_shadow"}))
+    days = list(ctx["days"])
+    age = None
+    if rows and rows[-1]["trained_at"] and rows[-1]["ts"] is not None:
+        try:
+            age = (rows[-1]["ts"] - _dt(rows[-1]["trained_at"])).total_seconds() / 86400
+        except Exception:
+            age = None
+    out = {"days": len(days), "rows": len(rows),
+           "fallback_rows": sum(1 for x in rows if x["gate_source"] == "ml_fallback"),
+           "gate_admitted": sum(1 for x in rows if x["live_pass"]),
+           "old_rule_admitted": sum(1 for x in rows if x["old_pass"]),
+           "model_age_days_at_last_row": round(age, 2) if age is not None else None}
+    out["_anomaly"] = goal_gate_anomaly(rows, [d for d in days if d > r["window_from"]], age)
+    out["_n_trades"] = 0
+    if not rows:
+        out["note"] = "no gate rows yet: the flag has not been on"
+        return out
+    raw = _goal_vs_alt(r, ctx, rows, {k for k, x in enumerate(rows) if x["old_pass"]}, {})
+    out["old_minus_goal"] = {k: raw.get(k) for k in ("goal", "per_trade", "shadow_admitted", "downstream_p")}
+    out["_n_trades"] = raw.get("_n_trades", 0)
+    g, t = raw.get("goal") or {}, raw.get("per_trade") or {}
+    if g.get("winner_days"):
+        out["goal"] = {"winner_days": g["winner_days"], "entered_early_now": g.get("entered_early_now"),
+                       "delta_pp": -g["delta_pp"], "lo95": -g["hi95"], "hi95": -g["lo95"]}
+    if "lo95" in t:
+        out["per_trade"] = {"goal_minus_old_pp": -t["combined_minus_current_pp"], "lo95": -t["hi95"],
+                            "hi95": -t["lo95"], "current": t.get("current")}
+    if "goal" in out and "per_trade" in out:
+        out["_verdict"] = goal_shadow_verdict(out["goal"]["delta_pp"], out["goal"]["lo95"],
+                                              out["per_trade"]["lo95"], out["per_trade"]["hi95"])
     return out
 
 
@@ -1056,6 +1156,7 @@ FNS = {"readout_corr_cap3": readout_corr_cap3,
        "readout_weak_exit_shadow": readout_weak_exit_shadow,
        "readout_leader_positioning_oi": readout_leader_positioning_oi,
        "readout_ml_goal_shadow": readout_ml_goal_shadow,
+       "readout_ml_goal_gate": readout_ml_goal_gate,
        "readout_e4": readout_e4, "readout_mrq_off": readout_mrq_off, "readout_leader_exit": readout_leader_exit,
        "readout_leader_alert": readout_leader_alert, "readout_ml_floor_shadow": readout_ml_floor_shadow,
        "readout_ml_reload": readout_ml_reload, "readout_ml_admission_match": readout_ml_admission_match}

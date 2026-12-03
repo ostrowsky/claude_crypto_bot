@@ -233,6 +233,28 @@ class TestGateReadout(unittest.TestCase):
         self.assertEqual(out["_verdict"], "KEEP")
         self.assertIn("readout_ml_goal_gate", R.FNS)
 
+    def test_no_registry_entry_while_the_flag_is_off(self):
+        import readouts as R
+        fns = [x.get("fn") for x in R.load_registry()]
+        if not config.ML_GOAL_GATE_ENABLED:
+            self.assertNotIn("readout_ml_goal_gate", fns)                        # spec §3: added at switch-on
+        else:
+            self.assertIn("readout_ml_goal_gate", fns)
+
+    def test_shadow_readout_delegates_with_the_weekly_admission(self):
+        import readouts as R
+        seen = {}
+
+        def fake_core(r, ctx, rows, alt, out):
+            seen["alt"] = alt
+            return out
+        with mock.patch.object(R, "scan_events", return_value=[gev(0, None, None, True)]), \
+                mock.patch.object(R, "goal_shadow_admit", return_value={7}), \
+                mock.patch.object(R, "_goal_vs_alt", side_effect=fake_core):
+            R.readout_ml_goal_shadow({"id": "ML-GOAL-SHADOW", "window_from": "2026-10-13"},
+                                     {"days": ["2026-10-13"], "now": D})
+        self.assertEqual(seen.get("alt"), {7})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

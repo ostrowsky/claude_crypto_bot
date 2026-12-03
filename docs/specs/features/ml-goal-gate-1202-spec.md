@@ -166,3 +166,23 @@ Checks:
 `TestGateReadout` in `files/test_ml_goal_gate_1202.py`: 3 tests (rows with roles swapped, the four anomaly
 conditions, the readout passing swapped rows to `_goal_vs_alt` and flipping the numbers). Before the code all 3 fail:
 no `gate_rows`, `goal_gate_anomaly`, `_goal_vs_alt`.
+
+### 2026-12-03 — readout code
+
+- `readouts._goal_vs_alt(r, ctx, rows, alt, out)`: the goal arithmetic and per-trade statistic of `ML-GOAL-SHADOW`,
+  moved unchanged. `readout_ml_goal_shadow` builds its rows as before and calls it with `goal_shadow_admit(rows)`.
+- `gate_rows`, `goal_gate_anomaly` (the four conditions of §3) and `readout_ml_goal_gate` (roles swapped, sign flipped,
+  raw numbers kept as `old_minus_goal`); registered in `FNS`. No registry entry: it is added when the flag is switched on.
+- Two tests added with the code: there is no registry entry while the flag is off, and the shadow readout passes its
+  weekly admission to `_goal_vs_alt`.
+
+Checks:
+- 18 of 18 gate tests and 16 of 16 shadow tests. (A run through `pyembed` from the worktree first imported the main
+  checkout's older test module; the counts above come from a run with the worktree first on `sys.path`.)
+- Equivalence of the move, on the live events up to 2026-11-23: `readout_ml_goal_shadow` gives goal +5.18
+  [+1.82, +8.97], per trade +0.183 [+0.004, +0.381], verdict KEEP — the numbers measured before the move.
+- `readout_ml_goal_gate` on the same window: 0 rows, note "the flag has not been on", no anomaly.
+- Bot tests that import `readouts`: 155 run, 0 fail with the change; the base has 1 unrelated failure
+  (`test_notify_blocks_never_raise`).
+
+The flag stays off. Switching it on (registry entry, restart) is the operator's decision.
