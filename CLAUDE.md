@@ -1401,7 +1401,7 @@ Trigger: `RF_gate_evidence_stale` was critical, 69 days against the 30-day budge
 `_replay_locked_gates_goal.py --write` (gate removed entirely, maximum period, bot's own decisions):
 - `trend_1h_chop` CONFIRMED: +0.78 pp goal, trades −0.868 pp [−2.393, +0.328] on 552 winner-days.
 - `open_cluster_cap` CONFIRMED: +0.00 pp goal.
-- `ml_proba_zone` UNSUPPORTED, moved to `contested`: +5.25 pp goal (8.3% → 13.6% on 240 winner-days),
+- `ml_proba_zone` UNSUPPORTED; the operator released it the same day as superseded by `ml_goal_gate` (`released`, no P1 step left): +5.25 pp goal (8.3% → 13.6% on 240 winner-days),
   trades −0.006 pp [−0.093, +0.081]. Its population is the OLD live-label ML gate (09-07..12-03).
   That gate stopped blocking on 12-03, when `ML_GOAL_GATE_ENABLED` took over (`ml_zone` 0 blocks/day
   since 12-05). Nothing live changes; marking the lock superseded is bookkeeping for the operator.
