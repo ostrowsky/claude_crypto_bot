@@ -1265,6 +1265,36 @@ Compromises (pre-registered, `corr-guard-compromise-1016-spec.md`):
 - **pre-crossing exemption:** refuted. The drawdown is +25%: the candidates
   the guard blocks on shock days are exactly the early ones.
 
+### 5m scanning, stage 1 — SHIFT15 advances, NATIVE5 inconclusive (2026-12-09)
+
+Do the live 15m entry rules fire before a winner-day's +2.5% crossing on more
+days if scanned on 5m data? Raw rule fires, no gates; 93 coins, 977 winner-days
+(2025-12-20 .. 2026-12-08), crossing recomputed on 5m. The bot today (BASE15,
+last closed 15m bar — checked in `monitor.py`) is early on 50.67%.
+
+| arm | early coverage | Δ pp [97.5%] | load | precision | verdict |
+|---|---|---|---|---|---|
+| SHIFT15 (15m bars on all three 5m phases) | 61.41% | +10.75 [+8.60, +12.90] | ×1.44 | ×0.94 | advance to stage 2 |
+| NATIVE5 (rules on 5m bars) | 72.98% | +22.31 [+18.63, +26.10] | ×1.83 | ×0.87 | inconclusive (load) |
+
+SHIFT15's gain is days the base grid misses entirely (105 vs 0); where both
+fire, it is only 5 min sooner. Load was compared as a point ratio, not
+bootstrapped as the spec said — disclosed. Not a behaviour change: stage 2
+(replay through the gates and the goal validator) decides whether the bot would
+actually enter earlier. Spec `docs/specs/features/scan-5m-detection-1119-spec.md`,
+script `files/_backtest_scan_5m.py`.
+
+### RSI-divergence hold on fresh data — not corroborated (2026-12-09)
+
+The WEAK-HOLD rule (hold an RSI-divergence exit at ≥ +0.5% on the trail) on
+trades after 2026-10-06, unseen by its selection and test: rocket-days +0.077 pp
+[−0.029, +0.321] (n 59), all trades −0.069 [−0.109, −0.027] (n 987) → reject.
+Descriptively, on winner-days 21% of trades end on this exit and holding them
+goes +3.02% → +5.29%, but on ordinary days the same hold costs money. The live
+readout WEAK-HOLD-SHADOW has 3 of 40 changed rocket-day trades after 47 days
+(~580 days to conclude); it is not loosened. Spec
+`docs/specs/features/weak-exits-fresh-1209-spec.md`.
+
 ### Rotation when the portfolio is full — REFUTED; ML rotation threshold is stale (2026-11-19)
 
 This came from the gpt_crypto_bot design audit
