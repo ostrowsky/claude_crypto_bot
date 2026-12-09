@@ -1395,6 +1395,21 @@ and writes `mode_range_shadow`; readout MRQ-OFF (due 2026-10-16) compares the
 added entries with the rest. Rollback: True + restart. Spec:
 `docs/specs/features/mrq-off-1001-spec.md`.
 
+### Gate locks re-verified by the goal (2026-12-09)
+
+Trigger: `RF_gate_evidence_stale` was critical, 69 days against the 30-day budget. Re-run of
+`_replay_locked_gates_goal.py --write` (gate removed entirely, maximum period, bot's own decisions):
+- `trend_1h_chop` CONFIRMED: +0.78 pp goal, trades −0.868 pp [−2.393, +0.328] on 552 winner-days.
+- `open_cluster_cap` CONFIRMED: +0.00 pp goal.
+- `ml_proba_zone` UNSUPPORTED, moved to `contested`: +5.25 pp goal (8.3% → 13.6% on 240 winner-days),
+  trades −0.006 pp [−0.093, +0.081]. Its population is the OLD live-label ML gate (09-07..12-03).
+  That gate stopped blocking on 12-03, when `ML_GOAL_GATE_ENABLED` took over (`ml_zone` 0 blocks/day
+  since 12-05). Nothing live changes; marking the lock superseded is bookkeeping for the operator.
+- mtf and cooldown are still not replayable.
+
+Backup: `.runtime/pipeline/do_not_touch.pre_1209.json`. Spec:
+`docs/specs/features/gate-locks-goal-1209-spec.md`.
+
 ### Gate locks re-judged by the goal; alert budget refuted (2026-10-01)
 
 `goal_validator.validate_gate_off` (gate removed entirely, L3 criterion): chop,
