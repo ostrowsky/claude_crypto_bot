@@ -1404,7 +1404,7 @@ Trigger: `RF_gate_evidence_stale` was critical, 69 days against the 30-day budge
 - `ml_proba_zone` UNSUPPORTED; the operator released it the same day as superseded by `ml_goal_gate` (`released`, no P1 step left): +5.25 pp goal (8.3% → 13.6% on 240 winner-days),
   trades −0.006 pp [−0.093, +0.081]. Its population is the OLD live-label ML gate (09-07..12-03).
   That gate stopped blocking on 12-03, when `ML_GOAL_GATE_ENABLED` took over (`ml_zone` 0 blocks/day
-  since 12-05). Nothing live changes; marking the lock superseded is bookkeeping for the operator.
+  since 12-05). Nothing live changes. Backup before the release: `.runtime/pipeline/do_not_touch.pre_mark_1209.json`.
 - mtf and cooldown are still not replayable.
 
 Backup: `.runtime/pipeline/do_not_touch.pre_1209.json`. Spec:

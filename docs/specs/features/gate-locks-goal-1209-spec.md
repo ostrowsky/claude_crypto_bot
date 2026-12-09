@@ -59,3 +59,15 @@ The result agrees with the evidence that replaced it: ML-GOAL-SHADOW was KEEP on
   - `open_cluster_cap` has no newly reachable day;
   - `trend_1h_chop` fails on trades, not on reach.
 - mtf and cooldown stay unverifiable from the bot's decisions, as on 10-01.
+
+## Operator decision (2026-12-09)
+
+Operator, chat: «Yes, mark it» — the `ml_proba_zone` lock is released as superseded by
+`ml_goal_gate`.
+
+- In `do_not_touch.json` it moved from `contested` to `released`, with `superseded_by`,
+  `release_reason`, the successor readout ML-GOAL-GATE and this spec. `contested` is now empty.
+- The morning report's P1 step `decide_contested_gate_ml_proba_zone` (`bot_health_report.py`, it
+  reads `contested` only) no longer appears.
+- No code reads `released`. Nothing in config or in the live bot changed.
+- Backup before the edit: `.runtime/pipeline/do_not_touch.pre_mark_1209.json`.
