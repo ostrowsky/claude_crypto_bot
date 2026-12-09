@@ -108,3 +108,14 @@ Tests (`files/test_corr_cap3_live_1016.py`, changed before the config):
 - the config value is 2;
 - with the live config a cluster of 2 blocks;
 - `check_entry` still honours a patched cap of 3, so the code path stays covered.
+
+### Verification (2026-12-09)
+
+`bot_events.jsonl`, counted by script:
+- the last `corr_cap_relaxed` event is 2026-11-22 20:49 UTC, and there are 0 from 11-23 to 12-09;
+- 11-19..11-22 still had 6 / 0 / 4 / 3 such events — the process ran the old config until a
+  restart after 11-22 20:49 UTC;
+- prunes continue at cap 2: 0–9 a day.
+
+The bot was restarted again on 2026-12-09 at 19:57:36 UTC (`.runtime/bot_bg.json`). It loaded
+cap 2 from `config.py` and was emitting events within two minutes.
