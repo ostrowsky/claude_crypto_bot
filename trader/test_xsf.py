@@ -66,6 +66,24 @@ class TestDataCut(unittest.TestCase):
         self.assertEqual(int(xsf.event_day(np.int64(101 * DAY + 8 * 3600_000), d0)), 1)
 
 
+class TestLife(unittest.TestCase):
+    def test_life_by_volume(self):
+        import xsf
+        d0, hi = 100, 110 * DAY
+        t = np.arange(101 * DAY, hi, BAR, dtype=np.int64)
+        v = np.ones(len(t))
+        v[:10] = 0.0                                             # flat padding before the first trade
+        v[t >= 105 * DAY] = 0.0                                  # delisted on day 104: zero-volume padding after
+        first, last = xsf.life(t, v, d0, hi)
+        self.assertEqual(first, 1)                               # calendar day 101 - d0
+        self.assertEqual(last, int(xsf.bar_book_day(t[np.flatnonzero(v)[-1]], d0)))
+        v2 = np.ones(len(t))
+        self.assertEqual(xsf.life(t, v2, d0, hi)[1], 10 ** 6)     # trades in the last day -> alive
+        self.assertIsNone(xsf.life(t, np.zeros(len(t)), d0, hi))
+        old = np.arange(100 * DAY, hi, BAR, dtype=np.int64)
+        self.assertEqual(xsf.life(old, np.ones(len(old)), d0, hi)[0], -10 ** 6)   # from the store's first day: old
+
+
 class TestUniverseSignalLegs(unittest.TestCase):
     def test_universe_age_size_turnover(self):
         import xsf
