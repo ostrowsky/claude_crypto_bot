@@ -1,0 +1,1066 @@
+{
+ "name": "IMOM_TRAIN",
+ "spec": "docs/specs/features/imom-intraday-momentum-1210-spec.md",
+ "window": [
+  "2023-03-01",
+  "2025-12-31"
+ ],
+ "n_days": 1037,
+ "k": 8,
+ "costs": {
+  "taker": {
+   "fee": 0.0005,
+   "slip": 1e-06
+  },
+  "maker": {
+   "fee": 0.0002,
+   "slip": 0.0
+  },
+  "taker_slip2bp": {
+   "fee": 0.0005,
+   "slip": 0.0002
+  }
+ },
+ "candidates": {
+  "O30_LAST1": {
+   "s": [
+    0,
+    0.5
+   ],
+   "h": [
+    23,
+    24
+   ],
+   "thr": false,
+   "taker": {
+    "R_pct_day": -0.08245,
+    "ci95": {
+     "mean": -0.08245,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.10512,
+     "hi": -0.05892,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.08245,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.11462,
+     "hi": -0.04876,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 1.775,
+    "net_bp": -8.245,
+    "hit_rate": 0.5256,
+    "years": {
+     "2023": -0.08551,
+     "2024": -0.08745,
+     "2025": -0.07488
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "maker": {
+    "R_pct_day": -0.02225,
+    "ci95": {
+     "mean": -0.02225,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.04492,
+     "hi": 0.00128,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.02225,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.05442,
+     "hi": 0.01144,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 1.775,
+    "net_bp": -2.225,
+    "hit_rate": 0.5256,
+    "years": {
+     "2023": -0.02531,
+     "2024": -0.02725,
+     "2025": -0.01468
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "taker_slip2bp": {
+    "R_pct_day": -0.12225,
+    "ci95": {
+     "mean": -0.12225,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.14492,
+     "hi": -0.09872,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.12225,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.15442,
+     "hi": -0.08856,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 1.775,
+    "net_bp": -12.225,
+    "hit_rate": 0.5256,
+    "years": {
+     "2023": -0.12531,
+     "2024": -0.12725,
+     "2025": -0.11468
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "random_sign": {
+    "seeds": 500,
+    "p95": -0.08468,
+    "median": -0.10015
+   },
+   "reverse_sign_R": -0.11795,
+   "always_long_R_no_funding": -0.1199,
+   "always_long_on_schedule_R": -0.1199,
+   "oos_r2": {
+    "BTCUSDT": 0.0,
+    "ETHUSDT": -0.00245
+   }
+  },
+  "HALF_LAST1": {
+   "s": [
+    0,
+    12
+   ],
+   "h": [
+    23,
+    24
+   ],
+   "thr": false,
+   "taker": {
+    "R_pct_day": -0.11274,
+    "ci95": {
+     "mean": -0.11274,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.13712,
+     "hi": -0.08963,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.11274,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.14671,
+     "hi": -0.08103,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": -1.254,
+    "net_bp": -11.274,
+    "hit_rate": 0.4831,
+    "years": {
+     "2023": -0.12028,
+     "2024": -0.11004,
+     "2025": -0.10912
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "maker": {
+    "R_pct_day": -0.05254,
+    "ci95": {
+     "mean": -0.05254,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.07692,
+     "hi": -0.02943,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.05254,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.08651,
+     "hi": -0.02083,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": -1.254,
+    "net_bp": -5.254,
+    "hit_rate": 0.4831,
+    "years": {
+     "2023": -0.06008,
+     "2024": -0.04984,
+     "2025": -0.04892
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "taker_slip2bp": {
+    "R_pct_day": -0.15254,
+    "ci95": {
+     "mean": -0.15254,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.17692,
+     "hi": -0.12943,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.15254,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.18651,
+     "hi": -0.12083,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": -1.254,
+    "net_bp": -15.254,
+    "hit_rate": 0.4831,
+    "years": {
+     "2023": -0.16008,
+     "2024": -0.14984,
+     "2025": -0.14892
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "random_sign": {
+    "seeds": 500,
+    "p95": -0.08468,
+    "median": -0.10015
+   },
+   "reverse_sign_R": -0.08766,
+   "always_long_R_no_funding": -0.1199,
+   "always_long_on_schedule_R": -0.1199,
+   "oos_r2": {
+    "BTCUSDT": -0.01074,
+    "ETHUSDT": -0.00462
+   }
+  },
+  "L22_LAST1": {
+   "s": [
+    1,
+    23
+   ],
+   "h": [
+    23,
+    24
+   ],
+   "thr": false,
+   "taker": {
+    "R_pct_day": -0.10013,
+    "ci95": {
+     "mean": -0.10013,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.12521,
+     "hi": -0.07722,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.10013,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.13391,
+     "hi": -0.06744,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 0.007,
+    "net_bp": -10.013,
+    "hit_rate": 0.4725,
+    "years": {
+     "2023": -0.10783,
+     "2024": -0.06918,
+     "2025": -0.1247
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "maker": {
+    "R_pct_day": -0.03993,
+    "ci95": {
+     "mean": -0.03993,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.06501,
+     "hi": -0.01702,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.03993,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.07371,
+     "hi": -0.00724,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 0.007,
+    "net_bp": -3.993,
+    "hit_rate": 0.4725,
+    "years": {
+     "2023": -0.04763,
+     "2024": -0.00898,
+     "2025": -0.0645
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "taker_slip2bp": {
+    "R_pct_day": -0.13993,
+    "ci95": {
+     "mean": -0.13993,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.16501,
+     "hi": -0.11702,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.13993,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.17371,
+     "hi": -0.10724,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 0.007,
+    "net_bp": -13.993,
+    "hit_rate": 0.4725,
+    "years": {
+     "2023": -0.14763,
+     "2024": -0.10898,
+     "2025": -0.1645
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "random_sign": {
+    "seeds": 500,
+    "p95": -0.08468,
+    "median": -0.10015
+   },
+   "reverse_sign_R": -0.10027,
+   "always_long_R_no_funding": -0.1199,
+   "always_long_on_schedule_R": -0.1199,
+   "oos_r2": {
+    "BTCUSDT": -0.00316,
+    "ETHUSDT": -0.00551
+   }
+  },
+  "O30_PM": {
+   "s": [
+    0,
+    0.5
+   ],
+   "h": [
+    12,
+    24
+   ],
+   "thr": false,
+   "taker": {
+    "R_pct_day": -0.09035,
+    "ci95": {
+     "mean": -0.09035,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.20325,
+     "hi": 0.03662,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.09035,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.24789,
+     "hi": 0.08908,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 1.029,
+    "net_bp": -9.035,
+    "hit_rate": 0.5125,
+    "years": {
+     "2023": -0.07338,
+     "2024": -0.0551,
+     "2025": -0.13992
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "maker": {
+    "R_pct_day": -0.03015,
+    "ci95": {
+     "mean": -0.03015,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.14305,
+     "hi": 0.09682,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.03015,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.18769,
+     "hi": 0.14928,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 1.029,
+    "net_bp": -3.015,
+    "hit_rate": 0.5125,
+    "years": {
+     "2023": -0.01318,
+     "2024": 0.0051,
+     "2025": -0.07972
+    },
+    "years_pos": 1,
+    "liquidations": 0
+   },
+   "taker_slip2bp": {
+    "R_pct_day": -0.13015,
+    "ci95": {
+     "mean": -0.13015,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.24305,
+     "hi": -0.00318,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.13015,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.28769,
+     "hi": 0.04928,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 1.029,
+    "net_bp": -13.015,
+    "hit_rate": 0.5125,
+    "years": {
+     "2023": -0.11318,
+     "2024": -0.0949,
+     "2025": -0.17972
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "random_sign": {
+    "seeds": 500,
+    "p95": -0.01581,
+    "median": -0.09991
+   },
+   "reverse_sign_R": -0.11005,
+   "always_long_R_no_funding": -0.06665,
+   "always_long_on_schedule_R": -0.07445,
+   "oos_r2": {
+    "BTCUSDT": -0.00052,
+    "ETHUSDT": -0.00324
+   }
+  },
+  "HALF_PM": {
+   "s": [
+    0,
+    12
+   ],
+   "h": [
+    12,
+    24
+   ],
+   "thr": false,
+   "taker": {
+    "R_pct_day": -0.07965,
+    "ci95": {
+     "mean": -0.07965,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.20073,
+     "hi": 0.04595,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.07965,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.25482,
+     "hi": 0.09482,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 2.172,
+    "net_bp": -7.965,
+    "hit_rate": 0.4904,
+    "years": {
+     "2023": -0.03914,
+     "2024": -0.1156,
+     "2025": -0.07757
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "maker": {
+    "R_pct_day": -0.01945,
+    "ci95": {
+     "mean": -0.01945,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.14053,
+     "hi": 0.10615,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.01945,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.19462,
+     "hi": 0.15502,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 2.172,
+    "net_bp": -1.945,
+    "hit_rate": 0.4904,
+    "years": {
+     "2023": 0.02106,
+     "2024": -0.0554,
+     "2025": -0.01737
+    },
+    "years_pos": 1,
+    "liquidations": 0
+   },
+   "taker_slip2bp": {
+    "R_pct_day": -0.11945,
+    "ci95": {
+     "mean": -0.11945,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.24053,
+     "hi": 0.00615,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.11945,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.29462,
+     "hi": 0.05502,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": 2.172,
+    "net_bp": -11.945,
+    "hit_rate": 0.4904,
+    "years": {
+     "2023": -0.07894,
+     "2024": -0.1554,
+     "2025": -0.11737
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "random_sign": {
+    "seeds": 500,
+    "p95": -0.01581,
+    "median": -0.09991
+   },
+   "reverse_sign_R": -0.12075,
+   "always_long_R_no_funding": -0.06665,
+   "always_long_on_schedule_R": -0.07445,
+   "oos_r2": {
+    "BTCUSDT": -0.00481,
+    "ETHUSDT": -0.00489
+   }
+  },
+  "L22_PM": {
+   "s": [
+    -10,
+    12
+   ],
+   "h": [
+    12,
+    24
+   ],
+   "thr": false,
+   "taker": {
+    "R_pct_day": -0.1115,
+    "ci95": {
+     "mean": -0.1115,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.24177,
+     "hi": 0.00487,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.1115,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.29548,
+     "hi": 0.05008,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": -1.011,
+    "net_bp": -11.15,
+    "hit_rate": 0.4759,
+    "years": {
+     "2023": -0.14786,
+     "2024": -0.03188,
+     "2025": -0.16086
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "maker": {
+    "R_pct_day": -0.0513,
+    "ci95": {
+     "mean": -0.0513,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.18157,
+     "hi": 0.06507,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.0513,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.23528,
+     "hi": 0.11028,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": -1.011,
+    "net_bp": -5.13,
+    "hit_rate": 0.4759,
+    "years": {
+     "2023": -0.08766,
+     "2024": 0.02832,
+     "2025": -0.10066
+    },
+    "years_pos": 1,
+    "liquidations": 0
+   },
+   "taker_slip2bp": {
+    "R_pct_day": -0.1513,
+    "ci95": {
+     "mean": -0.1513,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.28157,
+     "hi": -0.03493,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.1513,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.33528,
+     "hi": 0.01028,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 2074,
+    "gross_bp": -1.011,
+    "net_bp": -15.13,
+    "hit_rate": 0.4759,
+    "years": {
+     "2023": -0.18766,
+     "2024": -0.07168,
+     "2025": -0.20066
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "random_sign": {
+    "seeds": 500,
+    "p95": -0.01581,
+    "median": -0.09991
+   },
+   "reverse_sign_R": -0.0889,
+   "always_long_R_no_funding": -0.06665,
+   "always_long_on_schedule_R": -0.07445,
+   "oos_r2": {
+    "BTCUSDT": 0.00225,
+    "ETHUSDT": 0.00042
+   }
+  },
+  "L22_LAST1_T": {
+   "s": [
+    1,
+    23
+   ],
+   "h": [
+    23,
+    24
+   ],
+   "thr": true,
+   "taker": {
+    "R_pct_day": -0.04644,
+    "ci95": {
+     "mean": -0.04644,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.06552,
+     "hi": -0.02837,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.04644,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.07257,
+     "hi": -0.02058,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 1025,
+    "gross_bp": 0.624,
+    "net_bp": -9.396,
+    "hit_rate": 0.4605,
+    "years": {
+     "2023": -0.05492,
+     "2024": -0.02716,
+     "2025": -0.05865
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "maker": {
+    "R_pct_day": -0.01669,
+    "ci95": {
+     "mean": -0.01669,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.03532,
+     "hi": 0.00143,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.01669,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.04231,
+     "hi": 0.00954,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 1025,
+    "gross_bp": 0.624,
+    "net_bp": -3.376,
+    "hit_rate": 0.4605,
+    "years": {
+     "2023": -0.02571,
+     "2024": 0.00384,
+     "2025": -0.02971
+    },
+    "years_pos": 1,
+    "liquidations": 0
+   },
+   "taker_slip2bp": {
+    "R_pct_day": -0.06611,
+    "ci95": {
+     "mean": -0.06611,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.08566,
+     "hi": -0.04806,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.06611,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.09293,
+     "hi": -0.04025,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 1025,
+    "gross_bp": 0.624,
+    "net_bp": -13.376,
+    "hit_rate": 0.4605,
+    "years": {
+     "2023": -0.07424,
+     "2024": -0.04766,
+     "2025": -0.07779
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "random_sign": {
+    "seeds": 500,
+    "p95": -0.03751,
+    "median": -0.0494
+   },
+   "reverse_sign_R": -0.0526,
+   "always_long_R_no_funding": -0.1199,
+   "always_long_on_schedule_R": -0.05903,
+   "oos_r2": {
+    "BTCUSDT": -0.00316,
+    "ETHUSDT": -0.00551
+   }
+  },
+  "O30_PM_T": {
+   "s": [
+    0,
+    0.5
+   ],
+   "h": [
+    12,
+    24
+   ],
+   "thr": true,
+   "taker": {
+    "R_pct_day": -0.03351,
+    "ci95": {
+     "mean": -0.03351,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.12427,
+     "hi": 0.06831,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.03351,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.16138,
+     "hi": 0.10862,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 1018,
+    "gross_bp": 3.263,
+    "net_bp": -6.827,
+    "hit_rate": 0.5118,
+    "years": {
+     "2023": -0.02553,
+     "2024": 0.00532,
+     "2025": -0.07914
+    },
+    "years_pos": 1,
+    "liquidations": 0
+   },
+   "maker": {
+    "R_pct_day": -0.00396,
+    "ci95": {
+     "mean": -0.00396,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.09447,
+     "hi": 0.09862,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.00396,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.13073,
+     "hi": 0.13878,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 1018,
+    "gross_bp": 3.263,
+    "net_bp": -0.807,
+    "hit_rate": 0.5118,
+    "years": {
+     "2023": 0.00368,
+     "2024": 0.03592,
+     "2025": -0.05036
+    },
+    "years_pos": 2,
+    "liquidations": 0
+   },
+   "taker_slip2bp": {
+    "R_pct_day": -0.05305,
+    "ci95": {
+     "mean": -0.05305,
+     "ci_level": 0.95,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.14385,
+     "hi": 0.049,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "ci_adj": {
+     "mean": -0.05305,
+     "ci_level": 0.99375,
+     "block": 20,
+     "boot": 20000,
+     "n": 1037,
+     "lo": -0.18123,
+     "hi": 0.08846,
+     "ci_method": "block_bootstrap_percentile"
+    },
+    "trades": 1018,
+    "gross_bp": 3.263,
+    "net_bp": -10.807,
+    "hit_rate": 0.5118,
+    "years": {
+     "2023": -0.04485,
+     "2024": -0.0149,
+     "2025": -0.09817
+    },
+    "years_pos": 0,
+    "liquidations": 0
+   },
+   "random_sign": {
+    "seeds": 500,
+    "p95": 0.0114,
+    "median": -0.05322
+   },
+   "reverse_sign_R": -0.06485,
+   "always_long_R_no_funding": -0.06665,
+   "always_long_on_schedule_R": -0.00271,
+   "oos_r2": {
+    "BTCUSDT": -0.00052,
+    "ETHUSDT": -0.00324
+   }
+  }
+ },
+ "pbo": 0.0,
+ "pbo_applicable": true,
+ "pbo_distinct": 8,
+ "best": "O30_PM_T",
+ "criterion_inputs": {
+  "lo_adj": -0.16138,
+  "R": -0.03351,
+  "rand_p95": 0.0114,
+  "pbo": 0.0,
+  "years_pos": 1
+ },
+ "verdict": "STOP",
+ "fails": [
+  "ci_lower_adj_not_above_0",
+  "not_above_random_sign_p95",
+  "fewer_than_2_of_3_years_positive"
+ ],
+ "test_opened": false,
+ "provenance": {
+  "code": {
+   "head": "12780009358be91b75880b63f4e70da4a029baf5",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": "6f78825c315421e6",
+     "files/watchlist.json": "061e69c119e4cea1"
+    },
+    "dirty": true
+   }
+  },
+  "utc": "2026-12-10T22:56:34.811244+00:00",
+  "window": [
+   "2023-03-01",
+   "2025-12-31"
+  ]
+ }
+}
