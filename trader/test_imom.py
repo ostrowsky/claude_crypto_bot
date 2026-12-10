@@ -207,5 +207,16 @@ class TestVerdict(unittest.TestCase):
             self.assertEqual(I.verdict({**self.base, k: v})["verdict"], "STOP", k)
 
 
+class TestRunnerWindow(unittest.TestCase):
+    """Added with the code commit (the hook wants a staged test); checks the runner's frozen window, not a result."""
+
+    def test_train_days_only(self):
+        import experiment_imom as E
+        days = E._days(*I.TRAIN)
+        self.assertEqual(len(days), 1037)
+        self.assertLess(days[-1] + I.DAY_MS, I.T_TEST + 1)
+        self.assertEqual(E.K, len(I.candidates()))
+
+
 if __name__ == "__main__":
     unittest.main()
