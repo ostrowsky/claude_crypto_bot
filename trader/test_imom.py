@@ -218,5 +218,15 @@ class TestRunnerWindow(unittest.TestCase):
         self.assertEqual(E.K, len(I.candidates()))
 
 
+class TestFundingNanMark(unittest.TestCase):
+    """Reproduces the run-1 defect: the funding store has mark = NaN before 2023-10-30 (API gave ""); the payment
+    must then use the entry notional (mark / p_in = 1), not turn the day into NaN."""
+
+    def test_nan_mark_uses_entry_notional(self):
+        f = {"t": np.array([D0 + 16 * H]), "rate": np.array([0.001]), "mark": np.array([np.nan])}
+        self.assertAlmostEqual(I.funding_pnl(1, f, D0 + 12 * H, D0 + 24 * H, 100.0), -0.001)
+        self.assertAlmostEqual(I.funding_pnl(-1, f, D0 + 12 * H, D0 + 24 * H, 100.0), 0.001)
+
+
 if __name__ == "__main__":
     unittest.main()

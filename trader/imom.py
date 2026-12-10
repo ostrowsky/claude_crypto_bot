@@ -112,7 +112,8 @@ def funding_pnl(d: int, f: dict, t_in: int, t_out: int, p_in: float) -> float:
     m = (f["t"] > t_in) & (f["t"] < t_out)
     if not m.any():
         return 0.0
-    return float(-d * (f["rate"][m] * f["mark"][m] / p_in).sum())
+    scale = np.where(np.isfinite(f["mark"][m]), f["mark"][m] / p_in, 1.0)   # mark NaN before 2023-10-30: entry notional
+    return float(-d * (f["rate"][m] * scale).sum())
 
 
 def liquidated(d: int, p_in: float, hi, lo, mm: float = MM) -> bool:
