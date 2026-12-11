@@ -1,0 +1,194 @@
+{
+ "1d": {
+  "BTC/ETH": {
+   "pairs": 2,
+   "median_periods_per_pair": 2940,
+   "median_abs_move_pct": 2.73,
+   "round_trip_pct": 0.2,
+   "cost_share_of_move_pct": 7.3,
+   "breakeven_hit_rate_pct": 53.7,
+   "lag1_ac_median": -0.054,
+   "lag1_ac_share_pos": 0.0,
+   "median_sd_pct": 4.05
+  },
+  "rank 3-20": {
+   "pairs": 14,
+   "median_periods_per_pair": 1925,
+   "median_abs_move_pct": 4.07,
+   "round_trip_pct": 0.212,
+   "cost_share_of_move_pct": 5.2,
+   "breakeven_hit_rate_pct": 52.6,
+   "lag1_ac_median": -0.02,
+   "lag1_ac_share_pos": 0.29,
+   "median_sd_pct": 6.24
+  },
+  "rank 21-100": {
+   "pairs": 68,
+   "median_periods_per_pair": 1357,
+   "median_abs_move_pct": 4.51,
+   "round_trip_pct": 0.266,
+   "cost_share_of_move_pct": 5.9,
+   "breakeven_hit_rate_pct": 52.9,
+   "lag1_ac_median": -0.011,
+   "lag1_ac_share_pos": 0.41,
+   "median_sd_pct": 6.63
+  },
+  "rank 101+": {
+   "pairs": 374,
+   "median_periods_per_pair": 1481,
+   "median_abs_move_pct": 4.29,
+   "round_trip_pct": 0.428,
+   "cost_share_of_move_pct": 10.0,
+   "breakeven_hit_rate_pct": 55.0,
+   "lag1_ac_median": -0.035,
+   "lag1_ac_share_pos": 0.25,
+   "median_sd_pct": 6.68
+  },
+  "BTCUSDT": {
+   "n_periods": 2940,
+   "sd_pct": 3.53,
+   "lag1_ac": -0.047,
+   "ac_2se": 0.037,
+   "mde_pct_per_day": 0.182,
+   "years_needed_for_0.05pct_day": 106.8,
+   "years_needed_for_0.10pct_day": 26.7
+  },
+  "ETHUSDT": {
+   "n_periods": 2940,
+   "sd_pct": 4.57,
+   "lag1_ac": -0.06,
+   "ac_2se": 0.037,
+   "mde_pct_per_day": 0.236,
+   "years_needed_for_0.05pct_day": 179.3,
+   "years_needed_for_0.10pct_day": 44.8
+  }
+ },
+ "1w": {
+  "BTC/ETH": {
+   "pairs": 2,
+   "median_periods_per_pair": 387,
+   "median_abs_move_pct": 7.53,
+   "round_trip_pct": 0.2,
+   "cost_share_of_move_pct": 2.7,
+   "breakeven_hit_rate_pct": 51.3,
+   "lag1_ac_median": 0.056,
+   "lag1_ac_share_pos": 1.0,
+   "median_sd_pct": 10.47
+  },
+  "rank 3-20": {
+   "pairs": 14,
+   "median_periods_per_pair": 260,
+   "median_abs_move_pct": 11.55,
+   "round_trip_pct": 0.212,
+   "cost_share_of_move_pct": 1.8,
+   "breakeven_hit_rate_pct": 50.9,
+   "lag1_ac_median": 0.077,
+   "lag1_ac_share_pos": 0.64,
+   "median_sd_pct": 16.49
+  },
+  "rank 21-100": {
+   "pairs": 66,
+   "median_periods_per_pair": 196,
+   "median_abs_move_pct": 12.54,
+   "round_trip_pct": 0.266,
+   "cost_share_of_move_pct": 2.1,
+   "breakeven_hit_rate_pct": 51.1,
+   "lag1_ac_median": 0.027,
+   "lag1_ac_share_pos": 0.59,
+   "median_sd_pct": 16.88
+  },
+  "rank 101+": {
+   "pairs": 372,
+   "median_periods_per_pair": 207,
+   "median_abs_move_pct": 11.29,
+   "round_trip_pct": 0.428,
+   "cost_share_of_move_pct": 3.8,
+   "breakeven_hit_rate_pct": 51.9,
+   "lag1_ac_median": 0.018,
+   "lag1_ac_share_pos": 0.56,
+   "median_sd_pct": 16.51
+  },
+  "BTCUSDT": {
+   "n_periods": 387,
+   "sd_pct": 8.97,
+   "lag1_ac": 0.095,
+   "ac_2se": 0.104,
+   "mde_pct_per_day": 0.182,
+   "years_needed_for_0.05pct_day": 98.8,
+   "years_needed_for_0.10pct_day": 24.7
+  },
+  "ETHUSDT": {
+   "n_periods": 387,
+   "sd_pct": 11.97,
+   "lag1_ac": 0.016,
+   "ac_2se": 0.104,
+   "mde_pct_per_day": 0.243,
+   "years_needed_for_0.05pct_day": 176.0,
+   "years_needed_for_0.10pct_day": 44.0
+  }
+ },
+ "1M": {
+  "BTC/ETH": {
+   "pairs": 2,
+   "median_periods_per_pair": 67,
+   "median_abs_move_pct": 16.4,
+   "round_trip_pct": 0.2,
+   "cost_share_of_move_pct": 1.2,
+   "breakeven_hit_rate_pct": 50.6,
+   "lag1_ac_median": 0.004,
+   "lag1_ac_share_pos": 0.5,
+   "median_sd_pct": 21.2
+  },
+  "rank 3-20": {
+   "pairs": 12,
+   "median_periods_per_pair": 55,
+   "median_abs_move_pct": 24.14,
+   "round_trip_pct": 0.212,
+   "cost_share_of_move_pct": 0.9,
+   "breakeven_hit_rate_pct": 50.4,
+   "lag1_ac_median": 0.069,
+   "lag1_ac_share_pos": 0.75,
+   "median_sd_pct": 40.44
+  },
+  "rank 21-100": {
+   "pairs": 47,
+   "median_periods_per_pair": 52,
+   "median_abs_move_pct": 25.61,
+   "round_trip_pct": 0.266,
+   "cost_share_of_move_pct": 1.0,
+   "breakeven_hit_rate_pct": 50.5,
+   "lag1_ac_median": -0.035,
+   "lag1_ac_share_pos": 0.45,
+   "median_sd_pct": 36.49
+  },
+  "rank 101+": {
+   "pairs": 287,
+   "median_periods_per_pair": 50,
+   "median_abs_move_pct": 24.02,
+   "round_trip_pct": 0.428,
+   "cost_share_of_move_pct": 1.8,
+   "breakeven_hit_rate_pct": 50.9,
+   "lag1_ac_median": 0.016,
+   "lag1_ac_share_pos": 0.54,
+   "median_sd_pct": 32.88
+  },
+  "BTCUSDT": {
+   "n_periods": 67,
+   "sd_pct": 17.5,
+   "lag1_ac": 0.101,
+   "ac_2se": 0.267,
+   "mde_pct_per_day": 0.197,
+   "years_needed_for_0.05pct_day": 86.5,
+   "years_needed_for_0.10pct_day": 21.6
+  },
+  "ETHUSDT": {
+   "n_periods": 67,
+   "sd_pct": 24.9,
+   "lag1_ac": -0.092,
+   "ac_2se": 0.267,
+   "mde_pct_per_day": 0.28,
+   "years_needed_for_0.05pct_day": 175.2,
+   "years_needed_for_0.10pct_day": 43.8
+  }
+ }
+}
