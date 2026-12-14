@@ -55,6 +55,13 @@ class TestPhaseMatrix(unittest.TestCase):
         self.assertAlmostEqual(m[0]["h09"], 3.0)
         self.assertAlmostEqual(m[0]["p0_base"], 1.0)
 
+    def test_block_missing_a_cell_is_dropped(self):
+        # block 1 lacks phase 0 / delay 2 entirely -> not complete for phases (0,1) x delays (1,2)
+        rows = self.rows() + [{"case": "time-1-2", "block": "0", "base": "1", "h09": "1"}]
+        m = R.cell_means(rows, phases=(0, 1), delays=(1, 2))
+        self.assertEqual(sorted(m), [0])
+        self.assertAlmostEqual(m[0]["rest_base"], 2.0)   # phase 1: delay 1 = 3, delay 2 = 1
+
     def test_delay_filter(self):
         m = R.cell_means(self.rows(), phases=(0,), delays=(2,))
         self.assertAlmostEqual(m[0]["base"], 9.0)

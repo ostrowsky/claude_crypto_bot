@@ -100,3 +100,71 @@ unopened 2026 window; otherwise it is recorded in `already_tried_trader.jsonl` a
 - `trader/review_gpt_exp02.py`: pure functions plus `run()`. Output:
   `trader/runtime/experiments/GPT_EXP02_REVIEW.json`.
 - `trader/test_review_gpt_exp02.py`: tests written from this spec before the code.
+
+## 7. Results (2026-12-14, one run, `trader/runtime/experiments/GPT_EXP02_REVIEW.json`)
+
+Units: USDT per 14-day block from 100 USDT. Brackets: 95% circular block bootstrap (19 999, seed 27011).
+
+**R1 (primary), 172 blocks with all six phases known, delay 5 min:**
+
+| series | mean | 95% CI | verdict |
+|---|---|---|---|
+| Clean35 | +0.163 | [−0.253, +0.574] | NOT_SHOWN |
+| H09 | +0.045 | [−0.299, +0.387] | NOT_SHOWN |
+| H09 − Clean35 | −0.118 | [−0.268, +0.024] | NOT_SHOWN (one-sided p = 0.945) |
+| phase 0 − rest, Clean35 | +0.637 | [−0.026, +1.350] | NOT_SHOWN |
+| phase 0 − rest, H09 | +0.779 | [+0.165, +1.439] | SHOWN |
+
+- Per phase on the same blocks, Clean35 / H09:
+  - 0: +0.694 / +0.694
+  - 30: +0.244 / +0.066
+  - 60: +0.153 / +0.219
+  - 90: −0.043 / −0.156
+  - 120: −0.255 / −0.480
+  - 150: +0.185 / −0.071
+- All 36 cells (170 blocks): Clean35 +0.163 [−0.253, +0.574], H09 +0.053 [−0.296, +0.394],
+  H09 − Clean35 −0.110 [−0.258, +0.030].
+- Verdict: **E4 is not phase-robust; H09 adds nothing.** Phase 0 is better than the other phases.
+  For H09 the interval excludes zero. This is the signature of selection on phase 0; a real
+  time-of-day effect is not excluded, but phases 60 and 120 are also hour-aligned and disagree.
+
+**R3, costs (path effects ignored):**
+
+| cost | Clean35 | H09 | H09 − Clean35 |
+|---|---|---|---|
+| 35 bp | −0.030 [−0.449, +0.380] | −0.110 [−0.458, +0.233] | −0.079 [−0.228, +0.063] |
+| 44 bp | −0.164 [−0.586, +0.247] | −0.217 [−0.569, +0.127] | −0.053 [−0.201, +0.089] |
+
+All NOT_SHOWN; every point estimate is below zero.
+
+**R2, daily PnL on BTC and the equal-weight alt index:**
+- Data: 2 555 days, 731 non-leveraged pairs. Coefficients: alpha in USDT/day, betas in USDT per 1% move.
+
+| series | alpha | b_alt | b_btc | alpha verdict |
+|---|---|---|---|---|
+| Clean35 phase 0 | +0.0438 [+0.0015, +0.0871] | +0.142 [+0.113, +0.175] | +0.003 | SHOWN (nominal) |
+| H09 phase 0 | +0.0530 [+0.0104, +0.0972] | +0.124 [+0.097, +0.153] | +0.004 | SHOWN (nominal) |
+| Clean35, mean of 6 phases | −0.0118 [−0.0351, +0.0115] | +0.137 [+0.123, +0.152] | +0.010 | NOT_SHOWN |
+| H09, mean of 6 phases | −0.0102 [−0.0297, +0.0092] | +0.112 [+0.098, +0.124] | +0.009 | NOT_SHOWN |
+
+- The phase-0 alpha is a single selected series with a nominal interval; it is not corrected for
+  the choice of phase.
+- Averaged over phases, the policy is exposure to the alt market, about 0.14 USDT per 1%, i.e. a
+  ~14 USDT alt position, with alpha ≈ 0.
+- **Alpha is not shown.**
+
+**R4, phase 120:**
+- There is no single catastrophic trade; the worst trade is about −5 USDT. Losses outweigh gains
+  steadily: Clean35 at delay 5 min −745 vs +675.
+- Final equity sits at the capital floor below which the next minimum order no longer fits:
+  - Clean35 ≈ 28–30 USDT (one 30 USDT order), net −70..−72;
+  - H09 ≈ 15 USDT (a 15 USDT order) at delays 20–30 min, net −85; ≈ 29–34 USDT at delays 5–15 min.
+- The "−85 everywhere" read on 12-14 was imprecise: Clean35 ends near −70, H09 at −65..−85. It is
+  ruin by attrition, not an accounting artifact.
+- A field `last_buy_block_start` computed from `j` gave dates in the 27th century: `j` is not a
+  block index. It was removed and the run repeated; no statistic used it.
+
+**Outcome:**
+- E4 Clean35 and H09: not shown, recorded in `docs/audit/results/already_tried_trader.jsonl`.
+- No 2026 test of E4 here: gpt_crypto_bot has already looked at 2026 (+2.72 USDT for Clean35 over
+  337 days), so for E4 that window is not unopened.
