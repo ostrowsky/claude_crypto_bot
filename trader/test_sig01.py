@@ -322,9 +322,10 @@ class Step(unittest.TestCase):
         self.assertEqual(sum(r["kind"] == "signal" for r in self.rows()), 2)
         self.logs["G"].write_bytes(b"")
         self.step(T + 900)
-        self.assertEqual([r["what"] for r in self.rows() if r["kind"] == "incident"], ["log_truncated"])
+        self.assertEqual([r["what"] for r in self.rows() if r["kind"] == "incident"],
+                         ["late_event", "log_truncated"])                         # the half-written line came late (spec §5)
         self.step(T + 1200)
-        self.assertEqual(sum(r["kind"] == "incident" for r in self.rows()), 1)
+        self.assertEqual(sum(r["kind"] == "incident" for r in self.rows()), 2)
 
     def test_network_failure_retries(self):
         self.step(T)

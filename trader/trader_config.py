@@ -63,6 +63,10 @@ FC_SHADOW_ENABLED: bool = True
 # W1 scanner candles, a step of run_shadow.cmd; paper only. Rollback: False.
 CAP_SHADOW_ENABLED: bool = True
 
+# SIG-01 (sig01-double-impulse-shadow-1215-spec.md, operator 2026-12-15): forward record of the double Impulse Speed
+# signal of both bots, last step of run_shadow.cmd; reads both journals, no key, no order. Rollback: False.
+SIG01_SHADOW_ENABLED: bool = True
+
 # ── FC_PASSIVE executed on the demo account (fc-demo-execution-1030-spec.md, operator 2026-10-29) ── spot BTC+ETH long
 # + USD-M perp short, L = 1 isolated; step inside run_shadow.cmd. "paper" = live prices, no order; "demo" = real orders
 # on demo-api / demo-fapi only (also needs TRADING_ENABLED and TRADING_MODE = "demo"). Demo funding is not live funding:

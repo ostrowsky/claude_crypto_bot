@@ -194,6 +194,14 @@
    "alpha": 0.05,
    "marker": null,
    "outcome": "not looked at"
+  },
+  {
+   "id": "SIG-01 (planned)",
+   "window": "forward from the first step 2026-12-15; looks at 200 / 400 / 800 resolved signals",
+   "date": "planned",
+   "alpha": 0.025,
+   "marker": null,
+   "outcome": "not looked at; one-sided alpha over all three looks (O'Brien-Fleming z 3.96 / 2.80 / 1.98)"
   }
  ]
 }

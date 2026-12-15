@@ -34,6 +34,11 @@ if errorlevel 1 echo CAP SHADOW STEP FAILED with errorlevel %errorlevel% >> "%RO
 if not exist "%ROOT%\trader\runtime\fc_demo" mkdir "%ROOT%\trader\runtime\fc_demo"
 "%PY%" fc_demo.py step >> "%ROOT%\trader\runtime\fc_demo\fc_demo.log" 2>&1
 if errorlevel 1 echo FC DEMO STEP FAILED with errorlevel %errorlevel% >> "%ROOT%\trader\runtime\fc_demo\fc_demo.log"
+
+REM SIG-01 forward record of the double Impulse Speed signal (sig01-double-impulse-shadow-1215-spec.md): observation only.
+if not exist "%ROOT%\trader\runtime\sig01" mkdir "%ROOT%\trader\runtime\sig01"
+"%PY%" sig01.py step >> "%ROOT%\trader\runtime\sig01\sig01.log" 2>&1
+if errorlevel 1 echo SIG01 STEP FAILED with errorlevel %errorlevel% >> "%ROOT%\trader\runtime\sig01\sig01.log"
 echo ---- %DATE% %TIME% done ---- >> "%LOG%"
 
 endlocal
