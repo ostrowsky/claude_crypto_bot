@@ -995,6 +995,14 @@ only; the 2026 window was not opened for any of them:
     - **2026 single look (operator 11-04): TOO_FEW.** Only 2 events: 01-19 +1.20 %, 02-06 +16.26 %.
     - **CAP-SHADOW live since 2026-11-04** (`cap-shadow-1104-spec.md`, `trader/cap_shadow.py`, flag `CAP_SHADOW_ENABLED`).
       It is a paper step of `run_shadow.cmd` on the W1 scanner candles. KEEP / REJECT at ≥ 15 events; review on 2027-11-04.
+- **SIG-01, double Impulse Speed of both bots (2026-12-15, `sig01-double-impulse-shadow-1215-spec.md`): forward SHADOW.**
+  - Signal: both bots log an `impulse_speed` entry on one coin within 60 min. The pair was picked after 41 variants.
+  - History 04..12-09, n = 318: sustained 4 h rise 37.4% vs 27.3% for five matched coins, +10.1 pp [+5.7, +14.0].
+    Money is not shown: +32.5 bp net [-17, +74]; 24 h shows nothing.
+  - `trader/sig01.py` is the last step of `run_shadow.cmd` (flag `SIG01_SHADOW_ENABLED`). It only reads both bots'
+    journals; no key, no order. Ledger with a hash chain in `runtime/sig01/`.
+  - Outcomes stay blind until 200 resolved signals. Looks at 200 / 400 / 800, z 3.96 / 2.80 / 1.98; futility at 400.
+  - About 0.9 eligible signals a day since 12-03, so 400 take ~15 months. Review 2027-12-15.
 - **FC-W, passive carry on the N = 4/6/10 most liquid pairs: REJECTED on train, 0 of 3** (`fc-wide-carry-fcw-1104-spec.md`).
   - Every alt beyond BTC/ETH lowers R and adds squeezes. N10 vs FC_PASSIVE: −0.0069 [−0.0130, −0.0021], 1–2 liquidations.
   - The holdout was not opened. Keep FC on BTC+ETH.
