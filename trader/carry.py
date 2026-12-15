@@ -66,6 +66,15 @@ def annualized_funding(t, rate, decision_ms: int, days: int):
     return float(np.asarray(rate, dtype=float)[lo:hi].sum() * 365.0 / days)
 
 
+def clean_funding(f: dict) -> dict:
+    """Event times floored to their minute (the exchange stamps some 00:00 payments a few ms late, which moved them to
+    the next day) and the exchange mark price of each event as "price" (NaN -> simulate falls back to the day close)."""
+    t = np.asarray(f["t"], dtype=np.int64)
+    mark = f.get("mark")
+    return {"t": t // 60_000 * 60_000, "rate": np.asarray(f["rate"], dtype=float),
+            "price": np.asarray(mark, dtype=float) if mark is not None else np.full(len(t), np.nan)}
+
+
 def liq_price(entry: float, lev: float, mmr: float = MMR) -> float:
     return entry * (1 + 1.0 / lev - mmr)
 
@@ -122,6 +131,8 @@ class Market:
             # an event at exactly 00:00 of day_to closes a period of the previous day: it is known at the edge
             k = int(np.searchsorted(np.asarray(v["t"], dtype=np.int64), ms, side="right"))
             f[s] = {"t": np.asarray(v["t"])[:k], "rate": np.asarray(v["rate"])[:k]}
+            if "price" in v:
+                f[s]["price"] = np.asarray(v["price"])[:k]
         return Market(self.spot.cut(day_to), self.perp.cut(day_to), f)
 
 
@@ -207,7 +218,9 @@ def default_chooser(cfg: CarryConfig):
 
 # ------------------------------------------------------------------ simulation
 def simulate(market: Market, cfg: CarryConfig, fees: Fees, day_from: str, day_to: str, chooser=None,
-             start_equity: float = START_EQUITY) -> dict:
+             start_equity: float = START_EQUITY, reserve_fees: bool = False) -> dict:
+    """reserve_fees: the perp entry fee is paid out of the slot, so free cash never goes below zero; False keeps the
+    research runs before 2026-12-15 bit for bit (fc-accounting-fix-1215-spec.md)."""
     chooser = chooser or default_chooser(cfg)
     m = market.cut(day_to)                     # nothing at or after day_to is visible
     S, P = m.spot, m.perp
@@ -218,6 +231,7 @@ def simulate(market: Market, cfg: CarryConfig, fees: Fees, day_from: str, day_to
     trades, moves, marks = [], {}, {}
     funding_income, liquidations, margin_stops, turnover = 0.0, 0, 0, 0.0
     held_days = n_days = 0
+    entry_cost, exit_cost, min_cash = 0.0, 0.0, cash
 
     def px(panel, arr, r, sym):
         j = panel.col.get(sym)
@@ -258,12 +272,14 @@ def simulate(market: Market, cfg: CarryConfig, fees: Fees, day_from: str, day_to
         f = m.funding.get(sym)
         if f is None:
             return
-        t, rate = f["t"], f["rate"]
+        t, rate, paid_at = f["t"], f["rate"], f.get("price")
         i = p["fi"]
         while i < len(t) and t[i] <= upto_ms:
             if pay_until_ms is None or t[i] <= pay_until_ms:
                 d = int((int(t[i]) - 1) // DAY_MS)
-                price = perp_close_day(sym, d)
+                price = float(paid_at[i]) if paid_at is not None else None
+                if price is None or not (math.isfinite(price) and price > 0):
+                    price = perp_close_day(sym, d)
                 if price is None:
                     price = p["p_last"]
                 amt = p["q"] * price * float(rate[i])
@@ -339,13 +355,17 @@ def simulate(market: Market, cfg: CarryConfig, fees: Fees, day_from: str, day_to
             if cap >= cfg.min_trade_usdt:
                 for sym in new:
                     a, b = first(sym)
-                    N = cap / (1 + 1.0 / cfg.lev)
                     fill_s = a * (1 + fees.slip)
-                    q = N / fill_s * (1 - fees.spot_taker)
                     perp_entry = b * (1 - fees.slip)
+                    fee_share = (1 - fees.spot_taker) / fill_s * perp_entry * fees.perp_taker if reserve_fees else 0.0
+                    N = cap / (1 + 1.0 / cfg.lev + fee_share)
+                    q = N / fill_s * (1 - fees.spot_taker)
                     fee_in = q * perp_entry * fees.perp_taker
                     margin = N / cfg.lev
                     cash -= N + margin + fee_in
+                    min_cash = min(min_cash, cash)
+                    if r == r0:                             # one-off cost of opening the book, inside the first day
+                        entry_cost += (N - q * a) + q * (b - perp_entry) + fee_in
                     turnover += N + q * b
                     t = m.funding.get(sym, {"t": np.zeros(0, dtype=np.int64)})["t"]
                     entry_ms = dms + FILL_OFFSET_MS
@@ -378,12 +398,14 @@ def simulate(market: Market, cfg: CarryConfig, fees: Fees, day_from: str, day_to
         for sym in list(pos):
             p = pos[sym]
             close(sym, p["s_last"], p["p_last"], day_to, "flush")
+        exit_cost = marks[day_to] - cash
     days = sorted(marks)
     series = [(a, (marks[b] / marks[a] - 1) * 100) for a, b in zip(days, days[1:]) if marks[a] > 0]
     pnl_sum = sum(t["pnl"] for t in trades)
     avg_eq = (sum(marks.values()) / len(marks)) if marks else start_equity
     return {"series": series, "agg": DR.aggregate(series), "trades": trades, "final_equity": cash,
             "conservation_ok": abs((cash - start_equity) - pnl_sum) < 1e-6 * max(1.0, start_equity) and not pos,
+            "entry_cost": entry_cost, "exit_cost": exit_cost, "min_cash": min_cash,
             "moves": moves, "funding_income": funding_income, "liquidations": liquidations, "margin_stops": margin_stops,
             "turnover_per_day": (turnover / avg_eq / n_days) if (n_days and avg_eq > 0) else 0.0,
             "exposure_share": (held_days / n_days) if n_days else 0.0}

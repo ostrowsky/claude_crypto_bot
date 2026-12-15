@@ -4,6 +4,8 @@ A paper book: spot long + USD-M perp short on BTCUSDT and ETHUSDT, L = 1 isolate
 from start day S (the first full UTC day after the first run; fixed thereafter). Every step recomputes the SAME
 engine as the accepted 2026 test -- carry.simulate(experiment_fc.passive_config(), fees(1)) on [S, today) -- so the
 book cannot drift from what was tested, a repeated step changes nothing and a step after a pause catches up.
+Since 2026-12-15 (fc-accounting-fix-1215-spec.md) payments use the exchange mark at their own time, the perp fee is
+reserved, and the readout counts entry and exit once; the series of the original engine is kept as legacy_series.
 
 Public data only (no key, no order), own append-only store in runtime/fc_shadow/data/. The research stores
 (runtime/history, perp_history, funding) are not written.
@@ -32,6 +34,7 @@ LEDGER = FC_SHADOW_DIR / "ledger.jsonl"
 READOUT = FC_SHADOW_DIR / "READOUT_FC.json"
 SPEC = "fc-passive-next-1022-spec.md"
 
+ENGINE = "2-1215"               # a state of another engine is recomputed from the same S
 PAIRS = ("BTCUSDT", "ETHUSDT")
 START_EQUITY = 10_000.0
 STORE_LEAD_DAYS = 35            # the store starts 35 days before S (liquidity filter needs 20 days)
@@ -127,13 +130,15 @@ def fetch_live(start_ms: int, now: datetime, client=None) -> dict:
 
 
 # ------------------------------------------------------------------ market and checks
-def market_from(data: dict):
+def market_from(data: dict, legacy: bool = False):
     import carry as C
     import xsmom as XS
     spot = XS.Panel.from_daily({s: XS.daily_from_15m(d["spot"]) for s, d in data.items()})
     perp = C.PerpPanel.from_daily({s: C.daily_perp(d["perp"]) for s, d in data.items()}, mult={})
     funding = {s: {"t": np.asarray(d["funding"]["t"], dtype=np.int64), "rate": np.asarray(d["funding"]["rate"], dtype=float)}
                for s, d in data.items()}
+    if not legacy:
+        funding = {s: C.clean_funding(d["funding"]) for s, d in data.items()}
     return C.Market(spot=spot, perp=perp, funding=funding)
 
 
@@ -247,13 +252,17 @@ def _append_ledger(path: Path, recs: list) -> int:
 
 
 def _complete(data: dict, day_to: str) -> bool:
-    """The store holds the last bar before day_to for every leg (nothing left to fetch for this window)."""
+    """The store holds the last bar before day_to for every leg and the 00:00 payment of day_to (nothing left to
+    fetch for this window)."""
     end = _ms(day_to) - BAR_MS
     for sym in PAIRS:
         for leg in ("spot", "perp"):
             a = ((data or {}).get(sym) or {}).get(leg)
             if a is None or not len(a["t"]) or int(np.max(a["t"])) < end:
                 return False
+        f = ((data or {}).get(sym) or {}).get("funding")
+        if f is None or not len(f["t"]) or int(np.max(f["t"])) < _ms(day_to):
+            return False
     return True
 
 
@@ -270,9 +279,10 @@ def step(now: datetime | None = None, fetch=None, state_path=STATE, ledger_path=
     S = state["start_day"]
     today = now.strftime("%Y-%m-%d")
     state["last_step_utc"] = now.isoformat(timespec="seconds")
-    if today <= S or (state.get("computed_to") == today and state.get("complete")):
+    if today <= S or (state.get("computed_to") == today and state.get("complete")
+                       and state.get("engine") == ENGINE):
         if today <= S:
-            state.update(computed_to=today, complete=True)
+            state.update(computed_to=today, complete=True, engine=ENGINE)
         _write_json(state_path, state)
         return {"skipped": False, "days": len(state["series"]), "start_day": S, "unchanged": True}
 
@@ -283,7 +293,10 @@ def step(now: datetime | None = None, fetch=None, state_path=STATE, ledger_path=
     if not _missing(data):
         import carry as C
         import experiment_fc as FC
-        r = C.simulate(market_from(data), FC.passive_config(), C.fees(1), S, today, start_equity=START_EQUITY)
+        r = C.simulate(market_from(data), FC.passive_config(), C.fees(1), S, today, start_equity=START_EQUITY,
+                       reserve_fees=True)
+        old = C.simulate(market_from(data, legacy=True), FC.passive_config(), C.fees(1), S, today,
+                         start_equity=START_EQUITY)
         trades = [t for t in r["trades"] if t["reason"] != "flush"]      # flush = window edge, not a trade
         eq, marks = START_EQUITY, [[S, START_EQUITY]]
         for d, v in r["series"]:
@@ -291,6 +304,8 @@ def step(now: datetime | None = None, fetch=None, state_path=STATE, ledger_path=
             marks.append([(datetime.strptime(d, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d"), eq])
         state.update(series=[list(x) for x in r["series"]], marks=marks, n_trades=len(trades),
                      liquidations=int(r["liquidations"]), margin_stops=int(r["margin_stops"]),
+                     entry_cost=float(r["entry_cost"]), exit_cost=float(r["exit_cost"]), engine=ENGINE,
+                     legacy_series=[list(x) for x in old["series"]],
                      funding_income=float(r["funding_income"]), exposure_share=float(r["exposure_share"]))
         found += book_checks(r)
         new_records += [{"type": "trade", "sym": t["sym"], "entry_day": t["entry_day"], "exit_day": t["exit_day"],
@@ -315,7 +330,18 @@ def readout(state: dict) -> dict:
     import daily_revenue as DR
     series = [tuple(x) for x in state.get("series", [])]
     n = len(series)
-    agg = DR.aggregate(series) if n else {"n_days": 0}
+    legacy = [tuple(x) for x in state.get("legacy_series") or series]
+    agg_legacy = DR.aggregate(legacy) if n else {"n_days": 0}
+    costs = state.get("entry_cost"), state.get("exit_cost")
+    agg, sens = {"n_days": n}, {}
+    if n and None not in costs:
+        start = last = float(state.get("start_equity") or START_EQUITY)
+        for _, v in series:
+            last *= 1 + v / 100
+        entry, exit_ = costs[0] / start * 100, costs[1] / last * 100
+        agg = DR.aggregate_net(series, entry, exit_)
+        sens = {str(b): {k: a[k] for k in ("lo95", "hi95")}
+                for b in (20, 30) for a in (DR.aggregate_net(series, entry, exit_, block=b),)}
     liq = int(state.get("liquidations") or 0)
     anomalies = state.get("anomalies") or []
     S = state.get("start_day")
@@ -324,6 +350,8 @@ def readout(state: dict) -> dict:
         status = "ANOMALY"
     elif n < MIN_DAYS:
         status = "COLLECTING"
+    elif None in costs:
+        status = "NO_COSTS"
     elif liq > 0 or agg["hi95"] < 0:
         status = "REJECT"
     elif agg["lo95"] > 0:
@@ -331,9 +359,10 @@ def readout(state: dict) -> dict:
     else:
         status = "INCONCLUSIVE"
     return {"readout": "FC-SHADOW", "spec": SPEC, "status": status, "start_day": S, "due": due, "n_days": n,
-            "min_days": MIN_DAYS, "agg": agg, "liquidations": liq, "margin_stops": state.get("margin_stops"),
+            "min_days": MIN_DAYS, "agg": agg, "agg_legacy": agg_legacy, "sensitivity": sens, "engine": state.get("engine"),
+            "liquidations": liq, "margin_stops": state.get("margin_stops"),
             "funding_income": state.get("funding_income"), "anomalies": anomalies,
-            "criteria": "KEEP: >= 90 days, lo95 of mean daily R > 0, 0 liquidations; REJECT: hi95 < 0 or any liquidation; "
+            "criteria": "KEEP: >= 90 days, lo95 of mean daily R net of entry and exit > 0, 0 liquidations; REJECT: hi95 < 0 or any liquidation; "
                         "INCONCLUSIVE: extend the window, criteria never loosened; ANOMALY: any §A.4 check"}
 
 

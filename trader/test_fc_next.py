@@ -67,7 +67,7 @@ class TestShadowBook(unittest.TestCase):
             state = json.loads(st.read_text(encoding="utf-8"))
         self.assertEqual(state["start_day"], ds(S_DAY))
         ref = C.simulate(S.market_from(data), FC.passive_config(), C.fees(1), ds(S_DAY), ds(42),
-                         start_equity=S.START_EQUITY)
+                         start_equity=S.START_EQUITY, reserve_fees=True)
         self.assertEqual([tuple(x) for x in state["series"]], [tuple(x) for x in ref["series"]])
         self.assertEqual(len(state["series"]), 6)
         self.assertEqual(out["days"], 6)
@@ -149,7 +149,7 @@ class TestShadowBook(unittest.TestCase):
 
     def _state(self, vals, liq=0, anomalies=None):
         return {"start_day": ds(0), "series": [[ds(i), v] for i, v in enumerate(vals)], "liquidations": liq,
-                "anomalies": anomalies or []}
+                "entry_cost": 0.0, "exit_cost": 0.0, "anomalies": anomalies or []}
 
     def test_readout_statuses(self):
         S = _shadow()

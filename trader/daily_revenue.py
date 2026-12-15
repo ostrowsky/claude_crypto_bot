@@ -58,6 +58,34 @@ def _interval(x: list, m: float, alpha: float, seed: int, block: int):
     return m - z * se, m + z * se, "normal_block_se"
 
 
+def aggregate_net(series, entry_pct: float, exit_pct: float, seed: int = 29, alpha: float = 0.05, block: int = BLOCK,
+                  boot: int = 19_999) -> dict:
+    """aggregate() for a book that is opened once and held (fc-accounting-fix-1215-spec.md): circular block bootstrap
+    of the daily R without the one-off costs, then entry + exit (% of equity) subtracted exactly once from every draw.
+    `series` carries the entry inside its first day and no exit. mean_pct / lo95 / hi95 are net of both."""
+    import numpy as np
+    series = sorted(series)
+    out = aggregate(series, seed=seed, alpha=alpha, block=block)
+    n = len(series)
+    if n == 0:
+        return out
+    x = np.array([float(r) for _, r in series])
+    x[0] += entry_pct
+    fixed = (entry_pct + exit_pct) / n
+    lo = hi = None
+    if n >= MIN_DAYS_DIRECTION:
+        b = max(1, min(block, n))
+        k, tail = divmod(n, b)
+        cs = np.r_[0.0, np.cumsum(np.r_[x, x])]
+        j = np.random.default_rng(seed).integers(n, size=(boot, k + 1))
+        m = ((cs[j[:, :k] + b] - cs[j[:, :k]]).sum(1) + cs[j[:, k] + tail] - cs[j[:, k]]) / n - fixed
+        lo, hi = (float(v) for v in np.quantile(m, [alpha / 2, 1 - alpha / 2]))
+    out.update(mean_pct=round(float(x.mean()) - fixed, 4), lo95=None if lo is None else round(lo, 4),
+               hi95=None if hi is None else round(hi, 4), entry_pct=round(entry_pct, 4), exit_pct=round(exit_pct, 4),
+               ci_method="circular_block_bootstrap_net_of_entry_and_exit" if lo is not None else "too_few")
+    return out
+
+
 def aggregate(series, seed: int = 29, excluded: int = 0, alpha: float = 0.05, block: int = BLOCK) -> dict:
     """lo95/hi95 hold the (1 - alpha) interval -- its level is ci_level, its method ci_method; alpha = 0.05/k for a
     Bonferroni-corrected family. Fewer than MIN_DAYS_DIRECTION days: no interval (protocol-fixes-1105-spec.md)."""

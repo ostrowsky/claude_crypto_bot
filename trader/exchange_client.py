@@ -366,9 +366,10 @@ class ExchangeClient:
         self._fut()
         return self._request("GET", "/fapi/v2/positionRisk", {"symbol": symbol} if symbol else {}, signed=True)
 
-    def fut_income(self, income_type: str, limit: int = 10) -> list:
+    def fut_income(self, income_type: str, limit: int = 10, symbol: str | None = None, start_ms: int | None = None) -> list:
         self._fut()
-        return self._request("GET", "/fapi/v1/income", {"incomeType": income_type, "limit": limit}, signed=True)
+        p = {"incomeType": income_type, "limit": limit, "symbol": symbol, "startTime": start_ms}
+        return self._request("GET", "/fapi/v1/income", {k: v for k, v in p.items() if v is not None}, signed=True)
 
     # ------------------------------------------------------------ signed, read
     def account(self) -> dict:

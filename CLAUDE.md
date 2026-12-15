@@ -995,6 +995,15 @@ only; the 2026 window was not opened for any of them:
     - **2026 single look (operator 11-04): TOO_FEW.** Only 2 events: 01-19 +1.20 %, 02-06 +16.26 %.
     - **CAP-SHADOW live since 2026-11-04** (`cap-shadow-1104-spec.md`, `trader/cap_shadow.py`, flag `CAP_SHADOW_ENABLED`).
       It is a paper step of `run_shadow.cmd` on the W1 scanner candles. KEEP / REJECT at ≥ 15 events; review on 2027-11-04.
+- **FC accounting fix (2026-12-15, `fc-accounting-fix-1215-spec.md`), operator-approved after GPT's P0 audit.**
+  - The FC-SHADOW interval was biased up: the bootstrap was not circular, so the first day (the whole entry cost) was
+    underweighted, and the exit cost was in neither the series nor the criterion. It could have given a false KEEP.
+  - Now `daily_revenue.aggregate_net` subtracts entry and exit once from every draw. The thresholds are unchanged; the old
+    numbers stay as `agg_legacy`. Payments use the exchange mark at their own minute; the perp fee is reserved.
+  - Shadow, 53 days: +0.0020 [+0.0007, +0.0067] -> **+0.0003 [-0.0015, +0.0023]**. 2026 test: +0.0024 ->
+    **+0.0019 [+0.0008, +0.0030]**, zero inside at 30- and 60-day blocks. Train and BH19 stay > 0 at every block.
+  - FC-DEMO: a failed funding read no longer loses payments (a cursor per pair), one price snapshot per mark,
+    `fc_demo.py reconcile` (read-only) compares the book with the exchange.
 - **SIG-01, double Impulse Speed of both bots (2026-12-15, `sig01-double-impulse-shadow-1215-spec.md`): forward SHADOW.**
   - Signal: both bots log an `impulse_speed` entry on one coin within 60 min. The pair was picked after 41 variants.
   - History 04..12-09, n = 318: sustained 4 h rise 37.4% vs 27.3% for five matched coins, +10.1 pp [+5.7, +14.0].

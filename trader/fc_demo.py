@@ -11,7 +11,7 @@ the revenue verdict of FC stays with the FC-SHADOW book on live funding.
   PaperVenue  live public prices (spot book, demo-fapi mark), model fees, no order
   DemoVenue   real orders on demo-api / demo-fapi through exchange_client (signed demo hosts only)
 
-  (from trader/) ../pyembed/python.exe fc_demo.py step | status
+  (from trader/) ../pyembed/python.exe fc_demo.py step | status | reconcile
 """
 from __future__ import annotations
 
@@ -33,6 +33,7 @@ STATE = DIR / "state.json"
 BOOK = "fc_demo"
 MARGIN_STOP = 0.5
 OPEN_AFTER = timedelta(minutes=15)
+INCOME_PAGE = 1000
 SPOT_FEE = 0.001
 PERP_FEE = 0.0005
 
@@ -74,12 +75,46 @@ class FcDemo:
             (Path(d) / "PAUSE").write_text(now.isoformat(), encoding="utf-8")
 
     # ----- money
-    def equity_change(self) -> float:
+    def _snapshot(self) -> dict:
+        """{sym: (spot, perp mark)} -- one set of prices for every component of one mark."""
+        return {s: (self.v.spot_price(s), self.v.mark(s)) for s in self.state["pos"]}
+
+    def equity_change(self, px=None) -> float:
+        px = px or self._snapshot()
         u = 0.0
         for sym, p in self.state["pos"].items():
-            u += p["q_spot"] * self.v.spot_price(sym) - p["spot_cost"] + p["q_perp"] * (p["perp_entry"] - self.v.mark(sym)) \
+            u += p["q_spot"] * px[sym][0] - p["spot_cost"] + p["q_perp"] * (p["perp_entry"] - px[sym][1]) \
                 - p["fees_in"]
         return self.state["realized"] + self.state["funding"] + u
+
+    # ----- funding
+    def _cursors(self) -> dict:
+        """{sym: time of the last booked payment}. A closed pair stays until its first successful read."""
+        c = self.state.setdefault("fund_cursor", {})
+        for sym, p in self.state["pos"].items():
+            if sym not in c:
+                opened = int(datetime.fromisoformat(p["opened"]).timestamp() * 1000)
+                c[sym] = max(opened, int(self.state.get("last_mark_ms") or 0))
+        return c
+
+    def _collect_funding(self, now):
+        """-> (booked USDT, pairs not read). The cursor moves only to the time of a payment actually received."""
+        total, unread = 0.0, []
+        cur = self._cursors()
+        for sym in list(cur):
+            try:
+                rows = self.v.funding_rows(sym, cur[sym])
+            except Exception as e:                                   # noqa: BLE001
+                unread.append(sym)
+                self.log("fc_alert", now, code="funding_unread", sym=sym, since_ms=cur[sym], error=str(e))
+                continue
+            total += sum(float(r[1]) for r in rows)
+            if rows:
+                cur[sym] = max(int(r[0]) for r in rows)
+            if sym not in self.state["pos"]:
+                del cur[sym]
+        self.state["funding"] += total
+        return total, unread
 
     # ----- legs
     def _enter(self, sym, now, d):
@@ -113,6 +148,7 @@ class FcDemo:
              "fees_in": float(s.get("fee_usdt") or 0) + float(pr.get("fee_usdt") or 0),
              "dust": float(s["qty"]) - float(pr["qty"]), "opened": now.isoformat()}
         self.state["pos"][sym] = p
+        self.state.setdefault("fund_cursor", {}).setdefault(sym, int(now.timestamp() * 1000))
         self.log("fc_entry", now, sym=sym, client_order_ids=[cs, cp], **{k: v for k, v in p.items() if k != "opened"})
 
     def _unwind_spot(self, sym, qty, now, d, why, error=None):
@@ -128,6 +164,7 @@ class FcDemo:
         p = self.state["pos"].get(sym)
         if p is None:
             return
+        self._cursors()                                              # its last payments are read at the next mark
         stamp = now.strftime("%Y%m%d%H%M")
         b = self.v.perp_buy_reduce(sym, p["q_perp"], f"fc_{sym[:3].lower()}_{stamp}_b")
         s = self.v.spot_sell(sym, p["q_spot"], f"fc_{sym[:3].lower()}_{stamp}_x")
@@ -170,20 +207,16 @@ class FcDemo:
         return {"positions": sorted(self.state["pos"]), "paused": paused}
 
     def _mark(self, now):
-        since = self.state.get("last_mark_ms") or int(now.timestamp() * 1000)
-        fund = 0.0
-        for sym in self.state["pos"]:
-            try:
-                fund += float(self.v.funding_since(sym, since))
-            except Exception:                                        # noqa: BLE001
-                pass
-        self.state["funding"] += fund
-        spot_value = sum(p["q_spot"] * self.v.spot_price(s) for s, p in self.state["pos"].items())
-        perp_pnl = sum(p["q_perp"] * (p["perp_entry"] - self.v.mark(s)) for s, p in self.state["pos"].items())
-        margin = sum(p["margin"] for p in self.state["pos"].values())
+        px = self._snapshot()
+        fund, unread = self._collect_funding(now)
+        pos = self.state["pos"]
+        spot_value = sum(p["q_spot"] * px[s][0] for s, p in pos.items())
+        perp_pnl = sum(p["q_perp"] * (p["perp_entry"] - px[s][1]) for s, p in pos.items())
+        margin, spot_cost, fees_in = (sum(p[k] for p in pos.values()) for k in ("margin", "spot_cost", "fees_in"))
         delta = {s: p["q_spot"] - p["q_perp"] for s, p in self.state["pos"].items()}
         self.log("fc_mark", now, spot_value=spot_value, perp_pnl=perp_pnl, margin=margin, funding=fund,
-                 funding_total=self.state["funding"], hedge_delta=delta, equity_change=self.equity_change(),
+                 funding_total=self.state["funding"], hedge_delta=delta, equity_change=self.equity_change(px),
+                 spot_cost=spot_cost, fees_in=fees_in, funding_unread=unread,
                  realized=self.state["realized"], mode=getattr(self.cfg, "FC_DEMO_MODE", None),
                  note="demo funding is not live funding: mechanics only")
         self.state["last_mark_day"], self.state["last_mark_ms"] = _day(now), int(now.timestamp() * 1000)
@@ -270,8 +303,8 @@ class PaperVenue:
         m = self.mark(sym)
         return {"qty": qty, "price": m, "fee_usdt": qty * m * PERP_FEE}
 
-    def funding_since(self, sym, since_ms):
-        return 0.0
+    def funding_rows(self, sym, since_ms):
+        return []
 
     def perp_open_qty(self, sym):
         return 0.0
@@ -348,9 +381,43 @@ class DemoVenue(PaperVenue):
     def perp_buy_reduce(self, sym, qty, cid):
         return self._perp(sym, "BUY", qty, cid, True)
 
-    def funding_since(self, sym, since_ms):
-        rows = self.fut_c.fut_income("FUNDING_FEE", limit=100) or []
-        return sum(float(r["income"]) for r in rows if r.get("symbol") == sym and int(r.get("time", 0)) > since_ms)
+    def income_rows(self, kind, sym, since_ms):
+        """Every income row of `sym` after since_ms: [(time_ms, USDT, id)], paged, each tranId once."""
+        out, seen, start = [], set(), int(since_ms) + 1
+        while True:
+            rows = self.fut_c.fut_income(kind, limit=INCOME_PAGE, symbol=sym, start_ms=start) or []
+            new = 0
+            for r in rows:
+                key = (int(r["time"]), str(r.get("tranId")), str(r.get("tradeId") or ""))
+                if r.get("symbol") == sym and key not in seen and key[0] > since_ms:
+                    seen.add(key)
+                    out.append((key[0], float(r["income"]), key[1], sym))
+                    new += 1
+            if len(rows) < INCOME_PAGE or not new:
+                return out
+            start = max(int(r["time"]) for r in rows)                # the same ms again: the rest of a tie, deduplicated
+
+    def funding_rows(self, sym, since_ms):
+        return self.income_rows("FUNDING_FEE", sym, since_ms)
+
+
+def reconcile(state: dict, venue) -> dict:
+    """Read-only: payments and perp commissions of the exchange since the open positions were opened, up to the last
+    mark, against the book."""
+    end = int(state.get("last_mark_ms") or 0)
+    out = {"pairs": {}, "book_funding": float(state["funding"]), "exchange_funding": 0.0}
+    for sym, p in state["pos"].items():
+        opened = int(datetime.fromisoformat(p["opened"]).timestamp() * 1000)
+        rows = [r for r in venue.funding_rows(sym, opened) if r[0] <= end]
+        out["pairs"][sym] = {"payments": len(rows), "funding": sum(r[1] for r in rows),
+                             "first_ms": min((r[0] for r in rows), default=None)}
+        if hasattr(venue, "income_rows"):
+            fee = venue.income_rows("COMMISSION", sym, opened - 60_000)
+            out["pairs"][sym]["exchange_commission"] = sum(r[1] for r in fee)
+            out["pairs"][sym]["model_fees_in"] = p["fees_in"]
+        out["exchange_funding"] += out["pairs"][sym]["funding"]
+    out["difference"] = out["exchange_funding"] - out["book_funding"]
+    return out
 
 
 # ------------------------------------------------------------------ one step at a time (scheduler + a manual run)
@@ -405,12 +472,15 @@ def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     argv = sys.argv[1:] if argv is None else argv
     cmd = argv[0] if argv else ""
-    if cmd not in ("step", "status"):
+    if cmd not in ("step", "status", "reconcile"):
         print(__doc__)
         return 0
     st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else None
     if cmd == "status":
         print(json.dumps(st, indent=1))
+        return 0
+    if cmd == "reconcile":
+        print(json.dumps(reconcile(st, DemoVenue()), indent=1) if st and st.get("mode") == "demo" else "no demo book")
         return 0
     if not TC.FC_DEMO_ENABLED:
         return 0

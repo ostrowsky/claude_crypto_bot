@@ -5,7 +5,7 @@ Interface the tests fix:
   fc_demo.FcDemo(cfg, venue, log, state=None).step(now, control_dir) -> dict
   venue: spot_buy_quote(sym, quote, cid) -> {"qty", "cost", "fee_usdt"}; spot_sell(sym, qty, cid) -> {"proceeds", "fee_usdt"}
          perp_sell(sym, qty, cid) -> {"qty", "price", "fee_usdt"}; perp_buy_reduce(sym, qty, cid) -> {"qty", "price", "fee_usdt"}
-         perp_step(sym), spot_price(sym), mark(sym), funding_since(sym, since_ms) -> USDT
+         perp_step(sym), spot_price(sym), mark(sym), funding_rows(sym, since_ms) -> [(ms, USDT, id, sym)]
   exchange_client: fut_order (POST /fapi/v1/order behind _trading_allowed), fut_positions (GET /fapi/v2/positionRisk)
 """
 import json
@@ -56,8 +56,8 @@ class Venue:
     def mark(self, sym):
         return self.mk[sym]
 
-    def funding_since(self, sym, since_ms):
-        return 0.5
+    def funding_rows(self, sym, since_ms):
+        return [(since_ms + 1, 0.5, "1", sym)]
 
 
 def at(h, m=0, day=30):
