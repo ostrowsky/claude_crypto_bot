@@ -134,16 +134,18 @@ def label_trends(c, sig) -> list:
         x = lg[t]
         if not math.isfinite(x):
             continue
-        if tr is None or not math.isfinite(sig[tr]) or x <= lg[tr]:
+        if tr is None or not math.isfinite(sig[tr]):
             tr = pk = t
             continue
         if x > lg[pk]:
             pk = t
-        elif lg[pk] - x >= REV_SIG * sig[tr]:
+        elif pk > tr and lg[pk] - x >= REV_SIG * sig[tr]:      # before the new-low check: one bar can do both
             g = lg[pk] - lg[tr]
             if g >= max(math.log1p(GAIN_MIN), GAIN_SIG * sig[tr]) - 1e-9 and pk - tr >= MIN_DAYS * BPD:
                 w = lg[tr:pk + 1] - lg[tr]
                 out.append({"t0": tr, "t1": pk, "third": tr + int(np.flatnonzero(w >= g / 3 - 1e-12)[0]), "g": g})
+            tr = pk = t
+        elif x <= lg[tr]:
             tr = pk = t
     return out
 

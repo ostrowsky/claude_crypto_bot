@@ -175,8 +175,11 @@ shorter fluctuations go unnoticed. Trigger: TRX +10% over 12-05..16. The North S
 day-leaders and does not measure this goal. First test (`multiday-trend-signals-1216-spec.md`): 216
 price rules with a trend exit, chosen on 2018–2023. The winner (5-day high, half of the coins above
 MA25, 3σ trailing exit) was **REJECTED on its single 2024–2026 look**: net −0.71% per trade
-[−5.45, +4.25], early coverage 36% against 37% of time in position, i.e. chance. Do not re-test this
-grid on these years. The bot itself captures 6.7% of such trends (median hold 2.1 h). Nothing deployed.
+[−5.45, +4.25], early coverage 36% against 37% of time in position. Corrected the same day (GPT review, label
+bug fixed, verdict unchanged): its fresh entries do hit trend starts more often than delayed ones (12.6% vs
+8.4%, post hoc), but that does not pay; entry near the start AND exit within 24 h of the peak happens in only
+5.7% of trends. GPT's 24-hour breakout with an ATR trail shows no edge either (2026, −0.9..−1.6% per trade, same
+as delayed entries). Do not re-test this grid on these years. The bot itself captures 6.7% of such trends (median hold 2.1 h). Nothing deployed.
 
 ### Goal update: daily revenue — in a separate trader app (operator, 2026-10-10)
 

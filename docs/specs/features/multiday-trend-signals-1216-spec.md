@@ -149,3 +149,33 @@ Net by year: 2024 +3.36%, 2025 −6.53%, 2026 +1.44%.
   alone would give, and leaves within hours. Descriptive only; times are rounded to 4h bars.
 - **Not run:** the reference on all pairs with the delisted ones (§2). It could only lower the absolute numbers.
 - The other 215 candidates were not looked at on the test. Do not re-test this grid on these years.
+
+### 2026-12-16 — correction after the GPT review: label bug, and the wording "no better than chance"
+
+GPT reviewed this study and reproduced its numbers. Its findings were checked here; the verdict stays **REJECT**.
+
+- **Bug in `label_trends` (fixed, test first).** One 4h bar that fell from the peak to or below the trough reset the
+  state before the finished uptrend was recorded. Lost: 2 uptrends on train (2 079 → 2 081), 8 on test (2 172 → 2 180).
+  The train selection rerun with the fixed labels gives the same 7 eligible candidates and the same winner. The
+  winner's test early coverage moves 36.37% → 36.33%, captured share 52.6% unchanged. Trades and money do not depend
+  on the labels. `MDT_TRAIN.json` and `MDT_TEST.json` keep the values of the original run.
+- **"Marks the start no better than chance" was too strong.** The early-coverage metric also counts positions opened
+  before the trough: on test, of 790 early hits 227 were already open before the trough, 164 were signalled on the bar
+  that reached the first third, and 399 (18% of uptrends) were fresh entries. Share of entries decided between the
+  trough and the first third (labels before the fix; delays 7–60 days, 15 draws):
+
+| | rule | delayed entries, mean (max) | any bar |
+|---|---|---|---|
+| train 2018–23 | 20.5% | 11.8% (13.0%) | 10.7% |
+| test 2024–26 | 12.6% | 8.4% (9.2%) | 8.0% |
+
+  So the rule does sense trend starts, about 1.5 times more often than delayed entries. It does not pay: 87% of the test
+  entries are elsewhere and the mean trade is −0.71%. This cut is **post hoc** and is not a new look for a verdict.
+- **Full cycle.** A fresh early entry that also exits within 24 h of the peak: 123 of 2 172 uptrends (5.7%); the median
+  exit comes 52 h after the peak, 13% below it. This metric is closer to the operator's goal than early coverage and
+  should be pre-registered in the next test.
+- **Also not run:** a portfolio with shared capital.
+- **GPT's own rule** (24-hour high, 2–3 ATR trailing exit on 4h bars; 2026 data), rechecked read-only: no edge shown.
+  - 8.5% of its signals are early by its own label, against 8.1% of all bars.
+  - Mean trade over all signals: 2 ATR −0.89% [−2.10, +0.34], 3 ATR −1.56% [−3.43, +0.50]; the same entries delayed
+    give −0.99% and −1.55%.

@@ -116,6 +116,14 @@ class TestLabels(unittest.TestCase):
         c = 100 * np.exp(np.linspace(0, 0.3, 61))          # never reversed
         self.assertEqual(M.label_trends(c, np.full(len(c), 0.02)), [])
 
+    def test_crash_below_the_trough_in_one_bar_keeps_the_finished_trend(self):
+        import multiday_trend as M
+        up = np.linspace(100, 130, 40)
+        c = np.r_[105, up, 90, np.linspace(90, 91, 5)]     # one 4h bar from the peak to below the trough
+        tr = M.label_trends(c, np.full(len(c), 0.02))
+        self.assertEqual([(x["t0"], x["t1"]) for x in tr], [(1, 40)])
+        self.assertAlmostEqual(tr[0]["g"], math.log(1.3))
+
 
 class TestEntries(unittest.TestCase):
     def test_donchian_uses_previous_days_only(self):
