@@ -89,7 +89,7 @@ A wider exit always earned more there: it collects the market rise that followed
 
 The lower bound of the excess misses zero by 0.06 pp (0.40 with 3-month blocks), so the pre-registered verdict is
 NOT_SHOWN. The bound is not relaxed. Half of the +4.26% is the market: random entries with the same exit make +2.24%.
-10 of 32 months are positive; February, August, October, November 2024 and August 2026 carry the sum, and August 2025
+11 of 32 months are positive; February, August, October, November 2024 and August 2026 carry the sum, and August 2025
 to June 2026 loses every month.
 
 A8 also works against the operator's goal: a trail of 8 ATR gives back the end of the rise, so no trade is sold within
