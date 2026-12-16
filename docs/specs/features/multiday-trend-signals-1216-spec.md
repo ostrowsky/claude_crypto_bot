@@ -123,3 +123,29 @@ before the code (no modules), 24 of 24 pass after it. Two details the text left 
 - excess by year: 2019 +3.51, 2020 +8.20, 2021 +0.87, 2022 +2.73, 2023 −0.06; no trades in 2018.
 
 Result `docs/audit/results/MDT_TRAIN.json`. The operator approved the single test look in chat on 2026-12-16.
+
+### 2026-12-16 — test 2024-01..2026-12-15, the single look: REJECT
+
+`H4|F1|DON5|TR3`, code 114f923, 2 172 uptrends (median +36%, 10.2 days), result `docs/audit/results/MDT_TEST.json`.
+
+| | train 2018–23 | test 2024–26 |
+|---|---|---|
+| trades, signals a day | 2 497, 2.5 | 3 156, 2.96 |
+| early coverage / time in position | 45% / 43% | **36% / 37%** |
+| captured share | 58% | 53% |
+| net per trade, mean [95%] | +9.62% [+3.21, +17.30] | **−0.71% [−5.45, +4.25]** |
+| median, share positive | −3.74%, 41% | −7.01%, 33% |
+| excess per trade, t | +1.89%, 0.94 | −0.56%, −0.25 |
+| delay control median / p95 | +0.82 / +1.40 | −1.00 / −0.60 |
+
+Net by year: 2024 +3.36%, 2025 −6.53%, 2026 +1.44%.
+
+- **REJECT by §6:** early coverage 36% < 40%. The delay control is beaten by a hair (−0.562 vs −0.595), the net lower bound
+  is < 0. Early coverage equals the time in position, so the rule marks the start of a trend no better than chance.
+- **TRX 12-05..16:** no signal. The first 5-day high came on 12-12 at 0.2724, when about 70% of the rise to 0.2809 was
+  done, and fewer than half of the coins were above their 25-day average.
+- **The bot on the same labels since 2026-03-01** (542 uptrends, 7 008 trades, median hold 2.1 h): in position at the first
+  third in 16.8% of them, captured share 6.7%, time in position 3.7%. It enters trends early more often than its exposure
+  alone would give, and leaves within hours. Descriptive only; times are rounded to 4h bars.
+- **Not run:** the reference on all pairs with the delisted ones (§2). It could only lower the absolute numbers.
+- The other 215 candidates were not looked at on the test. Do not re-test this grid on these years.

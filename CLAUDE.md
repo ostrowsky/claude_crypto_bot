@@ -168,6 +168,16 @@ label ranked a rolling 24h window and counted overnight spikes — moves the bot
 could not catch — as misses. Still far from the 0.40 target; what changed is that
 it can be trusted. Delisted pairs remain unrecoverable (TH-05).
 
+### Goal update: multi-day uptrends (operator, 2026-12-16)
+
+"Catch a multi-day uptrend at its start and leave at its end — this is the signal bot's goal", even if
+shorter fluctuations go unnoticed. Trigger: TRX +10% over 12-05..16. The North Star still scores
+day-leaders and does not measure this goal. First test (`multiday-trend-signals-1216-spec.md`): 216
+price rules with a trend exit, chosen on 2018–2023. The winner (5-day high, half of the coins above
+MA25, 3σ trailing exit) was **REJECTED on its single 2024–2026 look**: net −0.71% per trade
+[−5.45, +4.25], early coverage 36% against 37% of time in position, i.e. chance. Do not re-test this
+grid on these years. The bot itself captures 6.7% of such trends (median hold 2.1 h). Nothing deployed.
+
 ### Goal update: daily revenue — in a separate trader app (operator, 2026-10-10)
 
 The operator's next phase: a bot that trades a Binance **demo** account by itself (buy,
