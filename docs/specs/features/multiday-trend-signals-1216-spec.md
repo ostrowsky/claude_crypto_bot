@@ -105,3 +105,11 @@ own trades since 2026-03-01 measured with the same trend labels; the TRX case.
 9. Selection: each eligibility rule, the winner, STOP; the test needs an admitted winner and opens once.
 
 ## 8. Log
+
+### 2026-12-16 — code, before any result
+
+`files/multiday_trend.py`, `files/_backtest_multiday_trend.py`, `files/test_multiday_trend_1216.py`: 24 of 24 tests failed
+before the code (no modules), 24 of 24 pass after it. Two details the text left open, fixed here:
+- an uptrend counts as caught early when the position is open at the bar where one third of its log gain is done; a
+  position opened before the trough and still open counts too;
+- equal closes at a low move the trough to the last of them.
