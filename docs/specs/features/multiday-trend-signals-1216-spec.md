@@ -113,3 +113,13 @@ before the code (no modules), 24 of 24 pass after it. Two details the text left 
 - an uptrend counts as caught early when the position is open at the bar where one third of its log gain is done; a
   position opened before the trough and still open counts too;
 - equal closes at a low move the trough to the last of them.
+
+### 2026-12-16 — train 2018–2023: winner admitted, before the test was opened
+
+2 079 uptrends (median +43%, 11.8 days). 7 of 216 candidates are eligible. Winner `H4|F1|DON5|TR3`, code 114f923:
+- n 2 497, 2.5 signals a day; net per trade +9.62% [+3.21, +17.30], median −3.74%, 41% positive;
+- mean excess +1.891% against the delay control's median +0.822% and p95 +1.403%, but t = 0.94;
+- early coverage 45% against 43% of time in position (lift 1.06), captured share 58%;
+- excess by year: 2019 +3.51, 2020 +8.20, 2021 +0.87, 2022 +2.73, 2023 −0.06; no trades in 2018.
+
+Result `docs/audit/results/MDT_TRAIN.json`. The operator approved the single test look in chat on 2026-12-16.
