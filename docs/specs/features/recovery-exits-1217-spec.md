@@ -70,3 +70,32 @@ win rate, days held.
 2024-2026 prices were seen for this detector with the PATIENT exit, and by many other studies. Signals cluster in 2023
 and 2026. Coins move together, so the effective sample is nearer to the number of months than of trades. The archive
 ends 2026-11-04. Rollback: delete the two research files.
+
+## 8. Result (2026-12-17): NOT_SHOWN
+
+Checks before the test: the detector equals GPT's code on every bar (3 015 flags, 0 differ); PATIENT equals its
+"patient" exit on all 713 pre-2024 trades.
+
+**Train**, 1 009 signals, 24 months, 182 pairs. All 12 candidates have net > 0 and excess > 0. Pick: A8, net +10.44%,
+excess +4.34 pp [+0.17, +10.12] against +0.49 for PATIENT. October 2023 alone carries the pick (228 signals, +46% each).
+A wider exit always earned more there: it collects the market rise that followed.
+
+**Test**, 2024-01..2026-09-05, opened once, 1 288 signals, 32 months:
+
+| exit | net per trade | random entries, same month | excess | median | win | early | full cycles |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PATIENT | -0.45% [-2.13, +1.56] | -0.28% | -0.17 pp [-0.87, +0.41] | -3.67% | 30% | 19.0% | 3.84% |
+| **A8** | +4.26% [-3.29, +14.24] | +2.24% | **+2.03 pp [-0.06, +4.53]** | -6.31% | 31% | 19.0% | **0 of 48** |
+
+The lower bound of the excess misses zero by 0.06 pp (0.40 with 3-month blocks), so the pre-registered verdict is
+NOT_SHOWN. The bound is not relaxed. Half of the +4.26% is the market: random entries with the same exit make +2.24%.
+10 of 32 months are positive; February, August, October, November 2024 and August 2026 carry the sum, and August 2025
+to June 2026 loses every month.
+
+A8 also works against the operator's goal: a trail of 8 ATR gives back the end of the rise, so no trade is sold within
+24 h of the peak. On train the exit with most full cycles is CLX (7.4% vs 3.1% for PATIENT and 3.3% for random entries
+with CLX). It was not opened on 2024-2026, and the rules allow no second choice.
+
+Do not re-test this exit grid on these years. Forward proof of the A8 excess would need about 7 years at this spread,
+so a money shadow of A8 is not proposed. What stays confirmed is the early detection (19.0% vs 12.3%).
+Results: `docs/audit/results/RECOVERY_EXITS_TRAIN.json`, `RECOVERY_EXITS_TEST.json`.

@@ -181,6 +181,12 @@ bug fixed, verdict unchanged): its fresh entries do hit trend starts more often 
 5.7% of trends. GPT's 24-hour breakout with an ATR trail shows no edge either (2026, −0.9..−1.6% per trade, same
 as delayed entries). Do not re-test this grid on these years. The bot itself captures 6.7% of such trends (median hold 2.1 h). Nothing deployed.
 
+**Quiet-recovery detector, exits (2026-12-17, `recovery-exits-1217-spec.md`): NOT_SHOWN.** GPT's detector, frozen, on
+554 coins it was not designed on. It finds trend starts better than random entries of the same month (2024-26: 19.0% vs
+12.3% early), but no exit turns that into proven money. 12 exits chosen before 2024; the pick (8 ATR trail) on its
+single 2024-26 look: excess +2.03 pp [-0.06, +4.53], net +4.26% [-3.29, +14.24], 0 sales near the peak. With its own exit
+-0.45% per trade. Do not re-test this grid. Research only, nothing deployed.
+
 ### Goal update: daily revenue — in a separate trader app (operator, 2026-10-10)
 
 The operator's next phase: a bot that trades a Binance **demo** account by itself (buy,

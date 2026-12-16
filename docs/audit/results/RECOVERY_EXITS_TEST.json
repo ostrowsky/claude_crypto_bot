@@ -1,0 +1,60 @@
+{
+ "n": 1288,
+ "months": 32,
+ "n_ctrl": 23193,
+ "pairs": 171,
+ "rules": {
+  "PATIENT": {
+   "net": -0.451,
+   "net_ci": [
+    -2.131,
+    1.562
+   ],
+   "ctrl": -0.282,
+   "excess": -0.169,
+   "excess_ci": [
+    -0.867,
+    0.413
+   ],
+   "excess_ci3": [
+    -0.579,
+    0.371
+   ],
+   "median": -3.67,
+   "win": 0.3,
+   "days": 6.5,
+   "early": 0.1898,
+   "full": 0.0384,
+   "n_full": 48,
+   "ctrl_early": 0.1229,
+   "ctrl_full": 0.0177
+  },
+  "A8": {
+   "net": 4.263,
+   "net_ci": [
+    -3.286,
+    14.242
+   ],
+   "ctrl": 2.236,
+   "excess": 2.027,
+   "excess_ci": [
+    -0.064,
+    4.525
+   ],
+   "excess_ci3": [
+    -0.403,
+    5.52
+   ],
+   "median": -6.31,
+   "win": 0.306,
+   "days": 20.2,
+   "early": 0.1898,
+   "full": 0.0,
+   "n_full": 0,
+   "ctrl_early": 0.1229,
+   "ctrl_full": 0.0
+  }
+ },
+ "pick": "A8",
+ "verdict": "NOT_SHOWN"
+}
