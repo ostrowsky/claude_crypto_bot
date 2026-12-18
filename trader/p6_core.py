@@ -217,9 +217,12 @@ def grade(s: dict, lab: dict, e: int, tr: dict) -> dict:
 
 
 # ------------------------------------------------------------------ controls and power
+def _seed(*a) -> int:
+    return int.from_bytes(hashlib.sha256(":".join(map(str, ("P6-1218",) + a)).encode()).digest()[:8], "big")
+
+
 def draws(coin: str, t_ms: int) -> list:
-    h = int.from_bytes(hashlib.sha256(f"P6-1218:{coin}:{int(t_ms)}".encode()).digest()[:8], "big")
-    return [int(x) for x in np.random.default_rng(h).integers(DRAW_LO, DRAW_HI + 1, N_DRAWS)]
+    return [int(x) for x in np.random.default_rng(_seed(coin, int(t_ms))).integers(DRAW_LO, DRAW_HI + 1, N_DRAWS)]
 
 
 def table(coin: str, b: dict, end_ms: int) -> list:
@@ -255,9 +258,68 @@ def months(t) -> np.ndarray:
     return np.asarray(t, np.int64).astype("datetime64[ms]").astype("datetime64[M]").astype(int)
 
 
-def summary(rows: list, cluster=None, block: int = 1, alpha: float = .05) -> dict:
-    """Shares, trades and the paired differences against the delayed controls; months (or `cluster`) are resampled."""
+def pool_rows(coin: str, b: dict, end_ms: int, per_month: int = 60) -> list:
+    """Random fill bars of one coin, at most `per_month` a month, chosen by a hash: candidates for the month control."""
+    out = []
+    for g in split(b):
+        if len(g["t"]) < SD_DAYS * BPD + BPD:
+            continue
+        s = prepare(g)
+        lab, n, live = labels(s), len(s["c"]), end_ms - g["t"][-1] < 86_400_000
+        ok = np.flatnonzero(np.isfinite(s["sd"][:-1])) + 1
+        m = months(g["t"][ok])
+        for k in np.unique(m):
+            x = ok[m == k]
+            z = np.random.default_rng(_seed("pool", coin, int(k)))
+            for e in np.sort(z.choice(x, min(per_month, len(x)), replace=False)):
+                r = exit_from(s, int(e))
+                net = r["net"] if r["x"] >= 0 else float("nan") if live else r["last"]
+                d = grade(s, lab, int(e), {"x": r["x"], "net": net})
+                out.append((coin, int(g["t"][e]), net, float(d["early"]) if d["known"] else float("nan"), float(s["sd"][e - 1])))
+    return out
+
+
+def make_pool(rows: list) -> dict:
+    """Pool sorted by month; only bars with a known label, so that an open rise cannot leak in as a miss."""
+    rows = sorted((r for r in rows if r[3] == r[3]), key=lambda r: (int(months([r[1]])[0]), r[0], r[1]))
+    c = list(zip(*rows)) if rows else [[]] * 5
+    p = {"coin": np.array(c[0]), "t": np.array(c[1], np.int64), "net": np.array(c[2], float), "early": np.array(c[3], float),
+         "sd": np.array(c[4], float)}
+    p["month"] = months(p["t"])
+    return p
+
+
+def month_pool(bars: dict, end_ms: int) -> dict:
+    return make_pool([r for c in sorted(bars) for r in pool_rows(c, bars[c], end_ms)])
+
+
+def month_draws(coin: str, t_ms: int, pool: dict) -> list:
+    a, b = np.searchsorted(pool["month"], months([t_ms])[0] + np.array([0, 1]))
+    if b - a < 100:
+        return []
+    z, out = np.random.default_rng(_seed("month", coin, int(t_ms))), []
+    for k in z.integers(a, b, 50):
+        if pool["coin"][k] != coin and int(k) not in out:
+            out.append(int(k))
+            if len(out) == N_DRAWS:
+                break
+    return out
+
+
+def add_month_control(rows: list, pool: dict) -> None:
+    for r in rows:
+        k = month_draws(r["coin"], r["t"], pool)
+        n = pool["net"][k]
+        r["m_early"] = float(pool["early"][k].mean()) if k else float("nan")
+        r["m_net"] = float(n[np.isfinite(n)].mean()) if np.isfinite(n).any() else float("nan")
+
+
+def summary(rows: list, cluster=None, block: int = 1, alpha: float = .05, control: str = "c") -> dict:
+    """Shares, trades and the paired differences against the delayed (c) or the same-month (m) controls; months (or
+    `cluster`) are resampled."""
     import n_common as N
+    if control == "m":
+        rows = [{**r, "c_early": r["m_early"], "c_net": r["m_net"], "c_full": float("nan")} for r in rows]
     a = {k: np.array([r[k] for r in rows]) for k in ("t", "net", "c_net", "known", "early", "c_early", "full", "c_full", "days")}
     o = np.argsort(a["t"], kind="stable")
     a = {k: v[o] for k, v in a.items()}

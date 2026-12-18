@@ -205,6 +205,24 @@ class Table(unittest.TestCase):
         self.assertEqual((r["n"], r["n_early"], r["n_net"]), (25, 24, 24))
 
 
+class MonthControl(unittest.TestCase):
+    def test_same_month_other_coin_fixed_by_the_hash(self):
+        seg = {c: walk(2000, k) for k, c in enumerate(("AUSDT", "BUSDT", "CUSDT"))}
+        end = int(seg["AUSDT"]["t"][-1])
+        pool = P.month_pool(seg, end)
+        rows = P.table("AUSDT", seg["AUSDT"], end)
+        P.add_month_control(rows, pool)
+        r = rows[3]
+        got = P.month_draws("AUSDT", r["t"], pool)
+        self.assertEqual(got, P.month_draws("AUSDT", r["t"], pool))
+        self.assertEqual(len(got), 5)
+        for k in got:
+            self.assertNotEqual(pool["coin"][k], "AUSDT")
+            self.assertEqual(P.months([pool["t"][k]])[0], P.months([r["t"]])[0])
+        self.assertAlmostEqual(r["m_early"], np.mean([pool["early"][k] for k in got]), 12)
+        self.assertAlmostEqual(r["m_net"], np.nanmean([pool["net"][k] for k in got]), 12)
+
+
 class Power(unittest.TestCase):
     def test_need_grows_with_the_design_effect(self):
         g = np.random.default_rng(0)

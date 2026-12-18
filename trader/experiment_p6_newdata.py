@@ -67,6 +67,12 @@ def _one(a):
     return P.table(sym, b, end) if len(b["t"]) else []
 
 
+def _pool(a):
+    sym, end = a
+    b = own_bars(sym)
+    return P.pool_rows(sym, b, end) if len(b["t"]) else []
+
+
 def save_rows(path: Path, rows: list) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path, **{k: np.array([r[k] for r in rows]) for k in rows[0]})
@@ -86,10 +92,15 @@ def stage0(log=print) -> dict:
     with Pool(6) as p:
         end = max(p.map(_last, syms, 8))
         rows = [r for x in p.map(_one, [(s, end) for s in syms], 8) for r in x]
+        pool = P.make_pool([r for x in p.map(_pool, [(s, end) for s in syms], 8) for r in x])
+    P.add_month_control(rows, pool)
     save_rows(OUT / "signals_own.npz", rows)
+    np.savez_compressed(OUT / "pool_own.npz", **pool)
     year = np.array([int(str(np.datetime64(r["t"], "ms"))[:4]) for r in rows])
     r = {"spec": "p6-new-data-1218-spec.md", "stage": 0, "pairs": len(syms), "pairs_with_signals": len({x["coin"] for x in rows}),
          "end": str(np.datetime64(end, "ms")), "all": P.summary(rows), "from_2024": P.summary([x for x, y in zip(rows, year) if y >= 2024]),
+         "month_control": P.summary(rows, control="m"),
+         "month_control_from_2024": P.summary([x for x, y in zip(rows, year) if y >= 2024], control="m"),
          "by_year": {}, "why": {w: sum(x["why"] == w for x in rows) for w in ("trail", "zone", "cut", "open")}}
     for y in sorted(set(year)):
         z = [x for x, k in zip(rows, year) if k == y]

@@ -47,6 +47,9 @@ not in this repository, and in the review it changed the mean trade by -0.04 pp.
 - **Net**: after costs, all closed trades.
 - **Delayed control**: the same coin, 5 entries at uniformly drawn 42-360 bars after the signal, the same exit. Draws
   come from a hash of the coin and the signal time, so they cannot be chosen later. A draw outside the segment is dropped.
+- **Month control** (added after the first stage-0 run, before any journal or new-coin data): 5 random bars of other
+  coins in the same calendar month, from a fixed pool (60 bars per coin and month, chosen by a hash), the same exit.
+  The delayed control compares different market periods and its month-to-month noise is large; this one removes it.
 - **Paired difference** = signal minus the mean of its controls. Interval: bootstrap of whole calendar months, 20 000
   draws (`n_common.cluster_ci`); the journal uses ISO weeks in blocks of 4.
 
@@ -78,10 +81,11 @@ A signal (and a control) counts only if the mean daily turnover of the 30 days b
 Delisted coins are not served: absolute returns are biased up, so the verdict uses only the paired difference.
 
 **One look, nothing tuned.**
-- TOO_FEW: fewer signals than the power rule (section 8). Stage 3 is allowed.
 - CONFIRMED: lower 95% bounds of both the early-share and the net difference > 0.
 - PARTIAL: only the early share. Stage 3 is allowed.
 - NOT_CONFIRMED: otherwise. Stage 3 is not run.
+- TOO_FEW replaces NOT_CONFIRMED when there are fewer signals than the power rule (section 8). Stage 3 is allowed.
+  (Clarified before the download: a lower bound above zero does not need a minimum count, a failure to see one does.)
 
 ## 7. Stage 3: new information
 
