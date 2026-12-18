@@ -33,6 +33,8 @@ QUOTES = ("USDT", "BUSD", "USDC", "FDUSD", "TUSD", "BTC", "ETH", "BNB", "TRY", "
           "BIDR", "IDRT", "RUB", "UAH", "NGN", "GBP", "AUD", "DAI", "TRX", "XRP", "DOGE", "ZAR", "PLN", "RON", "ARS", "COP", "CZK",
           "BKRW", "BVND", "VAI", "UST", "SOL", "IDR")
 MULT = re.compile(r"^(1000000|1000|10000|1M)(?=[A-Z])")
+# wrapped / staked, fiat-pegged, and one Binance coin under another ticker (NEIROCTO = NEIRO); found in the list before the look
+WRAPPED = frozenset("STETH METH BBSOL OKSOL JITOSOL CMETH AEDZ AUDM BRL1 USAT NEIROCTO".split())
 MIN_TURN = 1e6
 STAGE0_EFFECT = 0.067
 _next: dict = {}
@@ -48,7 +50,7 @@ def choose(okx: list, bybit: list, binance: set, turn: dict) -> dict:
     on |= {MULT.sub("", b) for b in on}
     out = {}
     for v, b in sorted(live):
-        if (b in on or MULT.sub("", b) in on or b in P.NOT_COINS or b in TU.STABLE_BASES or b in A.OLD_PEGGED or "USD" in b
+        if (b in WRAPPED or b in on or MULT.sub("", b) in on or b in P.NOT_COINS or b in TU.STABLE_BASES or b in A.OLD_PEGGED or "USD" in b
                 or re.search(r"\d[LS]$", b)):
             continue
         if b not in out or turn.get((v, b), 0) > turn.get((out[b], b), 0):
@@ -147,7 +149,7 @@ def open_once(d: Path) -> None:
 def load() -> tuple:
     u = json.loads((OUT / "universe.json").read_text(encoding="utf-8"))
     bars = {}
-    for c in u["coins"]:
+    for c in sorted(set(u["coins"]) - WRAPPED):
         with np.load(OUT / f"{c}.npz") as z:
             bars[c] = {k: z[k] for k in ("t",) + P.FIELDS}
         assert not len(bars[c]["t"]) or not (bars[c]["t"] % P.BAR_MS).any(), c

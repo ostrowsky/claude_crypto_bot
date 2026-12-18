@@ -17,7 +17,7 @@ class Universe(unittest.TestCase):
            (("OKB", "live", "1"), ("XAAPL", "live", "3"), ("BTC", "live", "1"), ("OLD", "suspend", "1"), ("USDG", "live", "1"),
             ("KGB", "live", "1"), ("BTC3L", "live", "1"))]
     bybit = [{"baseCoin": b, "quoteCoin": "USDT", "status": "Trading", "symbolType": t} for b, t in
-             (("OKB", ""), ("MNT", ""), ("TSLAX", "xstocks"), ("ETH", ""), ("1000CAT", ""))]
+             (("OKB", ""), ("MNT", ""), ("TSLAX", "xstocks"), ("ETH", ""), ("1000CAT", ""), ("STETH", ""), ("NEIROCTO", ""))]
 
     def test_only_ordinary_coins_never_on_binance_one_venue_each(self):
         turn = {("okx", "OKB"): 5., ("bybit", "OKB"): 9., ("bybit", "MNT"): 1., ("okx", "KGB"): 2.}

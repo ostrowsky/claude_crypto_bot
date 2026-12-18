@@ -210,6 +210,14 @@
    "alpha": 0.05,
    "marker": null,
    "outcome": "not looked at; early share of trend starts vs the month control, money is not a claim"
+  },
+  {
+   "id": "P6-NEWCOINS",
+   "window": "OKX / Bybit coins never on Binance spot, all served 4h history to 2026-12-18",
+   "date": "2026-12-18",
+   "alpha": 0.05,
+   "marker": "P6_NEWCOINS_OPENED.json",
+   "outcome": "opened once, see docs/audit/results/P6_NEWCOINS.json"
   }
  ]
 }
