@@ -97,11 +97,11 @@ S3. `t` = the fill time; only bars closed by `t` are read.
 
 | source | features |
 |---|---|
-| S1 other venues (hourly Coinbase USD, Upbit KRW) | Coinbase premium to Binance minus the same premium of BTC; its 1-day change; ln(Coinbase/Binance turnover, 24h) minus its 30-day mean; the same three for Upbit |
+| S1 other venues (Coinbase USD hourly summed to 4h, Upbit KRW 4h) | Coinbase premium to Binance minus the same premium of BTC; its 1-day change; ln(Coinbase/Binance turnover, 24h) minus its 30-day mean; the same three for Upbit |
 | S2 futures (Binance metrics + funding) | ln change of open interest over 1 and 3 days; mean funding over 3 days; 1-day ln change of the top-trader position ratio; ln account ratio minus its 7-day mean; mean ln taker ratio over 1 day |
 | S3 aggressive buying (Binance spot 4h) | taker-buy share of turnover over 12 h, 1 day, 3 days, each minus 0.5; 1-day share minus its 14-day mean; that deviation when the day's return is <= 0, else 0; ln(trades per bar, 1 day / 14 days) |
 
-Metrics rows are used 5 minutes after their stamp (PIT finding of DPOS). A missing value inside a source becomes the
+A premium beyond 25% means another asset under the same ticker: missing. Metrics rows are used 5 minutes after their stamp (PIT finding of DPOS). A missing value inside a source becomes the
 training mean; a signal with no feature of the source is outside the comparison, in both arms.
 
 Model: one ridge regression per source, lambda 100, features standardised and clipped to +-5 on the training set, target
