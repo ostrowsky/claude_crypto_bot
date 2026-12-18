@@ -227,7 +227,12 @@ def draws(coin: str, t_ms: int) -> list:
     return [int(x) for x in np.random.default_rng(_seed(coin, int(t_ms))).integers(DRAW_LO, DRAW_HI + 1, N_DRAWS)]
 
 
-def table(coin: str, b: dict, end_ms: int) -> list:
+def liquid(s: dict, e: int, min_turn: float) -> bool:
+    """Mean daily turnover of the 30 days before fill bar e."""
+    return min_turn <= 0 or float(s["q"][max(0, e - 180):e].sum()) / 30 >= min_turn
+
+
+def table(coin: str, b: dict, end_ms: int, min_turn: float = 0.) -> list:
     """One row per signal of one coin: the trade, its hindsight grade and the mean of its delayed controls."""
     rows = []
     for g in split(b):
@@ -242,9 +247,11 @@ def table(coin: str, b: dict, end_ms: int) -> list:
                 r = {"x": -1, "why": "open", "net": float("nan")} if live else {"x": -1, "why": "cut", "net": r["last"]}
             return r, grade(s, lab, e, r)
         for e in entries(s)["signal"]:
+            if not liquid(s, e, min_turn):
+                continue
             r, d = trade(e)
             t = int(g["t"][e])
-            ctl = [trade(e + k) for k in draws(coin, t) if e + k < n]
+            ctl = [trade(e + k) for k in draws(coin, t) if e + k < n and liquid(s, e + k, min_turn)]
             kn = [y for _, y in ctl if y["known"]]
             nt = [x["net"] for x, _ in ctl if x["net"] == x["net"]]
             rows.append({"coin": coin, "t": t, "px": float(s["o"][e]), "sd": float(s["sd"][e - 1]),
@@ -260,7 +267,7 @@ def months(t) -> np.ndarray:
     return np.asarray(t, np.int64).astype("datetime64[ms]").astype("datetime64[M]").astype(int)
 
 
-def pool_rows(coin: str, b: dict, end_ms: int, per_month: int = 60) -> list:
+def pool_rows(coin: str, b: dict, end_ms: int, per_month: int = 60, min_turn: float = 0.) -> list:
     """Random fill bars of one coin, at most `per_month` a month, chosen by a hash: candidates for the month control."""
     out = []
     for g in split(b):
@@ -269,6 +276,8 @@ def pool_rows(coin: str, b: dict, end_ms: int, per_month: int = 60) -> list:
         s = prepare(g)
         lab, n, live = labels(s), len(s["c"]), end_ms - g["t"][-1] < 86_400_000
         ok = np.flatnonzero(np.isfinite(s["sd"][:-1])) + 1
+        if min_turn > 0:
+            ok = ok[[liquid(s, int(e), min_turn) for e in ok]] if len(ok) else ok
         m = months(g["t"][ok])
         for k in np.unique(m):
             x = ok[m == k]

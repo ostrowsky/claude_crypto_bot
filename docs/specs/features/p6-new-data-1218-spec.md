@@ -78,6 +78,7 @@ delayed control and their intervals are printed beside it; the look cannot call 
 
 Coins with a live USDT spot market on OKX or Bybit whose ticker never had a Binance spot pair in any quote (archive
 listing + exchangeInfo). Out: stablecoins, fiat, leveraged and wrapped tokens, gold, tokenised stocks and funds.
+A multiplied ticker (1000CAT) counts as the same coin; a ticker with "USD" inside or ending in 3L / 5S is out.
 Venue = the larger 24h turnover on the day of the download. All 4h candles the venue serves, up to the download.
 A signal (and a control) counts only if the mean daily turnover of the 30 days before it is >= 1 M USDT.
 Delisted coins are not served: absolute returns are biased up, so the verdict uses only the paired difference.
