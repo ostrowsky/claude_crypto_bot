@@ -11,7 +11,11 @@ from statistics import NormalDist
 
 import numpy as np
 
-import hype_short as H
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import hype_short as H        # noqa: E402
 
 SPEC = "altshort-as-1218-spec.md"
 REBALANCE, ALPHA, MAX_DD = 7, 0.025, -35.0

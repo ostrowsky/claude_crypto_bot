@@ -53,6 +53,11 @@ class TestAltShort(unittest.TestCase):
             a, b = (A.run(x, BTC, k, zero_cost, start=40)["series"][:49] for x in (p, q))
             self.assertEqual(a, b)
 
+    def test_runs_as_a_script(self):
+        import subprocess, sys, altshort as A
+        r = subprocess.run([sys.executable, "-B", A.__file__], capture_output=True, cwd=str(A.HERE.parent))
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_costs_and_conservation(self):
         import altshort as A
         p = panel()

@@ -30,6 +30,6 @@ income and study what can be moved into the project. Source of the idea: public 
 1. Weights: gross 1 after a rebalance; AS_EQ half / half; AS_BETA long = b/(1+b); BTC never in the short basket.
 2. Alts flat and BTC +x% earns x%/2 on AS_EQ; everything moving together earns 0.
 3. Positive funding on alts is received by the short, on BTC is paid by the long.
-4. Future prices do not change past results. 5. Costs reduce the result; money is conserved.
+4. Future prices do not change past results. 5. Costs reduce the result; money is conserved. 6. The file runs as a script.
 
 ## 5. Results
