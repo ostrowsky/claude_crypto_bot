@@ -204,6 +204,14 @@
    "outcome": "not looked at; one-sided alpha over all three looks (O'Brien-Fleming z 3.96 / 2.80 / 1.98)"
   },
   {
+   "id": "LH (planned)",
+   "window": "2025-07-01..2026-11-03, leaders' positions rebuilt from fills, monthly causal cohorts; one look",
+   "date": "planned",
+   "alpha": 0.05,
+   "marker": null,
+   "outcome": "not looked at; leader-positions-history-lh-1219-spec.md"
+  },
+  {
    "id": "LP (planned)",
    "window": "forward from the first hourly snapshot 2026-12-18; one look at >= 200 counted days, review 2027-12-18",
    "date": "planned",
