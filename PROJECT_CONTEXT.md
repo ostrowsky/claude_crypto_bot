@@ -75,6 +75,11 @@ Stage 0 on our archive (697 pairs, 24 282 signals): early entries 15.7% vs 9.0% 
 random coins of the same month (+7.2 pp [+5.4, +9.2]); net +0.07% per trade [-1.20, +1.48], not shown. Forward journal:
 task `CryptoBot_TraderP6Journal` (every 30 min, works once per 4h bar, public GET, no order, flag `P6_JOURNAL_ENABLED`),
 store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >= 40 weeks (~autumn 2027). Do not peek at outcomes.
+- **Other coins (145 on OKX / Bybit, never on Binance), one look: PARTIAL.** Early 15.3% vs 7.9% (+7.4 pp [+4.4, +10.8]); net
+  +0.95 pp [-0.81, +2.85]. The entry is a market property, not a fit to Binance coins; money is not shown.
+- **New information, one look each on 2024-25: 0 of 3 pass.** Selected minus rest: Coinbase / Upbit demand -0.38 pp, futures
+  positioning -0.91, taker-buy share -0.05; against random picks of the same month and volatility -0.12 / -0.05 / +0.13 pp.
+- **Entry selection for P6 is closed (stop rule).** Do not re-test these features or another price filter on it. 2026 not opened.
 
 ### Новая цель — дневная выручка, в отдельном приложении-трейдере (оператор, 2026-10-10)
 

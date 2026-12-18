@@ -151,3 +151,34 @@ itself.
 
 Full cycles 3.1% vs 1.7%. Median trade -4.5%, 33% positive. Since 2024: early 15.1%, net -0.62% [-2.36, +1.38]. The
 numbers match the review of 2026-12-18 without any tuning. The rule finds starts; money is not shown on either control.
+
+### Stage 2 -- PARTIAL (one look, 2026-12-18, `P6_NEWCOINS.json`, reproduced)
+
+145 OKX / Bybit coins, 108 with signals, 1 321 signals (1 101 of them since 2024).
+
+| | signals | same coin later | month control |
+|---|---|---|---|
+| early share | 15.3% | 7.9% (+7.4 pp [+4.4, +10.8]) | +6.6 pp [+4.7, +8.5] |
+| net per trade | +0.04% [-1.40, +1.63] | +0.95 pp [-0.81, +2.85] | +0.48 pp [-0.80, +1.73] |
+
+The entry is a property of the market, not a fit to Binance coins: the effect has the same size as at home. Money is not
+shown. Only coins still listed are served, so the absolute net is biased up.
+
+### Stage 3 -- 0 of 3 sources pass (one look each, 2026-12-18, `P6_S1/S2/S3.json`, reproduced)
+
+Test 2024-2025; selected = score above the training top-third cut.
+
+| source | train / test / selected | net selected | net all | selected minus rest (98.3%) | minus random, same month and sd |
+|---|---|---|---|---|---|
+| S1 Coinbase, Upbit | 4 637 / 5 754 / 2 037 | -0.79% | -0.55% | -0.38 pp [-1.38, +0.81] | -0.12 pp [-0.60, +0.40] |
+| S2 futures | 4 028 / 8 052 / 2 604 | -1.08% | -0.46% | -0.91 pp [-2.82, +0.79] | -0.05 pp [-0.61, +0.42] |
+| S3 aggressive buying | 9 367 / 10 090 / 3 030 | -0.52% | -0.49% | -0.05 pp [-1.69, +1.77] | +0.13 pp [-0.61, +0.89] |
+
+No source is better in both years, no selected group has a positive mean. Against a random choice in the same month and
+volatility the upper bounds are +0.4, +0.4 and +0.9 pp: an effect of the size that would cover the losses is excluded
+for S1 and S2, a small one is not. 2026 stays closed for all three.
+Known weakness, found before the look and left as registered: `buy_divergence` is always 0, because a P6 signal never
+follows a falling day, so S3 had five working features.
+
+**Decision by the stop rule:** entry selection for P6 is closed. The journal runs to its look; P6 stays an information
+signal. A fourth source needs a new spec and the operator's decision.

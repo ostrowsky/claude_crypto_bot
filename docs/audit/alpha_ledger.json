@@ -217,7 +217,31 @@
    "date": "2026-12-18",
    "alpha": 0.05,
    "marker": "P6_NEWCOINS_OPENED.json",
-   "outcome": "opened once, see docs/audit/results/P6_NEWCOINS.json"
+   "outcome": "PARTIAL: early +7.4 pp [+4.4, +10.8], net +0.95 pp [-0.81, +2.85]"
+  },
+  {
+   "id": "P6-S1",
+   "window": "P6 signals 2024-01-01..2025-12-31 (prices already used; Coinbase / Upbit premium and volume new)",
+   "date": "2026-12-18",
+   "alpha": 0.0167,
+   "marker": "P6_S1_OPENED.json",
+   "outcome": "NOT_PASSED, selected minus rest -0.38 pp [-1.38, +0.81]"
+  },
+  {
+   "id": "P6-S2",
+   "window": "P6 signals 2024-01-01..2025-12-31 (prices already used; USD-M open interest, funding, ratios new)",
+   "date": "2026-12-18",
+   "alpha": 0.0167,
+   "marker": "P6_S2_OPENED.json",
+   "outcome": "NOT_PASSED, -0.91 pp [-2.82, +0.79]"
+  },
+  {
+   "id": "P6-S3",
+   "window": "P6 signals 2024-01-01..2025-12-31 (prices already used; spot taker-buy share new)",
+   "date": "2026-12-18",
+   "alpha": 0.0167,
+   "marker": "P6_S3_OPENED.json",
+   "outcome": "NOT_PASSED, -0.05 pp [-1.69, +1.77]"
   }
  ]
 }
