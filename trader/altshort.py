@@ -19,6 +19,7 @@ import hype_short as H        # noqa: E402
 
 SPEC = "altshort-as-1218-spec.md"
 REBALANCE, ALPHA, MAX_DD = 7, 0.025, -35.0
+MAIN_RUNTIME = Path("D:/Projects/claude_crypto_bot/trader/runtime")
 OUT = Path(__file__).resolve().parents[1] / "docs" / "audit" / "results" / "AS_EXPLORE.json"
 
 
@@ -62,6 +63,8 @@ def run(p: H.Panel, btc: int, kind: str, costs, start: int = 0, end=None) -> dic
 def explore() -> dict:
     import provenance as PV
     PV.require_clean()
+    if not H.TC.RUNTIME.exists():                                  # run from a worktree: the data lives in the main checkout
+        H.TC.RUNTIME = MAIN_RUNTIME
     p = H.build_panel("recent", *H.EXPLORE)
     a, e = H._window(p, *H.EXPLORE)
     btc, costs = p.syms.index("BTCUSDT"), H.cost_fn(p)

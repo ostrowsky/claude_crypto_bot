@@ -58,6 +58,10 @@ class TestAltShort(unittest.TestCase):
         r = subprocess.run([sys.executable, "-B", A.__file__], capture_output=True, cwd=str(A.HERE.parent))
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_reads_the_main_checkout_store(self):
+        import altshort as A
+        self.assertEqual(A.MAIN_RUNTIME.as_posix(), "D:/Projects/claude_crypto_bot/trader/runtime")
+
     def test_costs_and_conservation(self):
         import altshort as A
         p = panel()
