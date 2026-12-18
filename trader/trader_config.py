@@ -71,6 +71,10 @@ SIG01_SHADOW_ENABLED: bool = True
 # every spot pair, own task CryptoBot_TraderP6Journal; public GET only, no key, no order. Rollback: False.
 P6_JOURNAL_ENABLED: bool = True
 
+# LP recorder (leader-positions-lp-1218-spec.md, operator 2026-12-18): hourly positions of a frozen list of public Hyperliquid
+# accounts, own task CryptoBot_TraderLeaderPositions; public data, no key, no order. Rollback: False.
+LEADER_POSITIONS_ENABLED: bool = True
+
 # ── FC_PASSIVE executed on the demo account (fc-demo-execution-1030-spec.md, operator 2026-10-29) ── spot BTC+ETH long
 # + USD-M perp short, L = 1 isolated; step inside run_shadow.cmd. "paper" = live prices, no order; "demo" = real orders
 # on demo-api / demo-fapi only (also needs TRADING_ENABLED and TRADING_MODE = "demo"). Demo funding is not live funding:

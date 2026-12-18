@@ -204,6 +204,14 @@
    "outcome": "not looked at; one-sided alpha over all three looks (O'Brien-Fleming z 3.96 / 2.80 / 1.98)"
   },
   {
+   "id": "LP (planned)",
+   "window": "forward from the first hourly snapshot 2026-12-18; one look at >= 200 counted days, review 2027-12-18",
+   "date": "planned",
+   "alpha": 0.05,
+   "marker": null,
+   "outcome": "not looked at; daily IC of winners minus losers net position, leader-positions-lp-1218-spec.md"
+  },
+  {
    "id": "P6-JOURNAL (planned)",
    "window": "forward from the first step 2026-12-18; one look at >= 4300 resolved signals and >= 40 weeks",
    "date": "planned",
