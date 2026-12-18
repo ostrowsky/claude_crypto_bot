@@ -1,0 +1,106 @@
+{
+ "spec": "p6-new-data-1218-spec.md",
+ "stage": 3,
+ "source": "S1",
+ "features": [
+  "cb_premium",
+  "cb_premium_1d",
+  "cb_share",
+  "up_premium",
+  "up_premium_1d",
+  "up_share"
+ ],
+ "signals": 19510,
+ "n_train": 4637,
+ "n_test": 5754,
+ "weights": [
+  0.0033768144958571584,
+  0.002923760501063934,
+  0.0046742656165790295,
+  0.01112655131429568,
+  -0.0022646914797818996,
+  -0.005463923110167439
+ ],
+ "n_selected": 2037,
+ "filled": [
+  0.824,
+  0.822,
+  0.804,
+  0.48,
+  0.48,
+  0.475
+ ],
+ "verdict": "NOT_PASSED",
+ "checks": {
+  "selected_vs_rest": false,
+  "vs_random_same_month_and_volatility": false,
+  "positive_and_better_each_year": false,
+  "big_rises_kept": true
+ },
+ "net_selected": -0.007917654933120483,
+ "net_selected_ci": {
+  "mean": -0.007917654933120483,
+  "ci_level": 0.95,
+  "block": 1,
+  "boot": 20000,
+  "n": 2037,
+  "n_clusters": 24,
+  "lo": -0.02974124799771798,
+  "hi": 0.019378695020906268,
+  "ci_method": "block_bootstrap_percentile"
+ },
+ "net_all": -0.005466379252556223,
+ "selected_minus_rest": {
+  "mean": -0.003794630149574054,
+  "lo": -0.01380325674343342,
+  "hi": 0.008076979587177294,
+  "ci_level": 0.9833
+ },
+ "selected_minus_random": {
+  "mean": -0.0012276217126499186,
+  "ci_level": 0.95,
+  "block": 1,
+  "boot": 20000,
+  "n": 2037,
+  "n_clusters": 24,
+  "lo": -0.005975155383780135,
+  "hi": 0.003973634845390882,
+  "ci_method": "block_bootstrap_percentile"
+ },
+ "by_year": {
+  "2024": {
+   "selected": 0.010738614826989856,
+   "all": 0.010666200636558959
+  },
+  "2025": {
+   "selected": -0.0220224381914108,
+   "all": -0.018046098986691506
+  }
+ },
+ "big_share_selected_all": [
+  0.09852216748768473,
+  0.09426729395365047
+ ],
+ "early_share_selected_all": [
+  0.15911330049261083,
+  0.14793518034500783
+ ],
+ "provenance": {
+  "code": {
+   "head": "cc83dafcc2dc3a259b1cfec1f2882df0ec5f2f00",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-18T20:07:15.185745+00:00"
+ }
+}
