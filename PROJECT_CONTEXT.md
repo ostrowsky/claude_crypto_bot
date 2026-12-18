@@ -70,6 +70,12 @@ USDT (734 пары запрошено, 530 отдали данные, ~497/де�
 single 2024-26 look: excess +2.03 pp [-0.06, +4.53], net +4.26% [-3.29, +14.24], 0 sales near the peak. With its own exit
 -0.45% per trade. Do not re-test this grid. Research only, nothing deployed.
 
+**P6 on new data (2026-12-18, `p6-new-data-1218-spec.md`).** The price-only entry rule P6 is frozen in `trader/p6_core.py`.
+Stage 0 on our archive (697 pairs, 24 282 signals): early entries 15.7% vs 9.0% for the same coin 7-60 days later and 8.5% for
+random coins of the same month (+7.2 pp [+5.4, +9.2]); net +0.07% per trade [-1.20, +1.48], not shown. Forward journal:
+task `CryptoBot_TraderP6Journal` (every 30 min, works once per 4h bar, public GET, no order, flag `P6_JOURNAL_ENABLED`),
+store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >= 40 weeks (~autumn 2027). Do not peek at outcomes.
+
 ### Новая цель — дневная выручка, в отдельном приложении-трейдере (оператор, 2026-10-10)
 
 Следующая фаза оператора — бот, который сам торгует на **демо**-счёте Binance (покупка, TP/SL на

@@ -202,6 +202,14 @@
    "alpha": 0.025,
    "marker": null,
    "outcome": "not looked at; one-sided alpha over all three looks (O'Brien-Fleming z 3.96 / 2.80 / 1.98)"
+  },
+  {
+   "id": "P6-JOURNAL (planned)",
+   "window": "forward from the first step 2026-12-18; one look at >= 4300 resolved signals and >= 40 weeks",
+   "date": "planned",
+   "alpha": 0.05,
+   "marker": null,
+   "outcome": "not looked at; early share of trend starts vs the month control, money is not a claim"
   }
  ]
 }

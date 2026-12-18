@@ -30,6 +30,8 @@ SD_LO, SD_HI, SD_DAYS = 0.01, 0.12, 60
 REV, MIN_BARS, GAIN, GAIN_SD = 2.5, 24, math.log(1.08), 4.0
 N_DRAWS, DRAW_LO, DRAW_HI = 5, 42, 360
 FIELDS = ("o", "h", "l", "c", "q")
+# pegged, wrapped and gold tokens on top of trading_universe.STABLE_BASES
+NOT_COINS = frozenset("PAXG XAUT XAUM WBTC WBETH BTCST BNSOL USDS USDSB U USDQ USDG USD0 AUDF".split())
 
 
 # ------------------------------------------------------------------ bars

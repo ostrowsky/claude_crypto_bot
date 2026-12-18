@@ -23,14 +23,13 @@ DATA = Path("D:/Projects/claude_crypto_bot/trader/runtime")
 OUT = DATA / "p6"
 RES = HERE.parent / "docs" / "audit" / "results"
 STORES = ("history_bh", "history")
-NOT_COINS = frozenset("PAXG XAUT XAUM WBTC WBETH BTCST BNSOL USDS USDSB U USDQ USDG USD0 AUDF".split())
 
 
 def ordinary(sym: str, bases: set) -> bool:
     import archive_bh as A
     import trading_universe as TU
     b = sym[:-4]
-    return A.keep_symbol(sym) and b not in NOT_COINS and not TU.is_leveraged(b, bases)
+    return A.keep_symbol(sym) and b not in P.NOT_COINS and not TU.is_leveraged(b, bases)
 
 
 def own_pairs() -> list:

@@ -68,9 +68,11 @@ by the same code as stage 0, and a signal that was logged but no longer appears 
 with a hash chain: start, signal (with the observed lag and the raw stage-3 inputs at that time), exit, miss.
 Status shows counts and health only. No return and no early share before the look.
 
-**One look**, when all of these hold: >= 1 500 signals with a known outcome, >= the number from the power rule
-(section 8), >= 26 weeks. CONFIRMED: lower 95% bound of the early-share difference > 0. NOT_CONFIRMED otherwise. Net and
-its interval are printed beside it; the look cannot call the rule profitable. Review date 2027-12-18.
+**One look**, when all of these hold: >= 4 300 signals with a known outcome (section 8), >= 40 weeks since the start. A
+signal counts as resolved once it is 360 bars old (the whole range of its delayed controls) and its label is known.
+Main measure: early share minus the month control, pool built from the journal's own bars. CONFIRMED: lower 95% bound
+> 0. NOT_CONFIRMED: not above zero, and the upper bound is below the stage-0 effect. INCONCLUSIVE: otherwise. Net, the
+delayed control and their intervals are printed beside it; the look cannot call the rule profitable. Review 2027-12-18.
 
 ## 6. Stage 2: new coins
 
@@ -84,8 +86,8 @@ Delisted coins are not served: absolute returns are biased up, so the verdict us
 - CONFIRMED: lower 95% bounds of both the early-share and the net difference > 0.
 - PARTIAL: only the early share. Stage 3 is allowed.
 - NOT_CONFIRMED: otherwise. Stage 3 is not run.
-- TOO_FEW replaces NOT_CONFIRMED when there are fewer signals than the power rule (section 8). Stage 3 is allowed.
-  (Clarified before the download: a lower bound above zero does not need a minimum count, a failure to see one does.)
+- TOO_FEW replaces NOT_CONFIRMED while the upper bound of the early-share difference still includes the stage-0 effect
+  (the data cannot tell "no effect" from "the same effect"). Stage 3 is allowed. The month control is printed beside.
 
 ## 7. Stage 3: new information
 
@@ -116,11 +118,14 @@ A source **passes** if all hold on the test:
 A source that passes may get one look at 2026, only after a separate yes of the operator, then a forward shadow.
 None passes: entry selection for P6 is closed, P6 stays an information signal, and a fourth source needs a new spec.
 
-## 8. Power rule (fixed before the looks)
+## 8. Power (fixed before the looks)
 
-n = required signals for the early-share difference: effect = half of the stage-0 difference, alpha 5%, power 80%, with
-the stage-0 ratio of the month-clustered to the simple variance as the design effect (`n_common.required_n` for the
-simple part). Stage 3: the review measured an error of about 0.30 pp for "best third minus rest", so effects below ~1 pp
+Stage 0 gives the variance, `p6_core.need` the count at alpha 5% and power 80%. With the delayed control the clustered
+variance is 39 times the simple one (the two sides sit in different market periods): 10 700 signals for the stage-0
+effect, 42 800 for half of it. With the month control, 2024-2026 only: 4 240 for the full effect of 7.2 pp, 17 000 for
+half. The journal therefore uses the month control and the full effect; a much smaller effect ends INCONCLUSIVE.
+(First draft: half of the effect, delayed control. Changed after the stage-0 variance, before any journal or new-coin
+data.) Stage 3: the review measured an error of about 0.30 pp for "best third minus rest", so effects below ~1 pp
 will usually be missed; "does not pass" is then "not shown", not "refuted".
 
 ## 9. Files, rollback
@@ -131,3 +136,15 @@ will usually be missed; "does not pass" is then "not shown", not "refuted".
 itself.
 
 ## 10. Results
+
+### Stage 0 -- PASS (2026-12-18, `docs/audit/results/P6_STAGE0.json`)
+
+697 pairs, 24 282 signals, 2018..2026-11.
+
+| | signals | delayed control | month control |
+|---|---|---|---|
+| early share | 15.7% | 9.0% (+6.7 pp [+3.6, +10.1]) | 8.5% (+7.2 pp [+5.4, +9.2]) |
+| net per trade | +0.07% [-1.20, +1.48] | -0.19% (+0.27 pp [-1.17, +1.86]) | +0.45 pp [-0.05, +0.93] |
+
+Full cycles 3.1% vs 1.7%. Median trade -4.5%, 33% positive. Since 2024: early 15.1%, net -0.62% [-2.36, +1.38]. The
+numbers match the review of 2026-12-18 without any tuning. The rule finds starts; money is not shown on either control.

@@ -67,6 +67,10 @@ CAP_SHADOW_ENABLED: bool = True
 # signal of both bots, last step of run_shadow.cmd; reads both journals, no key, no order. Rollback: False.
 SIG01_SHADOW_ENABLED: bool = True
 
+# P6 journal (p6-new-data-1218-spec.md section 5, operator 2026-12-18): forward record of the frozen trend-start rule on
+# every spot pair, own task CryptoBot_TraderP6Journal; public GET only, no key, no order. Rollback: False.
+P6_JOURNAL_ENABLED: bool = True
+
 # ── FC_PASSIVE executed on the demo account (fc-demo-execution-1030-spec.md, operator 2026-10-29) ── spot BTC+ETH long
 # + USD-M perp short, L = 1 isolated; step inside run_shadow.cmd. "paper" = live prices, no order; "demo" = real orders
 # on demo-api / demo-fapi only (also needs TRADING_ENABLED and TRADING_MODE = "demo"). Demo funding is not live funding:
