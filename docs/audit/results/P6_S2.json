@@ -1,0 +1,106 @@
+{
+ "spec": "p6-new-data-1218-spec.md",
+ "stage": 3,
+ "source": "S2",
+ "features": [
+  "oi_1d",
+  "oi_3d",
+  "funding_3d",
+  "top_pos_1d",
+  "account_vs_7d",
+  "taker_1d"
+ ],
+ "signals": 19510,
+ "n_train": 4028,
+ "n_test": 8052,
+ "weights": [
+  0.0034407588843157807,
+  -0.005193665795827696,
+  -0.008142911867115863,
+  -0.003266772721166117,
+  -0.0027539788656634934,
+  0.0013132647146806653
+ ],
+ "n_selected": 2604,
+ "filled": [
+  0.97,
+  0.968,
+  1.0,
+  0.97,
+  0.97,
+  0.971
+ ],
+ "verdict": "NOT_PASSED",
+ "checks": {
+  "selected_vs_rest": false,
+  "vs_random_same_month_and_volatility": false,
+  "positive_and_better_each_year": false,
+  "big_rises_kept": false
+ },
+ "net_selected": -0.01076860689305919,
+ "net_selected_ci": {
+  "mean": -0.01076860689305919,
+  "ci_level": 0.95,
+  "block": 1,
+  "boot": 20000,
+  "n": 2604,
+  "n_clusters": 24,
+  "lo": -0.030800392343419244,
+  "hi": 0.011211559955419096,
+  "ci_method": "block_bootstrap_percentile"
+ },
+ "net_all": -0.004597788334163827,
+ "selected_minus_rest": {
+  "mean": -0.00912030672471099,
+  "lo": -0.028239363412131218,
+  "hi": 0.007923067044655147,
+  "ci_level": 0.9833
+ },
+ "selected_minus_random": {
+  "mean": -0.0005249363768740338,
+  "ci_level": 0.95,
+  "block": 1,
+  "boot": 20000,
+  "n": 2604,
+  "n_clusters": 24,
+  "lo": -0.006086560628336567,
+  "hi": 0.004213980725855947,
+  "ci_method": "block_bootstrap_percentile"
+ },
+ "by_year": {
+  "2024": {
+   "selected": 0.0003084076361064554,
+   "all": 0.014833397939233542
+  },
+  "2025": {
+   "selected": -0.01645193276711687,
+   "all": -0.018098597824478434
+  }
+ },
+ "big_share_selected_all": [
+  0.09957708573625529,
+  0.10299788530911805
+ ],
+ "early_share_selected_all": [
+  0.1514801999231065,
+  0.15337728573205622
+ ],
+ "provenance": {
+  "code": {
+   "head": "b3e0b7abc6eeb669ebd0f98abd7a6c9eda79f850",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-18T20:38:35.648075+00:00"
+ }
+}
