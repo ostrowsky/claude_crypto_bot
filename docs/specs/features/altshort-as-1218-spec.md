@@ -33,3 +33,15 @@ income and study what can be moved into the project. Source of the idea: public 
 4. Future prices do not change past results. 5. Costs reduce the result; money is conserved. 6. The file runs as a script and reads the main checkout's data store.
 
 ## 5. Results
+
+**STOP, exploration 2023-03..2025-12, 1 037 days (`docs/audit/results/AS_EXPLORE.json`).**
+
+| | R, %/day (97.5%) | 2023 / 2024 / 2025 | max drawdown | corr with BTC |
+|---|---|---|---|---|
+| AS_EQ | +0.093 [-0.001, +0.175] | +0.058 / +0.073 / +0.143 | -21.3% | -0.24 |
+| AS_BETA | +0.080 [-0.002, +0.151] | +0.051 / +0.090 / +0.094 | -19.5% | +0.01 |
+
+Both miss only the first condition, by 0.001-0.002. The bound is not relaxed: this window favours the idea by construction (§1).
+Not shown, NOT refuted. Power on 2020-07..2022-12 at half the effect is 13%, so that window would not settle it. Funding costs
+~0.02 %/day; slippage is not the problem. The window stays closed. Two failed starts before the result (import path, data
+path) printed no numbers.

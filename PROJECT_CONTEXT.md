@@ -80,6 +80,11 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **New information, one look each on 2024-25: 0 of 3 pass.** Selected minus rest: Coinbase / Upbit demand -0.38 pp, futures
   positioning -0.91, taker-buy share -0.05; against random picks of the same month and volatility -0.12 / -0.05 / +0.13 pp.
 - **Entry selection for P6 is closed (stop rule).** Do not re-test these features or another price filter on it. 2026 not opened.
+- **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
+  directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
+  common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
+- **AS, long BTC / short alt basket (`altshort-as-1218-spec.md`): STOP on 2023-25, not refuted.** +0.093 %/day [-0.001, +0.175]
+  equal weight, +0.080 [-0.002, +0.151] beta-neutral, in a window that favours it. Power on 2020-22 is 13%; not opened.
 
 ### Новая цель — дневная выручка, в отдельном приложении-трейдере (оператор, 2026-10-10)
 

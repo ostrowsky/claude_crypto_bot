@@ -1,0 +1,120 @@
+{
+ "spec": "altshort-as-1218-spec.md",
+ "stage": "exploration",
+ "window": [
+  "2023-03-01",
+  "2026-01-01"
+ ],
+ "n_perps": 423,
+ "candidates": {
+  "AS_EQ": {
+   "agg": {
+    "n_days": 1037,
+    "excluded": 0,
+    "from": "2023-03-01",
+    "to": "2025-12-31",
+    "mean_pct": 0.0932,
+    "lo95": -0.001,
+    "hi95": 0.1749,
+    "ci_level": 0.975,
+    "ci_method": "block_bootstrap_percentile",
+    "block": 20,
+    "sd_pct": 1.3308,
+    "compound_pct": 139.911,
+    "max_dd_pct": -21.304,
+    "pos_share": 0.512,
+    "worst_pct": -5.7319
+   },
+   "sd": 1.330794734028467,
+   "r_by_year": {
+    "2023": 0.057753708100709955,
+    "2024": 0.0733718537271247,
+    "2025": 0.14288875213204455
+   },
+   "max_dd_by_year": {
+    "2023": -16.97,
+    "2024": -21.3,
+    "2025": -16.11
+   },
+   "worst_month_pct": -11.393759919121464,
+   "equity_min": 0.9993370289141437,
+   "funding": -0.2446328697913252,
+   "costs": 0.03424088382250808,
+   "conservation_ok": true,
+   "fund_long_pct_day": -0.01643959731509288,
+   "fund_short_pct_day": -0.007150843359094761,
+   "mean_beta": 1.0,
+   "sensitivity": {
+    "flat_8bp": 0.0925,
+    "flat_20bp": 0.0898
+   },
+   "corr_btc": -0.24329150298513433,
+   "power_2020_22_at_half_effect": 0.12998604465423852,
+   "passes": false
+  },
+  "AS_BETA": {
+   "agg": {
+    "n_days": 1037,
+    "excluded": 0,
+    "from": "2023-03-01",
+    "to": "2025-12-31",
+    "mean_pct": 0.0799,
+    "lo95": -0.0015,
+    "hi95": 0.1508,
+    "ci_level": 0.975,
+    "ci_method": "block_bootstrap_percentile",
+    "block": 20,
+    "sd_pct": 1.1092,
+    "compound_pct": 114.746,
+    "max_dd_pct": -19.519,
+    "pos_share": 0.52,
+    "worst_pct": -4.1254
+   },
+   "sd": 1.1092344030312673,
+   "r_by_year": {
+    "2023": 0.051099582830937566,
+    "2024": 0.08963193247671303,
+    "2025": 0.09417416409941831
+   },
+   "max_dd_by_year": {
+    "2023": -18.01,
+    "2024": -19.52,
+    "2025": -11.84
+   },
+   "worst_month_pct": -8.406795406674831,
+   "equity_min": 0.9993608058915625,
+   "funding": -0.21717281607316896,
+   "costs": 0.029174873430491792,
+   "conservation_ok": true,
+   "fund_long_pct_day": -0.018130432667530838,
+   "fund_short_pct_day": -0.002811979682822993,
+   "mean_beta": 1.3588386431303014,
+   "sensitivity": {
+    "flat_8bp": 0.0791,
+    "flat_20bp": 0.0767
+   },
+   "corr_btc": 0.013047468264760661,
+   "power_2020_22_at_half_effect": 0.12767511558677125,
+   "passes": false
+  }
+ },
+ "verdict": "STOP",
+ "provenance": {
+  "code": {
+   "head": "d55320fbb0b8b3c079e45513389daa98ae143d54",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-18T21:55:54.796106+00:00"
+ }
+}
