@@ -87,6 +87,9 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   `CryptoBot_TraderLeaderPositions` (every 15 min, works once per UTC hour; flag `LEADER_POSITIONS_ENABLED`; public data, no order),
   store `trader/runtime/leader_positions/`, frozen list `trader/leader_cohort.json` (100 winners, 60 losers). One look at >= 200 counted
   days (~July 2027): does winners minus losers net position rank coins over the next day. Do not peek at outcomes.
+- **LH, the same question on history (2026-12-19, one look, `leader-positions-history-lh-1219-spec.md`): NOT_CONFIRMED.** Positions rebuilt
+  from fills, cohorts chosen each month by profit known then, 406 days 2025-07..2026-11: IC -0.0024 [-0.0223, +0.0184], net -0.061 %/day
+  [-0.174, +0.058]. Covers slow accounts only (fast ones have no deep history). Do not re-test on these days.
 - **AS, long BTC / short alt basket (`altshort-as-1218-spec.md`): STOP on 2023-25, not refuted.** +0.093 %/day [-0.001, +0.175]
   equal weight, +0.080 [-0.002, +0.151] beta-neutral, in a window that favours it. Power on 2020-22 is 13%; not opened.
 

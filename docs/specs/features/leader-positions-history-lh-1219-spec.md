@@ -49,3 +49,18 @@ Position rule by hand; coverage; cohort uses only points before the month (later
 wrong ticker; planted effect found end to end; the look runs once; resumable download; truncated download is not covered.
 
 ## 6. Journal
+
+**2026-12-19, the look (commit 96a01ea, `docs/audit/results/LH_LOOK.json`): NOT_CONFIRMED.** 406 days, median 27 coins.
+
+| | mean | 95% interval |
+|---|---|---|
+| daily IC, leaders minus losers | -0.0024 | [-0.0223, +0.0184], upper bound < 0.04 |
+| leaders alone / losers alone | -0.0003 / -0.0023 | [-0.018, +0.017] / [-0.024, +0.018] |
+| IC without the past 7-day return | -0.0058 | [-0.0256, +0.0155] |
+| top minus bottom fifth after costs, % a day | -0.061 | [-0.174, +0.058] |
+| halves | +0.015 / -0.020 | both include 0 |
+
+- No usable day from 2026-02-08 to 2026-04-30: too few coins with 3 holders.
+- Disclosed: the look was started by a chained command although one unit test had failed. The failure was a wrong expected number in the
+  test itself (151 winners in the fixture, not 150); the code is unchanged, the result stands.
+- Method check on 40 noise worlds: mean IC +0.0006, no false PROMISING; a planted IC of 0.035 is recovered as 0.035.
