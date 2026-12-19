@@ -55,3 +55,6 @@ noise is not. 9. The look is made once. 10. The file runs as a script.
 **2026-12-18, live.** Task registered 22:48 UTC. Snapshots of hours 22 and 23 UTC written by the task: 160 of 160 accounts, 235 coins with
 prices, 116-139 s each; 65 winners and 36 losers hold positions, 165 coins are eligible. A fresh request for every eighth account with positions
 gave the same coin and side for 549 of 549 positions. 1 187 trader tests green. No outcome was computed.
+
+**2026-12-19, switched off by the operator** after the same question was answered on history (LH, NOT_CONFIRMED,
+`leader-positions-history-lh-1219-spec.md`). Task disabled, flag False. No outcome was ever computed on this record; the snapshots are kept.

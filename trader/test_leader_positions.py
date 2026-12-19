@@ -113,6 +113,17 @@ class TestRecorder(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
 
 
+class TestSwitch(unittest.TestCase):
+    def test_off_means_no_request_and_it_is_off(self):
+        import leader_positions as L
+        self.assertFalse(L.TC.LEADER_POSITIONS_ENABLED)                           # operator, 2026-12-19
+        old, L.step = L.step, lambda *a, **k: self.fail("the recorder ran while switched off")
+        try:
+            self.assertEqual(L.main(["step"]), 0)
+        finally:
+            L.step = old
+
+
 class TestLook(unittest.TestCase):
     def test_score(self):
         import leader_positions as L

@@ -212,9 +212,9 @@
    "outcome": "NOT_CONFIRMED: IC -0.0024 [-0.0223, +0.0184], net -0.061 %/day [-0.174, +0.058], 406 days; docs/audit/results/LH_LOOK.json"
   },
   {
-   "id": "LP (planned)",
+   "id": "LP (cancelled)",
    "window": "forward from the first hourly snapshot 2026-12-18; one look at >= 200 counted days, review 2027-12-18",
-   "date": "planned",
+   "date": "cancelled 2026-12-19, never looked at",
    "alpha": 0.05,
    "marker": null,
    "outcome": "not looked at; daily IC of winners minus losers net position, leader-positions-lp-1218-spec.md"

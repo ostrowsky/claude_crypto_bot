@@ -72,8 +72,9 @@ SIG01_SHADOW_ENABLED: bool = True
 P6_JOURNAL_ENABLED: bool = True
 
 # LP recorder (leader-positions-lp-1218-spec.md, operator 2026-12-18): hourly positions of a frozen list of public Hyperliquid
-# accounts, own task CryptoBot_TraderLeaderPositions; public data, no key, no order. Rollback: False.
-LEADER_POSITIONS_ENABLED: bool = True
+# accounts, own task CryptoBot_TraderLeaderPositions; public data, no key, no order. OFF since
+# 2026-12-19 (operator) after LH = NOT_CONFIRMED; the task is disabled too. Back on: True + enable the task.
+LEADER_POSITIONS_ENABLED: bool = False
 
 # ── FC_PASSIVE executed on the demo account (fc-demo-execution-1030-spec.md, operator 2026-10-29) ── spot BTC+ETH long
 # + USD-M perp short, L = 1 isolated; step inside run_shadow.cmd. "paper" = live prices, no order; "demo" = real orders

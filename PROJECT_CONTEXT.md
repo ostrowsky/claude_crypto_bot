@@ -83,7 +83,8 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
-- **LP, hourly record of those accounts' positions (operator 2026-12-18, `leader-positions-lp-1218-spec.md`).** Task
+- **LP, hourly record of those accounts' positions (`leader-positions-lp-1218-spec.md`): OFF since 2026-12-19 (operator, after LH below).**
+  Flag `LEADER_POSITIONS_ENABLED = False`, task disabled, no look was made; the snapshots stay. It was: task
   `CryptoBot_TraderLeaderPositions` (every 15 min, works once per UTC hour; flag `LEADER_POSITIONS_ENABLED`; public data, no order),
   store `trader/runtime/leader_positions/`, frozen list `trader/leader_cohort.json` (100 winners, 60 losers). One look at >= 200 counted
   days (~July 2027): does winners minus losers net position rank coins over the next day. Do not peek at outcomes.
