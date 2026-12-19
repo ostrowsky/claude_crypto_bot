@@ -31,6 +31,14 @@ Beside, without a verdict: L alone, K alone, halves, and the IC left after remov
 | NOT_CONFIRMED | the line is closed, the LP task is proposed for switch-off |
 | INCONCLUSIVE / TOO_FEW | stated as such, LP continues |
 
+## 3a. Amendment 2026-12-19, before any outcome
+All 646 candidates are downloaded, 583 completely; rebuilt positions agree with the LP snapshot 192 of 192; 16 of 16 months have a cohort.
+Only counts were computed: a median of 23 winners and 17 losers hold positions at a time, and **0 of 488 days** have 20 coins with 5 holders,
+so the rule of §3 cannot give any answer. Changed, with no return seen: every covered account of the ranked 200 / 120 is used, and a coin
+needs >= 3 holders. That gives 406 days with >= 20 coins (median 26). Nothing else changes.
+Consequence: a score made of 3-5 holders is noisier than in the LP record (165 coins with 5 holders), which weakens a true effect.
+So NOT_CONFIRMED closes the question for these slow accounts only; whether LP goes on is put to the operator, not decided by it.
+
 ## 4. Limits, known in advance
 - Fast accounts (market makers, scalpers) fall out: the exchange serves only their last days. The answer concerns slow accounts.
 - The pool is today's leaderboard: volume and profit filters use today's values; an account removed from it is invisible.

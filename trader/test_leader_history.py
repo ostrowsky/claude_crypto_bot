@@ -116,7 +116,7 @@ class TestLook(unittest.TestCase):
         A = {f"u{i}": acc({"BTC": [(M0 - 9, 0.0, 1)]}) for i in range(300)}
         P = {f"u{i}": [[M0 - DAY, 1e6 * (150 - i) + 1]] for i in range(300)}
         c = G.cohorts(P, A, ["2025-07"])
-        self.assertEqual((len(c["2025-07"]["winners"]), len(c["2025-07"]["losers"])), (100, 60))
+        self.assertEqual((len(c["2025-07"]["winners"]), len(c["2025-07"]["losers"])), (150, 120))
         self.assertEqual(G.cohorts(P, dict(list(A.items())[:20]), ["2025-07"]), {})
 
     def test_one_look(self):

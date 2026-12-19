@@ -36,7 +36,8 @@ RESULT = HERE.parent / "docs" / "audit" / "results" / "LH_LOOK.json"
 MONTHS = [f"2025-{m:02d}" for m in range(7, 13)] + [f"2026-{m:02d}" for m in range(1, 11)]
 HOUR, DAY = LP.HOUR, LP.DAY
 POOL_VLM, POOL_PNL, STALE = 1e8, 1e6, 45 * DAY
-TOP, BOTTOM, N_WIN, N_LOSE, MIN_WIN, MIN_LOSE = 200, 120, 100, 60, 30, 15
+TOP, BOTTOM, N_WIN, N_LOSE, MIN_WIN, MIN_LOSE = 200, 120, 200, 120, 30, 15
+HOLDERS = 3                                                # spec §3a, changed before any outcome
 WEIGHT_PER_MIN = 850
 
 
@@ -225,7 +226,7 @@ def snapshots(A: dict, coh: dict, price, names: dict, t0: int, t1: int) -> list:
 
 
 def _resid_ic(s: dict, coh: dict, a: dict, b: dict, price) -> float | None:
-    sc = LP.scores(s, coh)
+    sc = LP.scores(s, coh, HOLDERS)
     rows = []
     for c, (l, k) in sc.items():
         if c in a["px"] and c in b["px"]:
@@ -248,7 +249,7 @@ def evaluate(A: dict, coh: dict, price, names: dict, need: int = LP.MIN_DAYS) ->
     for m in sorted(coh):
         sn = snapshots(A, coh[m], price, names, month_ms(m), month_end(m))
         by = {s["hour"]: s for s in sn}
-        for d in LP.days(sn, coh[m]):
+        for d in LP.days(sn, coh[m], HOLDERS):
             t = d["day"]
             rows.append({**d, "month": m, "ic_resid": _resid_ic(by[t], coh[m], by[t + HOUR], by[t + DAY + HOUR], price)})
     q = {k: N.ci([v[k] for v in rows if v[k] is not None], block=LP.BLOCK) for k in ("ic", "ic_L", "ic_K", "ic_resid", "net")}

@@ -120,6 +120,7 @@ class TestLook(unittest.TestCase):
         s = snap(T0, pos, {})
         s["acc"]["w4"] = None
         r = L.scores(s, COH)
+        self.assertEqual(set(L.scores(s, COH, 2)), {"A", "B"})
         self.assertEqual(set(r), {"A"})                                           # B is held by 2 accounts only
         self.assertAlmostEqual(r["A"][0], 1.0)                                    # 3 of 3 winners with positions
         self.assertAlmostEqual(r["A"][1], 0.0)

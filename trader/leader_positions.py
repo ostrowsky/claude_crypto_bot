@@ -129,8 +129,8 @@ def step(d, coh: dict, api=http, now: int | None = None) -> dict:
 
 
 # ------------------------------------------------------------------ the look
-def scores(s: dict, coh: dict) -> dict:
-    """coin -> (L, K): net share of winners / losers with any position that are long; coins held by >= MIN_HOLDERS accounts."""
+def scores(s: dict, coh: dict, holders: int = MIN_HOLDERS) -> dict:
+    """coin -> (L, K): net share of winners / losers with any position that are long; coins held by >= holders accounts."""
     held, net = {}, []
     for g in ("winners", "losers"):
         pos = [s["acc"][a][1] for a in coh[g] if s["acc"].get(a) and s["acc"][a][1]]
@@ -140,7 +140,7 @@ def scores(s: dict, coh: dict) -> dict:
                 c[coin] = c.get(coin, 0) + (size > 0) - (size < 0)
                 held[coin] = held.get(coin, 0) + 1
         net.append({k: v / len(pos) for k, v in c.items()})
-    return {c: (net[0].get(c, 0.0), net[1].get(c, 0.0)) for c, n in held.items() if n >= MIN_HOLDERS}
+    return {c: (net[0].get(c, 0.0), net[1].get(c, 0.0)) for c, n in held.items() if n >= holders}
 
 
 def _ranks(x) -> np.ndarray:
@@ -154,13 +154,13 @@ def spearman(x, y):
     return None if a.std() == 0 or b.std() == 0 else float(np.corrcoef(a, b)[0, 1])
 
 
-def days(snaps: list, coh: dict) -> list:
+def days(snaps: list, coh: dict, holders: int = MIN_HOLDERS) -> list:
     by, out, prev = {s["hour"]: s for s in snaps}, [], None
     for t in sorted(h for h in by if h % DAY == 0):
         a, b = by.get(t + HOUR), by.get(t + DAY + HOUR)
         if not a or not b:
             continue
-        sc = {c: v for c, v in scores(by[t], coh).items() if c in a["px"] and c in b["px"]}
+        sc = {c: v for c, v in scores(by[t], coh, holders).items() if c in a["px"] and c in b["px"]}
         if len(sc) < MIN_COINS:
             continue
         coins = sorted(sc)
