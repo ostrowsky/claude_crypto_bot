@@ -1,0 +1,127 @@
+{
+ "spec": "p6-own-depth-1220-spec.md",
+ "features": [
+  "bid_norm",
+  "ask_norm",
+  "net_1d",
+  "net_3d",
+  "skew",
+  "recovery"
+ ],
+ "n_train": 1526,
+ "n_choice": 2967,
+ "n_look": 4650,
+ "n_selected": 1758,
+ "choice_gain_pp": [
+  2.05,
+  1.23,
+  1.48,
+  1.49
+ ],
+ "lambda": 10.0,
+ "weights": {
+  "bid_norm": -0.0621128986489911,
+  "ask_norm": 0.06774765005446408,
+  "net_1d": 0.018851124593030164,
+  "net_3d": 0.020251806488051676,
+  "skew": 0.028968301758755484,
+  "recovery": -0.021733806924557272
+ },
+ "cut": 0.22304478077222337,
+ "filled": [
+  0.997,
+  0.997,
+  1.0,
+  1.0,
+  0.997,
+  1.0
+ ],
+ "share": 0.37806451612903225,
+ "early_selected": 0.11262798634812286,
+ "early_rest": 0.15214384508990317,
+ "early_diff": {
+  "mean": -0.039515858741780305,
+  "lo": -0.07813159949374342,
+  "hi": 0.002528228491758019,
+  "ci_level": 0.95
+ },
+ "early_vs_same_month_and_volatility": {
+  "mean": -0.002901784079717533,
+  "ci_level": 0.95,
+  "block": 1,
+  "boot": 20000,
+  "n": 1758,
+  "n_clusters": 12,
+  "lo": -0.02384842419906197,
+  "hi": 0.012016316373033745,
+  "ci_method": "block_bootstrap_percentile"
+ },
+ "money": {
+  "rel_b_reb": {
+   "selected": {
+    "mean": -0.6295172874198252,
+    "ci_level": 0.95,
+    "block": 1,
+    "boot": 20000,
+    "n": 1758,
+    "n_clusters": 12,
+    "lo": -1.144160702845092,
+    "hi": -0.03367763026947612,
+    "ci_method": "block_bootstrap_percentile"
+   },
+   "rest": 0.2085315758188252,
+   "diff": {
+    "mean": -0.8380488632386504,
+    "lo": -1.6620779959442797,
+    "hi": -0.1954301546262355,
+    "ci_level": 0.95
+   }
+  },
+  "rel_b_held": {
+   "selected": {
+    "mean": -0.3229866776550011,
+    "ci_level": 0.95,
+    "block": 1,
+    "boot": 20000,
+    "n": 1758,
+    "n_clusters": 12,
+    "lo": -0.8635591258072921,
+    "hi": 0.3380600702717677,
+    "ci_method": "block_bootstrap_percentile"
+   },
+   "rest": 0.52161400302856,
+   "diff": {
+    "mean": -0.8446006806835611,
+    "lo": -1.7115643361790858,
+    "hi": -0.17929349590553748,
+    "ci_level": 0.95
+   }
+  }
+ },
+ "checks": {
+  "early_20": false,
+  "better_than_rest": false,
+  "adds_to_volatility": false,
+  "above_market": false,
+  "usable_share": true
+ },
+ "verdict": "NOT_PASSED",
+ "provenance": {
+  "code": {
+   "head": "ed31c4cbe047d4c0f620445bfe5a374468723715",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-20T21:57:56.088642+00:00"
+ }
+}

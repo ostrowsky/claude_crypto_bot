@@ -220,6 +220,14 @@
    "outcome": "NOT_CONFIRMED: +0.00 pp [-0.08, +0.09] minus market; docs/reports/2026-12-20-review-gpt-adaptive-exits.md"
   },
   {
+   "id": "P6-DEPTH",
+   "window": "2025-01..2025-12, P6 signals on perps, own-coin order book",
+   "date": "2026-12-20",
+   "alpha": 0.05,
+   "marker": null,
+   "outcome": "NOT_PASSED: early share selected minus rest -3.95 pp [-7.81, +0.25]; docs/specs/features/p6-own-depth-1220-spec.md"
+  },
+  {
    "id": "LH",
    "window": "2025-07-01..2026-11-03, leaders' positions rebuilt from fills, monthly causal cohorts; one look",
    "date": "2026-12-19",

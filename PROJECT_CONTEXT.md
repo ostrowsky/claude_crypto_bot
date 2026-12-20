@@ -88,6 +88,10 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   the cut leaves 2024-25 at -0.10 minus market. GPT's exit B (6 ATR after three rising closes and +2 ATR) repeats: +9% full cycles in both
   periods, neutral to the market. Do not search exits further; +1 pp of early share is worth +0.21 pp a trade. The market benchmark must be
   stated (rebalanced -0.28, buy-and-hold -0.03 on the same trades).
+- **Own-coin order book and exit B (2026-12-20, `p6-own-depth-1220-spec.md`).** Exit B (6-ATR trail after three rising closes and +2 ATR):
+  +9..13% full cycles in every period and better on both market measures, not proven above zero after 2024; the P6 journal logs it as
+  `exit_b`. Depth model (6 features of the coin's own futures book, 77 000 day files) on its one 2025 look: NOT_PASSED, the selected third
+  is worse (early 11.3% vs 15.2%). Post hoc only: a one-day shift of the book towards bids has the same sign in 2023-25.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
