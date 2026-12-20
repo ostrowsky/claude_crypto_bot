@@ -24,6 +24,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import p6_core as P               # noqa: E402
+import p6_depth as D6            # noqa: E402
 import sig01 as S                 # noqa: E402
 import trader_config as TC        # noqa: E402
 
@@ -84,7 +85,7 @@ def update(d, sym: str, rows: list, cur: int):
 
 
 def scan(b: dict, since: int) -> list:
-    """Signals at or after `since` with their exits: (fill time, open, exit time or None, reason)."""
+    """Signals at or after `since` with their exits: (fill time, open, exit time or None, reason, the same two for exit B)."""
     out = []
     for g in P.split({k: b[k] for k in ("t",) + P.FIELDS}):
         if g["t"][-1] < since or len(g["t"]) < P.SD_DAYS * P.BPD + P.BPD:
@@ -92,8 +93,8 @@ def scan(b: dict, since: int) -> list:
         s = P.prepare(g)
         for e in P.entries(s)["signal"]:
             if g["t"][e] >= since:
-                r = P.exit_from(s, e)
-                out.append((int(g["t"][e]), float(g["o"][e]), int(g["t"][r["x"]]) if r["x"] > 0 else None, r["why"]))
+                x = [(int(g["t"][r["x"]]) if r["x"] > 0 else None, r["why"]) for r in (P.exit_from(s, e), D6.exit_b(s, e))]
+                out.append((int(g["t"][e]), float(g["o"][e]), *x[0], *x[1]))
     return out
 
 
@@ -178,7 +179,7 @@ def run_step(now=None, out_dir=None, fetch=None, universe=None, extras=None, ena
     with ThreadPoolExecutor(4) as ex:
         got = list(ex.map(one, todo))
     have = {(r["sym"], r["t"]): r for r in rows if r["kind"] == "signal"}
-    done = {(r["sym"], r["t"]) for r in rows if r["kind"] == "exit"}
+    done, done_b = ({(r["sym"], r["t"]) for r in rows if r["kind"] == k} for k in ("exit", "exit_b"))
     flagged = {(r["sym"], r["t"]) for r in rows if r["kind"] == "incident" and r["what"] == "signal_vanished"}
     failed = 0
     for sym, raw, e in got:
@@ -198,7 +199,7 @@ def run_step(now=None, out_dir=None, fetch=None, universe=None, extras=None, ena
             continue
         since = -(-start // P.BAR_MS) * P.BAR_MS            # only fills after the journal started
         seen = set()
-        for t, o, t_exit, why in scan(b, since):
+        for t, o, t_exit, why, t_b, why_b in scan(b, since):
             seen.add((sym, t))
             if (sym, t) not in have:
                 have[sym, t] = row = {"kind": "signal", "sym": sym, "t": t, "open": o, "lag_sec": (now - t) // 1000,
@@ -207,6 +208,9 @@ def run_step(now=None, out_dir=None, fetch=None, universe=None, extras=None, ena
             if t_exit and (sym, t) not in done:
                 done.add((sym, t))
                 led.append({"kind": "exit", "sym": sym, "t": t, "t_exit": t_exit, "why": why, "logged_ts": now // 1000})
+            if t_b and (sym, t) not in done_b:                 # exit B, p6-own-depth-1220-spec.md section 5
+                done_b.add((sym, t))
+                led.append({"kind": "exit_b", "sym": sym, "t": t, "t_exit": t_b, "why": why_b, "logged_ts": now // 1000})
         mine = [t for s, t in have if s == sym]
         for t in mine:
             if (sym, t) not in seen and (sym, t) not in flagged:

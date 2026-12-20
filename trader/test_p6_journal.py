@@ -107,6 +107,26 @@ class Journal(unittest.TestCase):
         self.assertTrue(self.rows("exit"))
         self.assertEqual(set(self.rows("exit")[0]) & {"why", "t_exit"}, {"why", "t_exit"})
 
+    def test_exit_b_is_logged_once_per_signal_without_a_return(self):
+        import p6_depth as D
+        for i in range(1200, 1400):
+            step(self.d, self.m, i)
+        got = {(r["sym"], r["t"]): r["t_exit"] for r in self.rows("exit_b")}
+        self.assertTrue(got)
+        self.assertEqual(len(got), len(self.rows("exit_b")))
+        self.assertNotIn("net", self.rows("exit_b")[0])
+        want = {}
+        for c in COINS:
+            b = {k: v[200:1400].copy() for k, v in self.m.x[c].items()}
+            for k in "hlc":
+                b[k][-1] = b["o"][-1]
+            s = P.prepare(b)
+            for e in P.entries(s)["signal"]:
+                r = D.exit_b(s, e)
+                if b["t"][e] > 1200 * B and r["x"] > 0:
+                    want[c, int(b["t"][e])] = int(b["t"][r["x"]])
+        self.assertEqual(got, want)
+
     def test_broken_chain_stops_recording(self):
         for i in range(1200, 1260):
             step(self.d, self.m, i)
