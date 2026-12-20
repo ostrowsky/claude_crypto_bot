@@ -57,4 +57,21 @@ share and 1.0 pp minus the market is detectable. Criterion 1 needs about 9 pp (2
 answerable in one year; the money criterion 4 is a sign check, not a proof.
 
 ## 7. Results
+### Measures (`P6_MEASURES.json`)
+All P6 signals, percent per trade, 95% by months; B = the trail widened to 6 ATR.
+
+| period | exit | full cycles | move kept | net | minus rebalanced | minus held |
+|---|---|---|---|---|---|---|
+| before 2024, n 9 420 | base | 326 | 35.8% | +1.36 | -0.03 [-0.37, +0.31] | +0.38 [+0.02, +0.76] |
+| | B | 360 | 39.2% | +1.50 | +0.09 [-0.32, +0.50] | +0.56 [+0.14, +1.01] |
+| 2024-25, n 10 090 | base | 270 | 36.5% | -0.49 | -0.28 [-0.60, +0.03] | +0.03 [-0.32, +0.39] |
+| | B | 304 | 40.8% | -0.71 | -0.24 [-0.57, +0.10] | +0.11 [-0.25, +0.49] |
+| 2026, n 4 680 | base | 145 | 40.0% | -1.19 | -0.19 [-0.58, +0.24] | +0.05 [-0.38, +0.50] |
+| | B | 158 | 43.4% | -1.11 | -0.13 [-0.56, +0.34] | +0.14 [-0.34, +0.64] |
+
+B gives +10%, +13% and +9% full cycles and is better than the base on both market measures in all three periods. No measure is proven above
+zero after 2024. Here B arms on three rising closes; the first replay (`cut.py`) also compared the first of them with the close before it.
+HQV with B: 2024-25 +0.31 / +0.67 [+0.15, +1.27], 2026 -0.25 / -0.04: not stable. NVK and QVK have 65-91 trades in 2024-25: no reading.
+
+### Look at the depth model
 _(empty until the look)_
