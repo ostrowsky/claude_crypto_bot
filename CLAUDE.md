@@ -201,6 +201,10 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   market over the same hours the interval is ~6 times narrower: 2018-25 -0.17 pp [-0.40, +0.07], so P6's money is the market's. Use this
   measure for every next test. 2024-25: early 15.1%, 36% of the remaining move kept; break-even at 17.7% early or 44% kept.
   13 exits, one look: NOT_CONFIRMED. A 6-ATR trail (+16% full cycles before 2024) is the next one to test; own-coin book depth after it.
+- **Early cut of P6 trades (2026-12-20, `docs/reports/2026-12-20-review-gpt-adaptive-exits.md`): NOT_CONFIRMED.** Even perfect knowledge at
+  the cut leaves 2024-25 at -0.10 minus market. GPT's exit B (6 ATR after three rising closes and +2 ATR) repeats: +9% full cycles in both
+  periods, neutral to the market. Do not search exits further; +1 pp of early share is worth +0.21 pp a trade. The market benchmark must be
+  stated (rebalanced -0.28, buy-and-hold -0.03 on the same trades).
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
