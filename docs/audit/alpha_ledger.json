@@ -204,6 +204,14 @@
    "outcome": "not looked at; one-sided alpha over all three looks (O'Brien-Fleming z 3.96 / 2.80 / 1.98)"
   },
   {
+   "id": "P6-EXIT-LEVERS",
+   "window": "2024-01..2025-12, P6 entries, one exit chosen of 13 before 2024",
+   "date": "2026-12-20",
+   "alpha": 0.05,
+   "marker": null,
+   "outcome": "NOT_CONFIRMED: paired market-relative +0.00 pp [-0.04, +0.03]; docs/reports/2026-12-20-p6-where-the-result-is-lost.md"
+  },
+  {
    "id": "LH",
    "window": "2025-07-01..2026-11-03, leaders' positions rebuilt from fills, monthly causal cohorts; one look",
    "date": "2026-12-19",

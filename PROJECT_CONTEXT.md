@@ -80,6 +80,10 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **New information, one look each on 2024-25: 0 of 3 pass.** Selected minus rest: Coinbase / Upbit demand -0.38 pp, futures
   positioning -0.91, taker-buy share -0.05; against random picks of the same month and volatility -0.12 / -0.05 / +0.13 pp.
 - **Entry selection for P6 is closed (stop rule).** Do not re-test these features or another price filter on it. 2026 not opened.
+- **Where P6 loses the result (2026-12-20, `docs/reports/2026-12-20-p6-where-the-result-is-lost.md`).** Measured minus an equal-weight
+  market over the same hours the interval is ~6 times narrower: 2018-25 -0.17 pp [-0.40, +0.07], so P6's money is the market's. Use this
+  measure for every next test. 2024-25: early 15.1%, 36% of the remaining move kept; break-even at 17.7% early or 44% kept.
+  13 exits, one look: NOT_CONFIRMED. A 6-ATR trail (+16% full cycles before 2024) is the next one to test; own-coin book depth after it.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
