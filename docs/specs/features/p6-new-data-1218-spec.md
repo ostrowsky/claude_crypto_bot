@@ -182,3 +182,6 @@ follows a falling day, so S3 had five working features.
 
 **Decision by the stop rule:** entry selection for P6 is closed. The journal runs to its look; P6 stays an information
 signal. A fourth source needs a new spec and the operator's decision.
+
+**Correction 2026-12-21:** the early share of stages 0 and 2 is explained by P6 buying near a recent low (15.8% on shuffled bars);
+see `docs/reports/2026-12-21-independent-review-p6-plan.md`. The numbers stand, the reading "finds starts" does not.

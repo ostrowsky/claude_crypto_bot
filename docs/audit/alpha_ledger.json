@@ -228,6 +228,14 @@
    "outcome": "NOT_PASSED: early share selected minus rest -3.95 pp [-7.81, +0.25]; docs/specs/features/p6-own-depth-1220-spec.md"
   },
   {
+   "id": "P6-MEASURES-2026",
+   "window": "2026-01..2026-11, P6 and the filters HQV, NVK, QVK with both exits",
+   "date": "2026-12-20",
+   "alpha": 0.05,
+   "marker": null,
+   "outcome": "descriptive, no selection; entered late on 2026-12-21; docs/specs/features/p6-own-depth-1220-spec.md section 7"
+  },
+  {
    "id": "LH",
    "window": "2025-07-01..2026-11-03, leaders' positions rebuilt from fills, monthly causal cohorts; one look",
    "date": "2026-12-19",

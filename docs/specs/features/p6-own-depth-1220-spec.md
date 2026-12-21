@@ -90,6 +90,9 @@ sign (+2.7 / +5.6 / -2.4 pp); a one-day shift towards bids is the only one with 
 a recovered book is worse in all three (-1.3 / -6.6 / -4.9). Both are post hoc and can be tested only forward.
 
 ## 8. Next task for GPT (to paste)
+
+**WITHDRAWN 2026-12-21**, replaced by `docs/reports/2026-12-21-independent-review-p6-plan.md` section 4.
+
 ```
 Цель прежняя: вход в многодневный рост в его начале, выход в конце. Рычаг тот же: доля ранних входов P6 (+1 п.п. = +0,21 п.п. на сделку).
 

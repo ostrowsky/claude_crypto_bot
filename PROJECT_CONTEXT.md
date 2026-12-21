@@ -92,6 +92,11 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   +9..13% full cycles in every period and better on both market measures, not proven above zero after 2024; the P6 journal logs it as
   `exit_b`. Depth model (6 features of the coin's own futures book, 77 000 day files) on its one 2025 look: NOT_PASSED, the selected third
   is worse (early 11.3% vs 15.2%). Post hoc only: a one-day shift of the book towards bids has the same sign in 2023-25.
+- **CORRECTION (2026-12-21, `docs/reports/2026-12-21-independent-review-p6-plan.md`): P6's early share is geometry, not prediction.** On shuffled
+  bars P6 has 15.8% early entries, on real ones 15.5%; against random bars at the same distance from the low -0.02 pp [-2.73, +2.21]. Stage 0
+  and the other-coins result above do not show prediction; do not use the early share as a target or "+0.21 pp per pp". Every entry rule must first
+  beat shuffled bars and random bars of the same position. Next: this control on 2024-25, then low-turnover coins (+1.99 pp [+1.12, +2.84] over
+  the rest for random entries, 2018-23, exploratory, weak in 2023).
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
