@@ -25,6 +25,7 @@ if str(HERE) not in sys.path:
 
 import p6_core as P               # noqa: E402
 import p6_depth as D6            # noqa: E402
+import p6_null as U              # noqa: E402
 import sig01 as S                 # noqa: E402
 import trader_config as TC        # noqa: E402
 
@@ -33,6 +34,7 @@ DIR = TC.RUNTIME / "p6_journal"
 FIRST_BARS, LIMIT = 1000, 1000
 MIN_N, MIN_WEEKS = 4300, 40
 STAGE0_EFFECT = 0.072
+POSITION_EFFECT = 3.6                                     # pp, half of the stage-0 effect
 REVIEW_MS = int(datetime(2027, 12, 18, tzinfo=timezone.utc).timestamp() * 1000)
 GIVE_UP_BARS = 42                                          # a pair silent for a week is no longer asked
 COLS = ("t", "o", "h", "l", "c", "q", "tb", "n")
@@ -137,8 +139,29 @@ def compute_look(d, now: int) -> dict:
     week = np.array([r["t"] // (7 * 86_400_000) for r in out])
     m, c = (P.summary(out, cluster=week, block=4, control=k) for k in "mc")
     e = m["early_diff"]
-    v = "CONFIRMED" if e["lo"] > 0 else "NOT_CONFIRMED" if e["hi"] < STAGE0_EFFECT else "INCONCLUSIVE"
-    return {"spec": SPEC, "taken": S._iso(now // 1000), "verdict": v, "month_control": m, "delayed_control": c}
+    p = matched(bars, sig, now, end)
+    return {"spec": SPEC, "taken": S._iso(now // 1000), "verdict": verdict(e, p["early"]), "month_control": m, "delayed_control": c,
+            "same_position_control": p}
+
+
+def verdict(month: dict, position: dict) -> str:
+    """CONFIRMED needs both controls (p6-matched-control-1221-spec.md section 4, fixed before any outcome was seen)."""
+    if month["lo"] is None or position["lo"] is None:
+        return "INCONCLUSIVE"
+    if month["lo"] > 0 and position["lo"] > 0:
+        return "CONFIRMED"
+    return "NOT_CONFIRMED" if month["hi"] < STAGE0_EFFECT or position["hi"] < POSITION_EFFECT else "INCONCLUSIVE"
+
+
+def matched(bars: dict, sig: set, now: int, end: int) -> dict:
+    """Recorded signals against bars of the same month, turnover, distance from the low, age and volatility; early in pp."""
+    lo, hi = min(t for _, t in sig), now - P.DRAW_HI * P.BAR_MS
+    r = U.join([U.rows(s, g, lo, hi, live=end - int(g["t"][-1]) < 86_400_000) for s, b in sorted(bars.items()) for g in P.split(b)])
+    ok = ~r["src"] | np.array([(s, int(t)) in sig for s, t in zip(r["coin"], r["t"])])
+    r = {k: v[ok] for k, v in r.items()}
+    i, nb = U.neighbours(r)
+    week = r["t"] // (7 * 86_400_000)
+    return {"matched": len(i), "balance_sd": U.balance(r, i, nb), **{v: U.compare(r, v, i, nb, cluster=week, block=4) for v in ("early", "full", "net")}}
 
 
 def run_step(now=None, out_dir=None, fetch=None, universe=None, extras=None, enabled=None) -> dict:

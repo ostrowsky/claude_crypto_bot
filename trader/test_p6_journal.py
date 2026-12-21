@@ -167,5 +167,33 @@ class Journal(unittest.TestCase):
         self.assertEqual(json.loads((self.d / "LOOK_P6.json").read_text())["verdict"], "X")
 
 
+class Look(unittest.TestCase):
+    def test_confirmed_needs_both_controls(self):
+        good, zero, bad = {"lo": .02, "hi": .12}, {"lo": -1., "hi": 5.}, {"lo": -2., "hi": 2.}
+        self.assertEqual(J.verdict(good, {"lo": .5, "hi": 6.}), "CONFIRMED")
+        self.assertEqual(J.verdict(good, zero), "INCONCLUSIVE")
+        self.assertEqual(J.verdict(good, bad), "NOT_CONFIRMED")
+        self.assertEqual(J.verdict({"lo": -.02, "hi": .05}, {"lo": .5, "hi": 6.}), "NOT_CONFIRMED")
+        self.assertEqual(J.verdict(good, {"lo": None, "hi": None}), "INCONCLUSIVE")
+
+    def test_look_on_random_walks_reports_the_position_control(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "bars").mkdir()
+            led, n = J.ledger(d), 0
+            for k in range(30):
+                b = walk(2200, 100 + k, .015)
+                J._save_bars(d, "C%02dUSDT" % k, {**b, "tb": b["q"], "n": b["q"]})
+                for e in P.entries(P.prepare(b))["signal"]:
+                    if 1000 <= e < 2100:
+                        led.append({"kind": "signal", "sym": "C%02dUSDT" % k, "t": int(b["t"][e])})
+                        n += 1
+            r = J.compute_look(d, 2200 * B)
+            self.assertNotEqual(r["verdict"], "CONFIRMED")
+            p = r["same_position_control"]
+            self.assertGreater(p["matched"], .5 * n)
+            self.assertLessEqual(p["matched"], n)
+            self.assertLess(abs(p["early"]["mean"]), 12)
+
+
 if __name__ == "__main__":
     unittest.main()

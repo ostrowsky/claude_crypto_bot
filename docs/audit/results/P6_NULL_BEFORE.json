@@ -1,0 +1,92 @@
+{
+ "spec": "p6-matched-control-1221-spec.md",
+ "window": [
+  "2018-01-01",
+  "2023-11-01"
+ ],
+ "signals": 8610,
+ "controls": 129596,
+ "matched": 1.0,
+ "balance_sd": {
+  "turn": 0.004,
+  "pos": 0.094,
+  "age": -0.02,
+  "sd": 0.002
+ },
+ "money_held": {
+  "signals": 0.5382845534497697,
+  "control": 0.3026903849922921,
+  "mean": 0.2355941684574776,
+  "lo": -0.13505694787416672,
+  "hi": 0.6308077509761459,
+  "n": 8607,
+  "n_clusters": 51
+ },
+ "money_rebalanced": {
+  "signals": 0.05926014609472356,
+  "control": -0.17889008779327664,
+  "mean": 0.23815023388800016,
+  "lo": -0.1342255895058842,
+  "hi": 0.6295102451859308,
+  "n": 8607,
+  "n_clusters": 51
+ },
+ "net": {
+  "signals": 1.1191415687623394,
+  "control": 0.8784973124281115,
+  "mean": 0.2406442563342279,
+  "lo": -0.29860886588540825,
+  "hi": 0.7892699496526095,
+  "n": 8607,
+  "n_clusters": 51
+ },
+ "early": {
+  "signals": 15.370912329812953,
+  "control": 14.108928039725864,
+  "mean": 1.2619842900870901,
+  "lo": -0.8241444008129554,
+  "hi": 3.1410883473476887,
+  "n": 7859,
+  "n_clusters": 43
+ },
+ "full": {
+  "signals": 3.715485430716376,
+  "control": 3.2484473969355334,
+  "mean": 0.4670380337808424,
+  "lo": -0.15637209177419956,
+  "hi": 1.0767164921370036,
+  "n": 7859,
+  "n_clusters": 43
+ },
+ "early_real": 15.48379021154087,
+ "early_random_bar": 9.620573497125811,
+ "early_shuffled": 16.03513718685609,
+ "n_shuffled": 46105,
+ "money_held_by_year": {
+  "2018": -0.9438885316214216,
+  "2019": 0.1419711974662948,
+  "2020": -0.6629812858783688,
+  "2021": 0.4568230721363484,
+  "2022": 0.33401887253632995,
+  "2023": 0.23826499739993165
+ },
+ "verdict": "DROP_AS_BASE",
+ "provenance": {
+  "code": {
+   "head": "83956923460f1a80c2a720e26a4a86b6ff0120fa",
+   "dirty": true,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-21T22:46:25.032185+00:00"
+ }
+}
