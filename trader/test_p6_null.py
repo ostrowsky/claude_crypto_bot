@@ -86,5 +86,14 @@ class TestMatch(unittest.TestCase):
             self.assertLess(abs(v), .15, k)
 
 
+class TestRecheck(unittest.TestCase):
+    def test_only_result_fields_are_compared(self):
+        r = {"a": 1, "b": {"lo": .5}}
+        saved = {"spec": "x.md", **r, "provenance": {"head": "1"}}
+        self.assertEqual(U.differences(r, saved), [])
+        self.assertEqual(U.differences({"a": 1, "b": {"lo": .6}}, saved), ["b"])
+        self.assertEqual(U.differences({"a": 1}, saved), ["b"])
+
+
 if __name__ == "__main__":
     unittest.main()

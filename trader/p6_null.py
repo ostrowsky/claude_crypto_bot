@@ -159,6 +159,12 @@ def study(w: str) -> dict:
     return out
 
 
+def differences(r: dict, saved: dict) -> list:
+    """Result fields that differ from the saved file; its spec name and provenance are not results."""
+    old = {k: v for k, v in saved.items() if k not in ("spec", "provenance")}
+    return sorted(k for k in r.keys() | old.keys() if k not in r or k not in old or r[k] != old[k])
+
+
 def main(argv=None) -> int:
     import experiment_p6_newdata as E
     import provenance as PV
@@ -170,9 +176,8 @@ def main(argv=None) -> int:
         PV.require_clean()
     r, f = json.loads(json.dumps(study(a[0]))), E.RES / f"P6_NULL_{a[0].upper()}.json"
     if "--recheck" in a:
-        old = json.loads(f.read_text(encoding="utf-8"))
-        old.pop("provenance")
-        print("reproduced" if r == old else "DIFFERENT FROM THE FIRST RUN")
+        bad = differences(r, json.loads(f.read_text(encoding="utf-8")))
+        print(f"DIFFERENT FROM THE FIRST RUN: {bad}" if bad else f"reproduced, {len(r)} fields")
         return 0
     if a[0] == "look" and f.exists():
         sys.exit("the look was already taken")

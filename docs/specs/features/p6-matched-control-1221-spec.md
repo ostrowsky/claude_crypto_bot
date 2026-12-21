@@ -40,3 +40,6 @@ one's < 3.6 pp; otherwise INCONCLUSIVE. Sample size and date are unchanged. Reas
 By year +0.19 (2024), +0.06 (2025). Shuffled bars: 15.6% early. An advantage above ~0.6 pp a trade is excluded; a small one is not. The full-cycle row
 is a reference, on the edge, one of five rows; it does not change the verdict. No further filter, exit or data source on P6 signals.
 Next by the plan: low-turnover coins.
+
+Recheck: the first `--recheck` printed DIFFERENT because it compared the saved file's `spec` name as a result field; fixed with a test
+(`differences`), the study code is unchanged.
