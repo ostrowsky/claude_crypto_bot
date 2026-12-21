@@ -27,4 +27,16 @@ share in pp, weeks in blocks of 4. CONFIRMED needs both lower bounds > 0; NOT_CO
 one's < 3.6 pp; otherwise INCONCLUSIVE. Sample size and date are unchanged. Reason: the old criterion passes on shuffled bars.
 
 ## 5. Result
-_(empty until the look)_
+**DROP_AS_BASE** (2026-12-21, `P6_NULL_LOOK.json`). 10 090 signals, all matched, balance within 0.085 sd.
+
+| 2024-25, exit B | P6 | same position | difference, 95% |
+|---|---|---|---|
+| minus held basket, % | +0.11 | -0.01 | **+0.12 [-0.31, +0.59]** |
+| minus rebalanced basket, % | -0.24 | -0.35 | +0.11 [-0.31, +0.59] |
+| net per trade, % | -0.71 | -0.46 | -0.25 [-1.12, +0.60] |
+| early entries, % | 15.2 | 12.9 | +2.3 pp [-0.4, +5.0] |
+| full cycles, % | 3.02 | 2.44 | +0.58 pp [+0.01, +1.20] |
+
+By year +0.19 (2024), +0.06 (2025). Shuffled bars: 15.6% early. An advantage above ~0.6 pp a trade is excluded; a small one is not. The full-cycle row
+is a reference, on the edge, one of five rows; it does not change the verdict. No further filter, exit or data source on P6 signals.
+Next by the plan: low-turnover coins.

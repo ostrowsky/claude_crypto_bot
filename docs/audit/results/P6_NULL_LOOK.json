@@ -1,0 +1,88 @@
+{
+ "spec": "p6-matched-control-1221-spec.md",
+ "window": [
+  "2024-01-01",
+  "2026-01-01"
+ ],
+ "signals": 10090,
+ "controls": 140697,
+ "matched": 1.0,
+ "balance_sd": {
+  "turn": 0.002,
+  "pos": 0.085,
+  "age": -0.018,
+  "sd": -0.009
+ },
+ "money_held": {
+  "signals": 0.10611748999038412,
+  "control": -0.014207063476257196,
+  "mean": 0.12032455346664134,
+  "lo": -0.30562838794306396,
+  "hi": 0.5889626328470446,
+  "n": 10090,
+  "n_clusters": 24
+ },
+ "money_rebalanced": {
+  "signals": -0.23889377224608815,
+  "control": -0.35144468884701197,
+  "mean": 0.11255091660092378,
+  "lo": -0.306278289306599,
+  "hi": 0.58578112572857,
+  "n": 10090,
+  "n_clusters": 24
+ },
+ "net": {
+  "signals": -0.7060039583705088,
+  "control": -0.45550467343708934,
+  "mean": -0.25049928493341966,
+  "lo": -1.122063601664604,
+  "hi": 0.6028693901985396,
+  "n": 10090,
+  "n_clusters": 24
+ },
+ "early": {
+  "signals": 15.236392530790624,
+  "control": 12.940942291169184,
+  "mean": 2.295450239621439,
+  "lo": -0.3662256135564926,
+  "hi": 5.0162414275198675,
+  "n": 10068,
+  "n_clusters": 24
+ },
+ "full": {
+  "signals": 3.0194676201827573,
+  "control": 2.437046310985644,
+  "mean": 0.582421309197113,
+  "lo": 0.0050374511085331235,
+  "hi": 1.1952282970801489,
+  "n": 10068,
+  "n_clusters": 24
+ },
+ "early_real": 15.236392530790624,
+ "early_random_bar": 7.9458442058433505,
+ "early_shuffled": 15.62701319737157,
+ "n_shuffled": 54329,
+ "money_held_by_year": {
+  "2024": 0.18789064264572214,
+  "2025": 0.06337158514491383
+ },
+ "verdict": "DROP_AS_BASE",
+ "provenance": {
+  "code": {
+   "head": "3312e6eff404148b14f310f511b6a736d163c28e",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-21T22:50:26.204891+00:00"
+ }
+}
