@@ -117,6 +117,10 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **One-day order-book shift towards bids (2026-12-22, `book-shift-1222-spec.md`): CLOSED.** The post hoc leftover of the depth look, by money, exit B,
   2023-25. Selected third minus the rest: P6 signals +0.07 pp [-0.56, +0.79], ordinary bars of 30 liquid perps -0.13 [-0.51, +0.23]. Do not re-test
   its windows, levels or thresholds on these years.
+- **Protocol fees (DefiLlama) as a source, feasibility (2026-12-22, `protocol-fees-feasibility-1222-spec.md`): STOP on today's history.** 165 coins, enough power
+  (0.44 pp), but the history is rewritten: against 47 archived snapshots the rank correlation of fee growth is 0.80 (limit 0.85) and 67% of the coins were
+  present that day (limit 70%). Do not backtest on today's DefiLlama history. No price outcome was computed. Open: a test on the archived snapshots only
+  (as published, 42 dates 2023-05..2025-04), detectable ~1.0 pp. Data in `trader/runtime/protocol_fees/`.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.

@@ -28,7 +28,26 @@ prefix is removed) AND the token's price at the coin's last bar within 10% of ou
 about the idea. Limits are not moved after the run.
 
 ## 3. Results
-(after the run)
+**STOP** (2026-12-22, `PROTOCOL_FEES_FEASIBILITY.json`, reproduced): 5 of 7 limits hold, the history was rewritten. No price outcome was related to fees.
+
+| question | limit | measured | |
+|---|---|---|---|
+| coins with a growth value | 60 | 165 | ok |
+| at once per week, 2023-25 | 40 | 93 (64 / 86 / 132 by year) | ok |
+| then-top-third coins still in the top third | 80% | 81% | ok |
+| rank correlation, then against now | 0.85 | **0.80** | fails |
+| coins of today's history present that day | 70% | **67%** | fails |
+| detectable, selected / minus rest | 1.0 pp | 0.44 / 0.46 pp | ok |
+
+47 snapshots. By year (top third kept, rank correlation): 2023 82%, 0.83; 2024 74%, 0.76; 2025 one snapshot, 80%, 0.75; 2026 93%, 0.95 (only days to weeks
+old). So today's history of a day in 2024 orders the coins differently from what was published that day, and a third of the coins was added later.
+
+**What stays open.** The archived snapshots themselves cannot be rewritten. A test on the growth AS PUBLISHED, entries of the next 7 or 14 days: 42
+snapshots, 2023-05-25..2025-04-28, ~2 065 coin-snapshots, 7 517 or 11 872 ordinary bars, detectable effect 1.03 / 1.01 pp (selected), 1.07 / 1.02 pp
+(minus rest), random selection. This was computed after the stop, is descriptive and would need its own spec and the operator's decision. It is at the
+edge of the 1 pp limit, over it. Not a way around the stop: the stopped source is today's history.
+
+Notes on the runs:
 Before the run: 209 Binance coins got a token and its fee sources, 28 candidates were refused by price (namesakes such as WIF, ALT, XAI). The first
 download kept 3 of 50 archived snapshots because the archive sends them packed; fixed with a test, all 50 are on disk.
 Run 1 was wrong and is replaced: chains had other numbers in the old snapshots, so BTC, ETH, SOL and about 15 more coins counted as absent, and
