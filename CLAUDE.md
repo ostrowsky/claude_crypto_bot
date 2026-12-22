@@ -236,8 +236,10 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   its windows, levels or thresholds on these years.
 - **Protocol fees (DefiLlama) as a source, feasibility (2026-12-22, `protocol-fees-feasibility-1222-spec.md`): STOP on today's history.** 165 coins, enough power
   (0.44 pp), but the history is rewritten: against 47 archived snapshots the rank correlation of fee growth is 0.80 (limit 0.85) and 67% of the coins were
-  present that day (limit 70%). Do not backtest on today's DefiLlama history. No price outcome was computed. Open: a test on the archived snapshots only
-  (as published, 42 dates 2023-05..2025-04), detectable ~1.0 pp. Data in `trader/runtime/protocol_fees/`.
+  present that day (limit 70%). Do not backtest on today's DefiLlama history. No price outcome was computed. Data in `trader/runtime/protocol_fees/`.
+- **Growth of protocol fees as published that day (2026-12-22, `fees-as-published-1222-spec.md`): NOT_PASSED, one look, not refuted.** 42 archived snapshots
+  2023-05..2025-04, 105 coins, entries of the next 7 days, exit B: top third minus the rest +0.34 pp [-0.31, +1.07], against same-position bars +0.24
+  [-0.46, +0.94], against the market -0.06. Only a gain above ~1.1 pp is ruled out. Do not re-test another window, share or ratio on these snapshots.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.

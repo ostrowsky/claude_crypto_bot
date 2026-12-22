@@ -314,6 +314,14 @@
    "alpha": 0.05,
    "marker": "FLOWS_LOOK.json",
    "outcome": "NOT_PASSED, selected minus rest -0.38 pp [-1.47, +0.65]"
+  },
+  {
+   "id": "FEES-AS-PUBLISHED",
+   "window": "ordinary bars after 42 archived fee snapshots 2023-05..2025-04 (prices already used; fees as published new)",
+   "date": "2026-12-22",
+   "alpha": 0.05,
+   "marker": "FEES_AS_PUBLISHED.json",
+   "outcome": "NOT_PASSED, selected minus rest +0.34 pp [-0.31, +1.07]"
   }
  ]
 }
