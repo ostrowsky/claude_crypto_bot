@@ -240,6 +240,11 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **Growth of protocol fees as published that day (2026-12-22, `fees-as-published-1222-spec.md`): NOT_PASSED, one look, not refuted.** 42 archived snapshots
   2023-05..2025-04, 105 coins, entries of the next 7 days, exit B: top third minus the rest +0.34 pp [-0.31, +1.07], against same-position bars +0.24
   [-0.46, +0.94], against the market -0.06. Only a gain above ~1.1 pp is ruled out. Do not re-test another window, share or ratio on these snapshots.
+- **BTC surge of 2026-12-22 (`btc-early-signs-1222-spec.md`): why the bot was silent, early signs.** At 20:30 UTC BTC fired `surge` and `impulse`; surge wins, becomes
+  `impulse_speed`, which is paused, so it is renamed `trend` and hits the RSI cap 72 (BTC 78.7). Letting such bars in is NOT supported: 2018-25 -0.35 pp a trade
+  [-0.50, -0.18], all 8 years negative, same as the impulse entries the bot takes. A market-wide rise before BTC: +0.13 pp over 4 h [+0.03, +0.23], below costs, and it does not
+  announce surges (4.5% vs 4.8% of ordinary hours). In this one case Zcash jumped 35 minutes earlier, on news. Do not re-test these rules.
+- **The ML goal gate runs on the OLD rule when the nightly run is late (seen 2026-12-22, open).** The goal model is trained after rl_memory; on a loaded machine the run took > 22 h.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
