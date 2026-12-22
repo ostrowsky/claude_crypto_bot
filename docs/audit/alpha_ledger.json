@@ -244,6 +244,14 @@
    "outcome": "DROP_AS_BASE: +0.12 pp [-0.31, +0.59] a trade; docs/specs/features/p6-matched-control-1221-spec.md"
   },
   {
+   "id": "LOW-TURNOVER",
+   "window": "2024-01..2025-12, all spot pairs, entries without a rule, lowest 40% by turnover against the rest",
+   "date": "2026-12-22",
+   "alpha": 0.05,
+   "marker": null,
+   "outcome": "NOT_PASSED: low minus rest +0.85 pp [+0.44, +1.29], but -0.53 against the market without the best 1%; docs/specs/features/low-turnover-coins-1222-spec.md"
+  },
+  {
    "id": "LH",
    "window": "2025-07-01..2026-11-03, leaders' positions rebuilt from fills, monthly causal cohorts; one look",
    "date": "2026-12-19",

@@ -217,6 +217,9 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **P6 DROPPED as a base of selection (2026-12-21, `p6-matched-control-1221-spec.md`).** 2024-25 against bars in the same position (`trader/p6_null.py`):
   +0.12 pp a trade [-0.31, +0.59], early +2.3 pp [-0.4, +5.0]. No further filter, exit or source on P6 signals. The P6 journal's look now
   needs both controls (amended at 0 resolved signals). Every new entry rule goes through `p6_null` first.
+- **Low-turnover coins (2026-12-22, `low-turnover-coins-1222-spec.md`): NOT_PASSED on 2024-25.** Lowest 40% by turnover minus the rest, multi-day
+  long trades, real costs: +0.85 pp [+0.44, +1.29], both years. But against the market +0.15 [-0.16, +0.48], without the best 1% -0.53, net
+  -0.87%: liquid coins are worse, quiet ones do not earn. Not a trend detector. Do not re-test turnover thresholds on 2024-25.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.

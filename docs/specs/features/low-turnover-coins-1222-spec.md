@@ -38,4 +38,20 @@ Low minus rest **+1.84 [+1.04, +2.62]**; by year -0.60 (2018), -1.26 (2019), +0.
 Power on 24 months: ~1.5 pp detectable at 80%; for the full effect 93%, for a halved one about 40%. So NOT_PASSED with a positive mean would be "not shown".
 
 ## 5. Result
-_(empty until the look)_
+**NOT_PASSED** (2026-12-22, `LOW_TURNOVER_LOOK.json`). 147 178 trades, 697 pairs. Conditions 1-3 hold, condition 4 fails.
+
+| 2024-25 | low 40% | rest |
+|---|---|---|
+| minus the basket, pp | +0.15 [-0.16, +0.48] | -0.70 [-0.93, -0.48] |
+| net, % | -0.87 [-2.97, +1.58] | -1.55 [-3.81, +1.00] |
+| without the best 1%, minus the basket | **-0.53** | -1.41 |
+| median minus the basket | -1.35 | -2.35 |
+| full cycles, % | 1.61 | 1.29 |
+| a rise of 30% ahead, % | 5.7 | 6.3 |
+
+Low minus rest **+0.85 [+0.44, +1.29]**, +0.93 (2024) and +0.77 (2025): the difference repeated on data that did not suggest it, at less than half of its
+earlier size. But it comes from the liquid coins being worse than the basket, not from the quiet ones being good: these neither beat the basket nor earn.
+Quiet coins do not have more large rises ahead. Reading: a preference between coins, not a source of money for a long-only book and not a trend detector.
+Do not re-test turnover thresholds on 2024-25. Step 3 of the plan (portfolio) is not started: it was meant for a rule that passed.
+
+An unfinished test was committed with the rules (f3de196, one failing fixture) and fixed before the look (8d8d03e); the study code did not change.

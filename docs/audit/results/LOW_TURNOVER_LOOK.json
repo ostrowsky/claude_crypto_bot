@@ -1,0 +1,111 @@
+{
+ "spec": "low-turnover-coins-1222-spec.md",
+ "window": [
+  "2024-01-01",
+  "2026-01-01"
+ ],
+ "trades": 147178,
+ "low_trades": 60062,
+ "pairs": 697,
+ "verdict": "NOT_PASSED",
+ "checks": {
+  "low_minus_rest_lower_bound": true,
+  "every_year": true,
+  "low_positive_against_market": true,
+  "low_positive_without_best_1pct": false
+ },
+ "low_minus_rest": {
+  "mean": 0.8484957642106553,
+  "lo": 0.43869434784500116,
+  "hi": 1.2889313696121858,
+  "ci_level": 0.95
+ },
+ "by_year": {
+  "2024": 0.9257497232875794,
+  "2025": 0.7738674127553358
+ },
+ "low_minus_market": {
+  "mean": 0.14731854424613752,
+  "lo": -0.15963711599280203,
+  "hi": 0.47719635334259036,
+  "n": 60062,
+  "n_clusters": 24
+ },
+ "rest_minus_market": {
+  "mean": -0.7011772199645178,
+  "lo": -0.9300256807235926,
+  "hi": -0.47605834300127436,
+  "n": 87116,
+  "n_clusters": 24
+ },
+ "low_net": {
+  "mean": -0.865006418903018,
+  "lo": -2.965032641972815,
+  "hi": 1.5812387747628576,
+  "n": 60062,
+  "n_clusters": 24
+ },
+ "rest_net": {
+  "mean": -1.5540613405020576,
+  "lo": -3.81004902225775,
+  "hi": 0.9958700953687754,
+  "n": 87116,
+  "n_clusters": 24
+ },
+ "without_best_1pct": {
+  "low": -0.5301129441592027,
+  "rest": -1.4091632938891332
+ },
+ "median": {
+  "low": -1.3463747322570212,
+  "rest": -2.352453622361156
+ },
+ "fifths_minus_market": [
+  0.126964186055545,
+  0.16778163661290102,
+  -0.21934068586000355,
+  -1.114584860012179,
+  -0.7822783632144112
+ ],
+ "turnover_musd": [
+  0.9233253381133476,
+  1.8598329466043313,
+  3.3649121546399434,
+  7.470403280986658,
+  35.750393327801255
+ ],
+ "round_trip_cost_pp": {
+  "low": 0.43686399060179815,
+  "rest": 0.3015933674011932
+ },
+ "hold_days": {
+  "low": 5.833333333333333,
+  "rest": 5.833333333333333
+ },
+ "full_cycles_pct": {
+  "low": 1.608489621571114,
+  "rest": 1.2914002649616958
+ },
+ "rise_30pct_ahead_pct": {
+  "low": 5.679770406460656,
+  "rest": 6.26000806405161
+ },
+ "provenance": {
+  "code": {
+   "head": "8d8d03ee1c66c0ac9c15d26cff10cc60b798339d",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-22T09:40:25.071674+00:00"
+ }
+}
