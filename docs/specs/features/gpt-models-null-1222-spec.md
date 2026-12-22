@@ -56,3 +56,30 @@ These are printed beside ours as a fidelity check. Nothing is tuned to them.
 
 2018-2023 was seen by GPT and by us, so a KEEP is not a confirmation. For small samples the detectable effect is printed (2.8 x SE).
 Rollback: delete `trader/gpt_models.py`.
+
+## 7. Result (2026-12-22): all four CLOSED
+
+Commit of the rules 71c5113, before the run. Money = pp a trade, signals minus same-position bars, against the buy-and-hold basket.
+
+| model | trades | early | early, shuffled mean (min..max of 20) | net a trade | money minus control, 95% | rebalanced basket |
+|---|---:|---:|---:|---:|---:|---:|
+| B | 20 339 | 13.2% | 14.1% (11.7..15.8) | +0.16% | +0.08 [-0.22, +0.41] | +0.11 |
+| D | 13 461 | 20.1% | 20.4% (17.1..22.8) | +0.71% | +0.10 [-0.26, +0.44] | +0.14 |
+| D+QVK | 173 | 23.1% | 21.8% (10.5..35.6) | +1.13% | -1.39 [-3.47, +0.17] | -1.43 |
+| B via D+RV | 1 436 | 21.1% | 23.7% (17.6..26.8) | +0.31% | +0.03 [-0.65, +0.60] | +0.03 |
+
+- **D raises the early share from 13% to 20% and does the same on shuffled bars.** The score picks bars near a low; it does not foresee a rise.
+- Fidelity: GPT before 2024 had B 13.2%, D 20.8%, D+QVK 22.3% (238 graded). Ours: 13.2, 20.1, 23.1 (169 graded). D remains a re-creation.
+- Full cycles: B 3.4% (shuffled 3.4), D 5.2 (4.9), D+QVK 4.1 (4.6), B via D+RV 5.2 (5.2).
+- Ruled out at 95%: a gain above +0.41 (B), +0.44 (D), +0.60 (B via D+RV), +0.17 pp (D+QVK, but only 173 trades in 25 months).
+- D+QVK earned +1.13% a trade while bars in the same position earned more.
+
+Checks after the result (post hoc, no verdict depends on them):
+- Balance missed 0.1 sd: position by 0.13-0.16 in all, sigma by 0.21 (D+QVK) and 0.30 (B via D+RV). With controls limited to sigma <= 4% the sigma gap falls to
+  0.04 and 0.07 and the money is -1.33 [-3.51, +0.40] and -0.01 [-0.64, +0.56].
+- Gains capped at +100% on both sides: B +0.02, D +0.03.
+- **The shuffled-world money range is not usable** (B -1.8..+4.7): capping trades does not remove it, so it comes from the buy-and-hold basket. Probable cause, not traced: a
+  collapsed coin that multiplies again in a shuffled order. It enters only the KEEP rule, which no model reached.
+- D's labels are "early entry", so the model learns geometry by construction. A score trained on money was not tested here.
+
+A second full run gave the same result file, field by field.

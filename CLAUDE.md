@@ -227,6 +227,10 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **Exchange outflows of tokens (2026-12-22, `exchange-flows-1222-spec.md`): NOT_PASSED, one look at 2021-22.** Multi-day trades after a week of unusually
   strong outflow from exchanges (239 addresses found causally, 30 ERC-20 tokens) minus the other weeks: -0.38 pp a trade [-1.47, +0.65]; against bars in the
   same position -0.42 [-1.53, +0.66]. A gain above ~0.65 pp is ruled out for these tokens. Do not re-test with another window or threshold.
+- **GPT's models B, D, D+QVK, B via D+RV (2026-12-22, `gpt-models-null-1222-spec.md`): all four CLOSED, data before 2024.** D is a re-creation (its
+  score features are partly ours). Early share on real / shuffled bars: B 13.2 / 14.1%, D 20.1 / 20.4%, D+QVK 23.1 / 21.8, B via D+RV 21.1 / 23.7. Money
+  minus same-position bars: +0.08 [-0.22, +0.41], +0.10 [-0.26, +0.44], -1.39 [-3.47, +0.17], +0.03 [-0.65, +0.60] pp a trade. Do not build filters, exits or
+  sources on them. Shuffle all coins in the same order (`gpt_models.shuffle`), otherwise correlation filters have no valid null.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
