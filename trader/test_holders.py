@@ -35,6 +35,10 @@ class TestFetch(unittest.TestCase):
         r = H.logs(0, 999, rpc)
         self.assertEqual(sorted(int(x["blockNumber"], 16) for x in r), list(range(0, 1000, 100)))
 
+    def test_the_slow_node_is_only_a_spare(self):
+        self.assertEqual([H.node_of(0, k) for k in range(6)], [0, 1, 0, 1, 2, 2])
+        self.assertEqual({H.node_of(p, 0) for p in range(9)}, {0, 1})
+
     def test_a_failed_part_leaves_no_file(self):
         with tempfile.TemporaryDirectory() as d:
             def rpc(lo, hi):

@@ -23,8 +23,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-NODES = (("https://rpc.mevblocker.io", 2500), ("https://ethereum.public.blockpi.network/v1/rpc/public", 2500),
-         ("https://gateway.tenderly.co/public/mainnet", 1000))
+NODES = (("https://rpc.mevblocker.io", 2500), ("https://gateway.tenderly.co/public/mainnet", 1000),
+         ("https://ethereum.public.blockpi.network/v1/rpc/public", 2500))                              # the last one is slow
 FIRST, LAST, PART = 4_000_000, 16_308_000, 50_000         # blocks, 2017-07 .. 2022-12-31
 TOP, HUB_PEERS, HUB_WEEKS, MIN_AGE = 100, 50, 4, 26
 BURN = ("00" * 20, "00" * 18 + "dead", "00" * 19 + "01", "dead" + "00" * 16 + "beef")
@@ -61,6 +61,11 @@ def call(url: str, method: str, params, timeout: int = 45):
         m = str(r.get("error")).lower()
         raise TooMany() if any(w in m for w in ("range", "more than", "too many results", "limit", "size")) and "rate" not in m else OSError(m[:200])
     return r["result"]
+
+
+def node_of(part: int, attempt: int) -> int:
+    """The two fast nodes in turn; the slow one only after four failures."""
+    return (part + attempt) % 2 if attempt < 4 else 2
 
 
 def node_rpc(tokens: list, node: int):
@@ -130,7 +135,7 @@ def fetch(workers: int = 8) -> int:
 
     def one(a):
         i, b = a
-        return fetch_part(d, b, min(b + PART, LAST) - 1, lambda k: node_rpc(tok, i + k), index)
+        return fetch_part(d, b, min(b + PART, LAST) - 1, lambda k: node_rpc(tok, node_of(i, k)), index)
     with ThreadPoolExecutor(workers) as p:
         for ok in p.map(one, enumerate(todo)):
             done += ok

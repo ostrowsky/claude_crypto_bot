@@ -28,3 +28,5 @@ Known limit, whatever the result: a cold wallet of an exchange has few counterpa
 
 ## 4. Result
 _(empty until the run)_
+
+Download note: the slow node is used only as a spare; which node serves a range does not change the rules (section 3 compares nodes).
