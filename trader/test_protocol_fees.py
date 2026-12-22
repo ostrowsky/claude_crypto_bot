@@ -69,6 +69,13 @@ class TestRevision(unittest.TestCase):
         self.assertAlmostEqual(r["present_then"], .5, delta=.05)
 
 
+class TestUnpack(unittest.TestCase):
+    def test_archive_answers_come_packed_or_plain(self):
+        import gzip
+        self.assertEqual(F.unpack(gzip.compress(b'{"a": 1}')), b'{"a": 1}')
+        self.assertEqual(F.unpack(b'{"a": 1}'), b'{"a": 1}')
+
+
 class TestVerdict(unittest.TestCase):
     def test_every_limit_is_needed(self):
         c = {"coins": 60, "per_week": 40.}

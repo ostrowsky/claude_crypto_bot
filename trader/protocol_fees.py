@@ -5,6 +5,7 @@ Public GET only (api.llama.fi, coins.llama.fi, web.archive.org), no key, no orde
 """
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import re
@@ -117,13 +118,17 @@ def store() -> Path:
     return d
 
 
+def unpack(raw: bytes) -> bytes:
+    return gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+
+
 def get(url: str, tries: int = 5, wait: float = 3.):
     if not url.startswith(HOSTS):
         raise ValueError(url)
     for k in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "research-client"}), timeout=60) as r:
-                return r.read()
+                return unpack(r.read())
         except urllib.error.HTTPError as e:
             if e.code in (400, 404):
                 return None
@@ -139,6 +144,7 @@ def _saved(f: Path, url: str, ok, **k):
         raw = get(url, **k)
         d = None if raw is None else json.loads(raw)
         if d is None or not ok(d):
+            print("refused", url[:110], None if raw is None else raw[:80], flush=True)
             return None
         f.write_bytes(raw)
     return json.loads(f.read_text(encoding="utf-8"))

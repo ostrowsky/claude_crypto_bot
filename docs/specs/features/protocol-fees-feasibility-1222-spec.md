@@ -29,3 +29,5 @@ about the idea. Limits are not moved after the run.
 
 ## 3. Results
 (after the run)
+Before the run: 209 Binance coins got a token and its fee sources, 28 candidates were refused by price (namesakes such as WIF, ALT, XAI). The first
+download kept 3 of 50 archived snapshots because the archive sends them packed; fixed with a test, all 50 are on disk.
