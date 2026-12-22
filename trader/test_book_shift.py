@@ -70,6 +70,17 @@ class TestJudge(unittest.TestCase):
         self.assertFalse(S.judge(r, boot=2000)["checks"]["balanced"])  # few candidates: the matching is loose and must be refused
 
 
+class TestStores(unittest.TestCase):
+    def test_both_depth_stores_are_read_from_the_folder_of_the_bars(self):
+        import experiment_p6_newdata as E
+        self.assertEqual(S.stores(), (E.DATA / "bookdepth", E.DATA / "p6_depth" / "book"))
+
+    def test_an_empty_group_is_an_error_not_a_result(self):
+        r = {k: v[:0] for k, v in world(0., n=50).items()}
+        with self.assertRaises(ValueError):
+            S.judge(r, boot=100)
+
+
 class TestPopulations(unittest.TestCase):
     def test_general_bars_are_their_own_group_and_signals_stay_out_of_it(self):
         r = {"coin": np.array(["A", "A", "B", "C"]), "src": np.array([True, False, False, False]), "t": np.arange(4) * P.BAR_MS, "x": np.array([1., 2., 3., np.nan])}

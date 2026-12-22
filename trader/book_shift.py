@@ -60,6 +60,8 @@ def judge(r: dict, boot: int = 20_000) -> dict:
     sel, ok = np.zeros(len(r["t"]), bool), ~r["src"]
     s = np.flatnonzero(r["src"])
     sel[s], ok[s] = selected(r["t"][s], r["x"][s])
+    if ok[s].sum() < NEED:
+        raise ValueError(f"only {int(ok[s].sum())} usable entries: a data fault, not a result")
     r = {f: v[ok] for f, v in r.items()}
     sel, mon = sel[ok], P.months(r["t"])
     i, nb = U.neighbours(r)
@@ -95,6 +97,12 @@ def judge(r: dict, boot: int = 20_000) -> dict:
 
 
 # ------------------------------------------------------------------ data
+def stores() -> tuple:
+    """(continuous record of 30 perps, days around P6 signals); a worktree has no runtime of its own."""
+    import experiment_p6_newdata as E
+    return E.DATA / "bookdepth", E.DATA / "p6_depth" / "book"
+
+
 def _coin(sym):
     import bookdepth as B
     import experiment_p6_newdata as E
@@ -113,8 +121,7 @@ def _coin(sym):
         return b["t"], b["o"], None, False
     r = U.join(z)
     r["r24"], r["x"] = last_day(b["t"], b["c"], r["t"]), np.full(len(r["t"]), np.nan)
-    full = B.load(pm[sym]) if sym in pm else None
-    near = B.load(pm[sym], E.DATA / "p6_depth" / "book") if sym in pm else None
+    full, near = (B.load(pm[sym], d) if sym in pm else None for d in stores())
     for i, t in enumerate(r["t"]):
         book = (near if near is not None else full) if r["src"][i] else full
         if book is not None:

@@ -36,3 +36,5 @@ these years. The detectable effect (80% power) is published, so "closed" is not 
 
 ## 5. Results
 (after the run)
+Run 1 was incomplete: group G was empty, because the continuous depth record was looked for in the worktree and not in the main checkout.
+Only the path was fixed (tests `TestStores`), no rule changed; group P had already been read (+0.32 pp [-0.31, +0.93], no advance).
