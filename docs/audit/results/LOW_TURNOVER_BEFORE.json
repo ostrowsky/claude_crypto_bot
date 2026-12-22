@@ -1,0 +1,119 @@
+{
+ "spec": "low-turnover-coins-1222-spec.md",
+ "window": [
+  "2018-01-01",
+  "2023-11-01"
+ ],
+ "trades": 134991,
+ "low_trades": 54429,
+ "pairs": 407,
+ "verdict": "NOT_PASSED",
+ "checks": {
+  "low_minus_rest_lower_bound": true,
+  "every_year": false,
+  "low_positive_against_market": true,
+  "low_positive_without_best_1pct": true
+ },
+ "low_minus_rest": {
+  "mean": 1.840892188015466,
+  "lo": 1.0378531817198824,
+  "hi": 2.624474156713479,
+  "ci_level": 0.95
+ },
+ "by_year": {
+  "2018": -0.5954825309163065,
+  "2019": -1.2607277274179498,
+  "2020": 0.8518590559359215,
+  "2021": 2.8064259327319814,
+  "2022": 2.6001036270622686,
+  "2023": 0.8092630666144291
+ },
+ "low_minus_market": {
+  "mean": 1.1859457285756607,
+  "lo": 0.49988451487232244,
+  "hi": 1.8744739629784624,
+  "n": 54429,
+  "n_clusters": 52
+ },
+ "rest_minus_market": {
+  "mean": -0.6549464594398053,
+  "lo": -0.9294969362245776,
+  "hi": -0.38352176130616544,
+  "n": 80562,
+  "n_clusters": 52
+ },
+ "low_net": {
+  "mean": 1.9936757606242286,
+  "lo": 0.10108589795552321,
+  "hi": 4.060892365482539,
+  "n": 54429,
+  "n_clusters": 52
+ },
+ "rest_net": {
+  "mean": -0.028942606834595267,
+  "lo": -1.9457758914328662,
+  "hi": 2.1266371482561257,
+  "n": 80562,
+  "n_clusters": 52
+ },
+ "without_best_1pct": {
+  "low": 0.2051441778395867,
+  "rest": -1.3630205751428577
+ },
+ "median": {
+  "low": -1.6079646178061902,
+  "rest": -2.577288414690093
+ },
+ "fifths_minus_market": [
+  1.6127847307574468,
+  0.7538199638793303,
+  -0.16441914965760662,
+  -0.7107547017937986,
+  -1.0928562762439447
+ ],
+ "turnover_musd": [
+  0.7272102389151698,
+  1.6480274143457094,
+  3.061827328716699,
+  6.407146177420171,
+  30.638134040029843
+ ],
+ "round_trip_cost_pp": {
+  "low": 0.49094578578895615,
+  "rest": 0.3142498046200267
+ },
+ "hold_days": {
+  "low": 6.166666666666667,
+  "rest": 6.166666666666667
+ },
+ "full_cycles_pct": {
+  "low": 2.5698676606906887,
+  "rest": 1.56811189569413
+ },
+ "rise_30pct_ahead_pct": {
+  "low": 7.814133285998856,
+  "rest": 6.63567488445848
+ },
+ "power": {
+  "monthly_sd_2021_23": 2.634350237144168,
+  "detectable_80pct_24_months": 1.50565657311605
+ },
+ "provenance": {
+  "code": {
+   "head": "214b9105b402f062ef981161b872231bd403fa23",
+   "dirty": true,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-22T09:36:26.546543+00:00"
+ }
+}
