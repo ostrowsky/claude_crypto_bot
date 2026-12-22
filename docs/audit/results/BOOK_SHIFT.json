@@ -1,0 +1,210 @@
+{
+ "spec": "book-shift-1222-spec.md",
+ "window": [
+  "2023-02-01",
+  "2025-11-01"
+ ],
+ "P": {
+  "entries": 8764,
+  "matched": 8764,
+  "share_selected": 0.347444089456869,
+  "balance_sd": {
+   "turn": 0.008,
+   "pos": 0.083,
+   "age": -0.014,
+   "sd": 0.0
+  },
+  "selected": {
+   "mean": 0.345886918792583,
+   "n": 3045,
+   "n_clusters": 31,
+   "lo": -0.2739457737323732,
+   "hi": 1.0403721802099213
+  },
+  "rest": {
+   "mean": 0.27582585549141647,
+   "n": 5719,
+   "n_clusters": 31,
+   "lo": -0.30574655912888854,
+   "hi": 0.9328422352733315
+  },
+  "selected_minus_rest": {
+   "mean": 0.07006106330116652,
+   "lo": -0.5586356585360077,
+   "hi": 0.7909175251062187,
+   "ci_level": 0.975
+  },
+  "selected_rebalanced": {
+   "mean": 0.3434433014174551,
+   "n": 3045,
+   "n_clusters": 31,
+   "lo": -0.2705791412430964,
+   "hi": 1.0486451126296934
+  },
+  "net_selected": {
+   "mean": -0.10425904802400532,
+   "n": 3045,
+   "n_clusters": 31,
+   "lo": -3.1627037876938418,
+   "hi": 3.312049630519073
+  },
+  "net_rest": 0.15465912474104565,
+  "minus_market_selected": {
+   "mean": 0.11544600199500708,
+   "n": 3045,
+   "n_clusters": 31,
+   "lo": -0.4702593450478234,
+   "hi": 0.7812997187810485
+  },
+  "early_selected": 18.903654485049834,
+  "early_rest": 16.440767470515755,
+  "by_year": {
+   "2023": [
+    562,
+    1.45,
+    -0.01
+   ],
+   "2024": [
+    1073,
+    0.65,
+    0.13
+   ],
+   "2025": [
+    1410,
+    -0.33,
+    0.51
+   ]
+  },
+  "r24_in_sd": [
+   0.999,
+   1.088
+  ],
+  "selected_matched_on_last_day_too": {
+   "mean": 0.34451138119038266,
+   "n": 3045,
+   "n_clusters": 31,
+   "lo": -0.29687116739397074,
+   "hi": 1.073364677628974
+  },
+  "worst_balance_sd": 0.09,
+  "detectable_pp": 0.9,
+  "checks": {
+   "above_same_position": false,
+   "above_rest": false,
+   "not_the_last_day_return": true,
+   "balanced": true
+  },
+  "advances": false
+ },
+ "G": {
+  "entries": 12809,
+  "matched": 12809,
+  "share_selected": 0.333905847451011,
+  "balance_sd": {
+   "turn": 0.081,
+   "pos": 0.038,
+   "age": 0.001,
+   "sd": -0.093
+  },
+  "selected": {
+   "mean": 0.5158363187138769,
+   "n": 4277,
+   "n_clusters": 32,
+   "lo": 0.13909139356640535,
+   "hi": 0.9102842174785509
+  },
+  "rest": {
+   "mean": 0.6495441180812941,
+   "n": 8532,
+   "n_clusters": 32,
+   "lo": 0.3356587216943831,
+   "hi": 0.9741593430186937
+  },
+  "selected_minus_rest": {
+   "mean": -0.13370779936741717,
+   "lo": -0.5112622890270323,
+   "hi": 0.23257488902733897,
+   "ci_level": 0.975
+  },
+  "selected_rebalanced": {
+   "mean": 0.5164660349505853,
+   "n": 4277,
+   "n_clusters": 32,
+   "lo": 0.14478084355856044,
+   "hi": 0.9101434737932794
+  },
+  "net_selected": {
+   "mean": -0.056435576727055174,
+   "n": 4277,
+   "n_clusters": 32,
+   "lo": -2.3240313624133484,
+   "hi": 2.485867421050775
+  },
+  "net_rest": 0.542610375955177,
+  "minus_market_selected": {
+   "mean": 0.4466662267450609,
+   "n": 4277,
+   "n_clusters": 32,
+   "lo": -0.09405337681148919,
+   "hi": 1.0185659363669337
+  },
+  "early_selected": 9.150943396226415,
+  "early_rest": 10.256713592807287,
+  "by_year": {
+   "2023": [
+    1003,
+    -0.11,
+    0.55
+   ],
+   "2024": [
+    1777,
+    1.17,
+    0.77
+   ],
+   "2025": [
+    1497,
+    0.16,
+    0.57
+   ]
+  },
+  "r24_in_sd": [
+   -0.168,
+   0.049
+  ],
+  "selected_matched_on_last_day_too": {
+   "mean": 0.5610951877799122,
+   "n": 4277,
+   "n_clusters": 32,
+   "lo": 0.1810779791094025,
+   "hi": 0.9519557737669536
+  },
+  "worst_balance_sd": 0.093,
+  "detectable_pp": 0.53,
+  "checks": {
+   "above_same_position": true,
+   "above_rest": false,
+   "not_the_last_day_return": true,
+   "balanced": true
+  },
+  "advances": false
+ },
+ "verdict": "CLOSED",
+ "provenance": {
+  "code": {
+   "head": "91223190da4f7dd10c9b47ed67b188f6c7a40039",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-22T16:16:31.089131+00:00"
+ }
+}

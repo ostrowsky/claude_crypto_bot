@@ -114,6 +114,9 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   score features are partly ours). Early share on real / shuffled bars: B 13.2 / 14.1%, D 20.1 / 20.4%, D+QVK 23.1 / 21.8, B via D+RV 21.1 / 23.7. Money
   minus same-position bars: +0.08 [-0.22, +0.41], +0.10 [-0.26, +0.44], -1.39 [-3.47, +0.17], +0.03 [-0.65, +0.60] pp a trade. Do not build filters, exits or
   sources on them. Shuffle all coins in the same order (`gpt_models.shuffle`), otherwise correlation filters have no valid null.
+- **One-day order-book shift towards bids (2026-12-22, `book-shift-1222-spec.md`): CLOSED.** The post hoc leftover of the depth look, by money, exit B,
+  2023-25. Selected third minus the rest: P6 signals +0.07 pp [-0.56, +0.79], ordinary bars of 30 liquid perps -0.13 [-0.51, +0.23]. Do not re-test
+  its windows, levels or thresholds on these years.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.

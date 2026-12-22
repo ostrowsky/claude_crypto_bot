@@ -34,7 +34,25 @@ A population **ADVANCES** if all hold:
 **ADVANCE** if any population advances: ask for one 2026 look. Otherwise **CLOSED**: no other window, level or threshold of this feature on
 these years. The detectable effect (80% power) is published, so "closed" is not read as "refuted" below it.
 
-## 5. Results
-(after the run)
-Run 1 was incomplete: group G was empty, because the continuous depth record was looked for in the worktree and not in the main checkout.
-Only the path was fixed (tests `TestStores`), no rule changed; group P had already been read (+0.32 pp [-0.31, +0.93], no advance).
+## 5. Results: CLOSED (2026-12-22, `BOOK_SHIFT.json`, second run compared field by field)
+Percent a trade, 97.5% intervals by months, 2023-02..2025-10; usable entries start after 200 earlier values.
+
+| | P: P6 signals | G: ordinary bars of 30 liquid perps |
+|---|---|---|
+| entries (selected) | 8 764 (3 045) | 12 809 (4 277) |
+| selected minus same-position bars | +0.35 [-0.27, +1.04] | +0.52 [+0.14, +0.91] |
+| rest minus same-position bars | +0.28 [-0.31, +0.93] | +0.65 [+0.34, +0.97] |
+| **selected minus rest** | **+0.07 [-0.56, +0.79]** | **-0.13 [-0.51, +0.23]** |
+| selected minus market | +0.12 [-0.47, +0.78] | +0.45 [-0.09, +1.02] |
+| selected, net | -0.10 [-3.16, +3.31] | -0.06 [-2.32, +2.49] |
+| early share, selected / rest | 18.9% / 16.4% | 9.2% / 10.3% |
+| selected excess 2023 / 2024 / 2025 | +1.45 / +0.65 / -0.33 | -0.11 / +1.17 / +0.16 |
+
+- The early-share finding repeats on P (+2.5 pp) and carries no money. On bars where it was never read it has the opposite sign.
+- G beats its controls with AND without the shift, so that is not the book. The 30 coins were chosen by later turnover, which favours them.
+- Detectable effect of selected minus same-position bars (80% power): 0.90 pp on P, 0.53 pp on G. An effect of the book above ~0.8 pp on P and
+  ~0.25 pp on G is outside the intervals of selected minus rest; a smaller one is not refuted.
+- By the rule: no other window, level or threshold of this feature on 2023-2025; 2026 stays closed.
+
+Run 1 was incomplete: group G was empty, because the continuous depth record was looked for in the worktree and not in the main checkout. Only
+the path was fixed (tests `TestStores`), no rule changed. Group P had already been read then; its numbers are the same in run 2.
