@@ -31,3 +31,6 @@ about the idea. Limits are not moved after the run.
 (after the run)
 Before the run: 209 Binance coins got a token and its fee sources, 28 candidates were refused by price (namesakes such as WIF, ALT, XAI). The first
 download kept 3 of 50 archived snapshots because the archive sends them packed; fixed with a test, all 50 are on disk.
+Run 1 was wrong and is replaced: chains had other numbers in the old snapshots, so BTC, ETH, SOL and about 15 more coins counted as absent, and
+number 1 meant both Bitcoin and Uniswap. Chains are now matched by name (test `TestSource`). Limits unchanged. Run 1: top third kept 79%, rank
+correlation 0.73, present then 54%.

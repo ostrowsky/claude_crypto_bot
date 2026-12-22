@@ -50,6 +50,11 @@ def base(sym: str) -> tuple:
     return b, 1
 
 
+def source(p: dict) -> str:
+    """Name of a fee source that holds over the years: chains were renumbered and their old numbers equal protocol numbers."""
+    return "chain:" + p["name"].lower() if p.get("protocolType") == "chain" else "protocol:" + str(p.get("defillamaId"))
+
+
 def tokens(fees, parents, protocols, chains) -> dict:
     """{token id: symbol, ids of its fee sources, slugs}."""
     par = {p["id"]: p for p in parents}
@@ -248,11 +253,12 @@ def histories(d: Path, c: dict) -> dict:
 
 
 def snapshots(d: Path, c: dict) -> list:
-    out, own = [], {i: s for s, v in c.items() for i in v["ids"]}
+    now = {str(p["defillamaId"]): source(p) for p in json.loads((d / "fees.json").read_text(encoding="utf-8"))["protocols"]}
+    out, own = [], {now[i]: s for s, v in c.items() for i in v["ids"]}
     for f in sorted((d / "snap").glob("*.json")):
         s = {}
         for p in json.loads(f.read_text(encoding="utf-8"))["protocols"]:
-            k = own.get(str(p.get("defillamaId")))
+            k = own.get(source(p))
             if k and p.get("total7d") is not None and p.get("total30d") is not None:
                 a, b = s.get(k, (0., 0.))
                 s[k] = (a + float(p["total7d"]), b + float(p["total30d"]))

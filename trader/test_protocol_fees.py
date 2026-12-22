@@ -69,6 +69,18 @@ class TestRevision(unittest.TestCase):
         self.assertAlmostEqual(r["present_then"], .5, delta=.05)
 
 
+class TestSource(unittest.TestCase):
+    def test_chains_are_matched_by_name_because_their_numbers_changed_and_collide_with_protocols(self):
+        old = {"defillamaId": "1", "name": "Bitcoin", "protocolType": "chain"}
+        mid = {"defillamaId": "chain#1", "name": "Bitcoin", "protocolType": "chain"}
+        new = {"defillamaId": "chain#bitcoin", "name": "Bitcoin", "protocolType": "chain"}
+        uni = {"defillamaId": "1", "name": "Uniswap V2", "protocolType": "protocol"}
+        self.assertEqual(F.source(old), F.source(new))
+        self.assertEqual(F.source(mid), F.source(new))
+        self.assertNotEqual(F.source(old), F.source(uni))
+        self.assertEqual(F.source(uni), F.source({**uni, "name": "renamed"}))
+
+
 class TestUnpack(unittest.TestCase):
     def test_archive_answers_come_packed_or_plain(self):
         import gzip
