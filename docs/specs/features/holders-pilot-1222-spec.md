@@ -27,7 +27,22 @@ The stop does not fire, but only because of the hand list.
 Known limit, whatever the result: a cold wallet of an exchange has few counterparties and looks like a large investor. The share of hubs is a lower bound.
 
 ## 4. Result
-_(empty until the run)_
+**STOP, by a hair.** 30 tokens, 2 664 token-weeks, 9 604 041 transfers (`docs/audit/results/HOLDERS_PILOT.json`).
+
+| Who changed the balances of the top 100 | Mean over tokens |
+|---|---|
+| Hubs (exchange-like, >= 50 counterparties in 4 weeks) | 38.2% |
+| Other contracts | 12.0% |
+| **Hubs + contracts** | **50.3%** (limit 50%) |
+| Other addresses | 49.7% |
+
+- Bootstrap over tokens gives [46.7%, 54.1%] (added after the run, not a criterion), 14 of 30 tokens are above half, range 31-82%. The measurement does
+  not separate 50.3% from 50%. The rule was fixed in advance and is not relaxed.
+- What supports it beyond the point value: cold wallets of exchanges sit in "other", so the true exchange share is not lower than measured.
+- "Other" is also concentrated: about 16 such addresses move in a week, and the largest one makes 19% of all changes on average.
+- Data quality: 247 of 247 parts, 20 of 20 random windows (16 731 rows) equal between nodes, contract code known for all 10 746 addresses.
+- **Not tested:** whether accumulation predicts anything. No price outcome was computed. The line is closed for feasibility, it is not refuted.
+
 
 Download note: the slow node is used only as a spare; which node serves a range does not change the rules (section 3 compares nodes).
 Each request covers 1 000 blocks and moves to the next node after 12 s without an answer; before that one hanging request restarted a whole part.

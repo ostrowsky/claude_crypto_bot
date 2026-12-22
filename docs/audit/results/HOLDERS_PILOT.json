@@ -1,0 +1,306 @@
+{
+ "spec": "holders-pilot-1222-spec.md",
+ "tokens": 30,
+ "token_weeks": 2664,
+ "transfers": 9604041,
+ "hub_or_contract_mean": 0.5027072564133859,
+ "verdict": "STOP",
+ "tokens_above_half": 14,
+ "mean_of_tokens": {
+  "hub": 0.382474143794733,
+  "contract": 0.12023311261865291,
+  "other": 0.49729274358661407,
+  "others_moving": 16.36502579353341,
+  "largest_other": 0.18881156918657951
+ },
+ "by_token": {
+  "AGLDUSDT": {
+   "hub": 0.446,
+   "contract": 0.012,
+   "other": 0.542,
+   "transfers": 127573,
+   "addresses": 26748,
+   "weeks": 44,
+   "initial_supply_without_event_share": 0.0
+  },
+  "ALICEUSDT": {
+   "hub": 0.326,
+   "contract": 0.102,
+   "other": 0.572,
+   "transfers": 78383,
+   "addresses": 20298,
+   "weeks": 70,
+   "initial_supply_without_event_share": -0.0
+  },
+  "API3USDT": {
+   "hub": 0.411,
+   "contract": 0.122,
+   "other": 0.467,
+   "transfers": 357445,
+   "addresses": 68471,
+   "weeks": 48,
+   "initial_supply_without_event_share": 0.0
+  },
+  "ARPAUSDT": {
+   "hub": 0.361,
+   "contract": 0.05,
+   "other": 0.589,
+   "transfers": 155852,
+   "addresses": 31904,
+   "weeks": 156,
+   "initial_supply_without_event_share": 0.933
+  },
+  "AUCTIONUSDT": {
+   "hub": 0.375,
+   "contract": 0.092,
+   "other": 0.533,
+   "transfers": 69654,
+   "addresses": 13824,
+   "weeks": 60,
+   "initial_supply_without_event_share": 0.0
+  },
+  "BADGERUSDT": {
+   "hub": 0.397,
+   "contract": 0.227,
+   "other": 0.376,
+   "transfers": 543462,
+   "addresses": 76733,
+   "weeks": 83,
+   "initial_supply_without_event_share": 0.0
+  },
+  "CHRUSDT": {
+   "hub": 0.413,
+   "contract": 0.025,
+   "other": 0.562,
+   "transfers": 119873,
+   "addresses": 30876,
+   "weeks": 91,
+   "initial_supply_without_event_share": -0.0
+  },
+  "CVCUSDT": {
+   "hub": 0.341,
+   "contract": 0.064,
+   "other": 0.594,
+   "transfers": 899746,
+   "addresses": 282718,
+   "weeks": 154,
+   "initial_supply_without_event_share": 1.0
+  },
+  "DENTUSDT": {
+   "hub": 0.369,
+   "contract": 0.093,
+   "other": 0.538,
+   "transfers": 623953,
+   "addresses": 214823,
+   "weeks": 156,
+   "initial_supply_without_event_share": 1.0
+  },
+  "FETUSDT": {
+   "hub": 0.394,
+   "contract": 0.044,
+   "other": 0.562,
+   "transfers": 205372,
+   "addresses": 66104,
+   "weeks": 91,
+   "initial_supply_without_event_share": 0.0
+  },
+  "GNOUSDT": {
+   "hub": 0.354,
+   "contract": 0.461,
+   "other": 0.185,
+   "transfers": 286154,
+   "addresses": 63256,
+   "weeks": 69,
+   "initial_supply_without_event_share": 1.0
+  },
+  "IDEXUSDT": {
+   "hub": 0.436,
+   "contract": 0.076,
+   "other": 0.488,
+   "transfers": 98434,
+   "addresses": 27853,
+   "weeks": 67,
+   "initial_supply_without_event_share": 0.0
+  },
+  "KNCUSDT": {
+   "hub": 0.426,
+   "contract": 0.093,
+   "other": 0.481,
+   "transfers": 215229,
+   "addresses": 37237,
+   "weeks": 63,
+   "initial_supply_without_event_share": 0.0
+  },
+  "LDOUSDT": {
+   "hub": 0.358,
+   "contract": 0.243,
+   "other": 0.399,
+   "transfers": 496781,
+   "addresses": 54613,
+   "weeks": 33,
+   "initial_supply_without_event_share": 0.0
+  },
+  "MASKUSDT": {
+   "hub": 0.29,
+   "contract": 0.138,
+   "other": 0.573,
+   "transfers": 227512,
+   "addresses": 35838,
+   "weeks": 71,
+   "initial_supply_without_event_share": 0.0
+  },
+  "MDTUSDT": {
+   "hub": 0.502,
+   "contract": 0.046,
+   "other": 0.452,
+   "transfers": 144519,
+   "addresses": 36351,
+   "weeks": 133,
+   "initial_supply_without_event_share": 0.0
+  },
+  "MFTUSDT": {
+   "hub": 0.249,
+   "contract": 0.06,
+   "other": 0.691,
+   "transfers": 345962,
+   "addresses": 74662,
+   "weeks": 156,
+   "initial_supply_without_event_share": 0.0
+  },
+  "MLNUSDT": {
+   "hub": 0.318,
+   "contract": 0.165,
+   "other": 0.517,
+   "transfers": 238918,
+   "addresses": 23692,
+   "weeks": 77,
+   "initial_supply_without_event_share": 0.0
+  },
+  "OGNUSDT": {
+   "hub": 0.397,
+   "contract": 0.142,
+   "other": 0.461,
+   "transfers": 466238,
+   "addresses": 126251,
+   "weeks": 154,
+   "initial_supply_without_event_share": 0.0
+  },
+  "OXTUSDT": {
+   "hub": 0.328,
+   "contract": 0.036,
+   "other": 0.636,
+   "transfers": 359294,
+   "addresses": 148047,
+   "weeks": 118,
+   "initial_supply_without_event_share": 0.0
+  },
+  "PERPUSDT": {
+   "hub": 0.448,
+   "contract": 0.23,
+   "other": 0.322,
+   "transfers": 366855,
+   "addresses": 36760,
+   "weeks": 92,
+   "initial_supply_without_event_share": 0.0
+  },
+  "POLSUSDT": {
+   "hub": 0.526,
+   "contract": 0.056,
+   "other": 0.417,
+   "transfers": 530869,
+   "addresses": 124028,
+   "weeks": 84,
+   "initial_supply_without_event_share": 1.0
+  },
+  "POLYUSDT": {
+   "hub": 0.29,
+   "contract": 0.095,
+   "other": 0.614,
+   "transfers": 637377,
+   "addresses": 225766,
+   "weeks": 56,
+   "initial_supply_without_event_share": 0.0
+  },
+  "PUNDIXUSDT": {
+   "hub": 0.412,
+   "contract": 0.03,
+   "other": 0.558,
+   "transfers": 176616,
+   "addresses": 47144,
+   "weeks": 69,
+   "initial_supply_without_event_share": 0.0
+  },
+  "RAMPUSDT": {
+   "hub": 0.319,
+   "contract": 0.281,
+   "other": 0.4,
+   "transfers": 201037,
+   "addresses": 36277,
+   "weeks": 67,
+   "initial_supply_without_event_share": 0.0
+  },
+  "RAREUSDT": {
+   "hub": 0.414,
+   "contract": 0.107,
+   "other": 0.479,
+   "transfers": 129615,
+   "addresses": 23627,
+   "weeks": 49,
+   "initial_supply_without_event_share": 0.0
+  },
+  "RLCUSDT": {
+   "hub": 0.415,
+   "contract": 0.037,
+   "other": 0.548,
+   "transfers": 454504,
+   "addresses": 95899,
+   "weeks": 156,
+   "initial_supply_without_event_share": 1.0
+  },
+  "SUPERUSDT": {
+   "hub": 0.459,
+   "contract": 0.075,
+   "other": 0.466,
+   "transfers": 454209,
+   "addresses": 77550,
+   "weeks": 71,
+   "initial_supply_without_event_share": 0.0
+  },
+  "TORNUSDT": {
+   "hub": 0.491,
+   "contract": 0.151,
+   "other": 0.358,
+   "transfers": 217786,
+   "addresses": 27794,
+   "weeks": 80,
+   "initial_supply_without_event_share": 0.0
+  },
+  "WOOUSDT": {
+   "hub": 0.209,
+   "contract": 0.251,
+   "other": 0.539,
+   "transfers": 374819,
+   "addresses": 44434,
+   "weeks": 46,
+   "initial_supply_without_event_share": 1.015
+  }
+ },
+ "provenance": {
+  "code": {
+   "head": "9ea3fd022fe252c84a7d643d7484d7452e751e28",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-22T13:03:27.187619+00:00"
+ }
+}

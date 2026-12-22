@@ -220,6 +220,10 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **Low-turnover coins (2026-12-22, `low-turnover-coins-1222-spec.md`): NOT_PASSED on 2024-25.** Lowest 40% by turnover minus the rest, multi-day
   long trades, real costs: +0.85 pp [+0.44, +1.29], both years. But against the market +0.15 [-0.16, +0.48], without the best 1% -0.53, net
   -0.87%: liquid coins are worse, quiet ones do not earn. Not a trend detector. Do not re-test turnover thresholds on 2024-25.
+- **Large token holders on-chain, pilot (2026-12-22, `holders-pilot-1222-spec.md`): STOP, by a hair.** 30 middle-activity ERC-20 tokens, 2020-22: exchange-like
+  hubs and contracts make 50.3% of the weekly changes among the top 100 holders (limit 50%; over tokens [46.7, 54.1]), and exchange cold wallets hide in
+  the rest. Coverage 44% of entries, with a hand list. Feasibility stop: no price outcome was computed, accumulation is not refuted. Transfers
+  2017-07..2022-12 stay in `trader/runtime/holders/` (220 MB).
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
