@@ -23,8 +23,8 @@ NO = np.zeros(BIG, bool)
 
 
 class TestExchanges(unittest.TestCase):
-    def test_needs_peers_and_five_tokens_and_no_code(self):
-        q = z(exchange(5, 3) + exchange(6, 3, tokens=4) + exchange(7, 3))
+    def test_needs_peers_and_two_tokens_and_no_code(self):
+        q = z(exchange(5, 3) + exchange(6, 3, tokens=1) + exchange(7, 3))
         code = NO.copy()
         code[7] = True
         w = F.exchange_from(q, BIG, code)
@@ -32,8 +32,8 @@ class TestExchanges(unittest.TestCase):
         self.assertEqual(w[6], F.NEVER)
         self.assertEqual(w[7], F.NEVER)
 
-    def test_the_fifth_token_sets_the_date(self):
-        q = z(exchange(5, 3, tokens=4) + [(9, 4, 1000, 5, 1)])
+    def test_the_second_token_sets_the_date(self):
+        q = z(exchange(5, 3, tokens=1) + [(9, 4, 1000, 5, 1)])
         self.assertEqual(F.exchange_from(q, BIG, NO)[5], 9)
 
     def test_peers_must_come_within_four_weeks(self):
@@ -54,6 +54,10 @@ class TestFlow(unittest.TestCase):
     def test_nothing_counts_before_it_is_an_exchange(self):
         f = self.flow([(1, 0, 3000, 5, 70)] + exchange(5, 3))
         self.assertEqual(f[0, 1], 0)
+
+    def test_transfers_of_the_unfinished_last_week_are_left_out(self):
+        f = self.flow(exchange(5) + [(4, 0, 3000, 5, 70), (12, 0, 3000, 5, 70)], weeks=12)
+        self.assertEqual((f.shape[1], f[0, 4]), (12, 70))
 
     def test_satellite(self):
         # 8 gets tokens from an exchange (still an outflow), later sends them back: from then on it is a satellite

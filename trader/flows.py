@@ -23,7 +23,7 @@ import holders as H               # noqa: E402
 import low_turnover as L          # noqa: E402
 import p6_core as P               # noqa: E402
 
-NEVER, MIN_TOKENS, PAST, PAST_MIN, MIN_WEEK, BOUND = 10 ** 6, 5, 26, 12, 9, 2.0
+NEVER, MIN_TOKENS, PAST, PAST_MIN, MIN_WEEK, BOUND = 10 ** 6, 2, 26, 12, 9, 2.0
 WINDOW = ("2020-01-01", "2023-01-01", "2023-07-01")       # entries from, entries before, last bar for exits
 FIELDS = ("coin", "src", "t", "sd", "pos", "age", "turn", "x", "net")
 
@@ -48,10 +48,10 @@ def exchange_from(z: dict, n: int, code) -> np.ndarray:
     t = np.concatenate(touch)
     t = t[np.lexsort((t[:, 1], t[:, 0]))]
     u, first, c = np.unique(t[:, 0], return_index=True, return_counts=True)
-    five = np.full(n, NEVER)
+    many = np.full(n, NEVER)
     ok = c >= MIN_TOKENS
-    five[u[ok]] = t[first[ok] + MIN_TOKENS - 1, 1]
-    out = np.maximum(hub, five)
+    many[u[ok]] = t[first[ok] + MIN_TOKENS - 1, 1]
+    out = np.maximum(hub, many)
     out[np.asarray(code)] = NEVER
     return out
 
@@ -73,7 +73,7 @@ def net_in(z: dict, ex, n: int, burn: int, tokens: int, weeks: int) -> np.ndarra
     np.minimum.at(got, b, np.maximum(w, ex[a]))
     np.minimum.at(gave, a, np.maximum(w, ex[b]))
     s, d = ex[a] <= w, ex[b] <= w
-    k = np.flatnonzero(s ^ d)
+    k = np.flatnonzero((s ^ d) & (w < weeks))
     o, v = np.where(s[k], b[k], a[k]), w[k]
     sat = (got[o] <= v) & (gave[o] <= v) & (count(met, o, v) == count(met_ex, o, v))
     keep = (o >= burn) & ~sat

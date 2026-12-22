@@ -8,7 +8,7 @@ Does a multi-day long trade earn more after a week in which unusually many token
 
 ## 2. Rules (before any link between flows and prices is computed)
 - **Exchange address, known at the end of week w:** at least 50 counterparties within 4 weeks in one of the 30 tokens at some time up to w, AND has moved
-  at least 5 of the 30 tokens up to w (a team or airdrop wallet moves one), AND no contract code. Once an exchange, always an exchange.
+  at least 2 of the 30 tokens up to w (5 until the amendment below) (a team or airdrop wallet moves one), AND no contract code. Once an exchange, always an exchange.
 - **Satellite:** an address whose counterparties so far are all exchanges and which has both received from and sent to them (cold wallet, or a trader who
   only moves between exchanges). Its transfers are left out. A new cold wallet that has only received still looks like an outflow: known noise.
 - **Flow of a token-week:** received by exchanges from others minus sent to others, without exchange-to-exchange, satellites, mints and burns.
@@ -27,6 +27,13 @@ larger download can be judged. The estimate is optimistic (no clustering in mont
 **PASSED** needs all: (1) lower bound of selected minus the rest > 0; (2) selected minus the 20 nearest bars of other coins (same month, turnover, distance
 from the low, age, volatility; `p6_null`) > 0; (3) selected minus the basket > 0; (4) selected minus the rest > 0 in at least 2 of 3 years.
 After PASSED: transfers of 2023-25 and one confirming look. This window is exploration, never a confirmation.
+
+## 4a. Before the look (prices and flows not joined yet)
+- Gate (`FLOWS_GATE.json`): **OPEN**, 1.84 pp for the 30 tokens (2 089 trades), 1.13 pp for all 96. The margin to 2.0 is thin and the estimate is optimistic.
+- Only 93 of 156 weeks have a trade: Binance maintenance gaps split the bars and the volatility needs 60 days again. Independent of the flows.
+- **Amendment:** the exchange rule was checked on publicly known wallets. With 5 tokens, large wallets of Huobi (3 of the 30 tokens) and Coinbase (2) were
+  missed; Binance and OKX were found. The limit is 2 tokens now: a team or airdrop wallet still moves one. A Binance cold wallet is not found, as expected.
+- A crash on transfers of the unfinished last week was fixed with a test.
 
 ## 5. Result
 _(empty until the run)_
