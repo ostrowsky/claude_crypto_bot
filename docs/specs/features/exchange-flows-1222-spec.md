@@ -1,0 +1,32 @@
+# Exchange inflows and outflows of tokens (2026-12-22)
+
+New hypothesis after the STOP of `holders-pilot-1222-spec.md`, started by the operator on 2026-12-22. Code `trader/flows.py`. Research only: no order, no
+key, no change of the signal bot. Data: the transfers already on disk (30 tokens, 2017-07..2022-12).
+
+## 1. Question
+Does a multi-day long trade earn more after a week in which unusually many tokens left the exchanges? Mechanism: tokens withdrawn are not for sale soon.
+
+## 2. Rules (before any link between flows and prices is computed)
+- **Exchange address, known at the end of week w:** at least 50 counterparties within 4 weeks in one of the 30 tokens at some time up to w, AND has moved
+  at least 5 of the 30 tokens up to w (a team or airdrop wallet moves one), AND no contract code. Once an exchange, always an exchange.
+- **Satellite:** an address whose counterparties so far are all exchanges and which has both received from and sent to them (cold wallet, or a trader who
+  only moves between exchanges). Its transfers are left out. A new cold wallet that has only received still looks like an outflow: known noise.
+- **Flow of a token-week:** received by exchanges from others minus sent to others, without exchange-to-exchange, satellites, mints and burns.
+- **Score:** minus the flow of week w, divided by the standard deviation of the token's flows in the 26 weeks before (at least 12 needed).
+- **Selected:** the third of the tokens with the highest score in the same week; weeks with fewer than 9 scored tokens are left out.
+- **Trade:** buy at the open 4 hours after the end of the week, exit B, costs by turnover and the delisting loss as in
+  `low-turnover-coins-1222-spec.md`. Weeks of 2020-2022. Measure: net minus the basket of all pairs held over the same hours; 95% by months.
+
+## 3. Gate: what can be seen at all
+Trades of all token-weeks are computed without the flows. 2 000 times a random third of every week is "selected"; the smallest effect seen with 80% power
+is 2.8 x the standard deviation of the random difference. **If it is above 2.0 pp a trade, STOP: flows are not joined with prices.** The bound: the largest
+selection effect of this project was +1.84 pp before 2024 and halved on new data. The same number is given for all 96 eligible tokens, so that a
+larger download can be judged. The estimate is optimistic (no clustering in months).
+
+## 4. Test, only if the gate is open: one look at 2020-22
+**PASSED** needs all: (1) lower bound of selected minus the rest > 0; (2) selected minus the 20 nearest bars of other coins (same month, turnover, distance
+from the low, age, volatility; `p6_null`) > 0; (3) selected minus the basket > 0; (4) selected minus the rest > 0 in at least 2 of 3 years.
+After PASSED: transfers of 2023-25 and one confirming look. This window is exploration, never a confirmation.
+
+## 5. Result
+_(empty until the run)_
