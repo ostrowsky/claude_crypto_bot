@@ -85,7 +85,9 @@ class TestJudge(unittest.TestCase):
 
     def test_an_effect_made_by_a_few_trades_does_not_pass(self):
         r = self.fake(0.)
-        i = np.flatnonzero(r["rank"] < .4)[::120]
+        low = r["rank"] < .4
+        r["held"][low] -= r["held"][low].mean() + .3                  # the group itself loses a little
+        i = np.flatnonzero(low)[::120]
         r["held"][i] += 500
         o = L.judge(r, boot=3000)
         self.assertGreater(o["low_minus_rest"]["mean"], 3)
