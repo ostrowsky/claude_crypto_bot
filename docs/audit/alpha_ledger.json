@@ -1,7 +1,7 @@
 {
  "spec": "protocol-fixes-1105-spec.md P6",
  "rule": "Every look at a held-out window (2026-01-01.. for the trader; 2018-2022 for BH19; the July-October 2026 half of the bot's entries) is listed here with its alpha before or with its result. A test (trader/test_protocol_fixes.py) checks that every trader/runtime/experiments/*_OPENED* marker is listed. Program-wide reading: with N looks, a single accept is credible at alpha 0.05/N.",
- "updated": "2026-11-05 (fourth review: planned forward looks HB-F, HC-F)",
+ "updated": "2026-12-22",
  "looks": [
   {
    "id": "E1-P1",
@@ -306,6 +306,14 @@
    "alpha": 0.0167,
    "marker": "P6_S3_OPENED.json",
    "outcome": "NOT_PASSED, -0.05 pp [-1.69, +1.77]"
+  },
+  {
+   "id": "EXCHANGE-FLOWS",
+   "window": "30 ERC-20 tokens, trades 2021-2022 (prices already used; exchange flows new)",
+   "date": "2026-12-22",
+   "alpha": 0.05,
+   "marker": "FLOWS_LOOK.json",
+   "outcome": "NOT_PASSED, selected minus rest -0.38 pp [-1.47, +0.65]"
   }
  ]
 }

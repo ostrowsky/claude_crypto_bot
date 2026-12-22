@@ -36,4 +36,17 @@ After PASSED: transfers of 2023-25 and one confirming look. This window is explo
 - A crash on transfers of the unfinished last week was fixed with a test.
 
 ## 5. Result
-_(empty until the run)_
+**NOT_PASSED** (one look, `FLOWS_LOOK.json`, reproduced). 239 exchange addresses, 1 896 trades in 19 months of 2021-22 (605 selected).
+
+| Percentage points a trade | After a strong outflow | Other weeks |
+|---|---|---|
+| minus the basket | +0.29 [-0.53, +1.13] | +0.67 [-0.09, +1.57] |
+| minus the 20 nearest bars of other coins | -0.42 [-1.53, +0.66] | -0.05 [-0.62, +0.64] |
+| net, % | +0.19 [-2.33, +2.85] | +1.05 [-1.49, +3.80] |
+
+Selected minus the rest **-0.38 [-1.47, +0.65]**; 2021 -1.73, 2022 +0.01. Only condition 3 holds. 2020 has no week with 9 scored tokens that can be traded.
+- The mean has the wrong sign, and the interval leaves no room for a gain above about 0.65 pp a trade. A larger download would only measure a small
+  effect more precisely, so the other 66 tokens are not downloaded.
+- Limits: 30 tokens of middle activity, one selection rule, Ethereum only; a move to a new cold wallet still looks like an outflow and dilutes a true
+  effect. The reverse sign was not a hypothesis and is not a finding.
+- Do not re-test exchange flows on these tokens and years with another window, threshold or score.

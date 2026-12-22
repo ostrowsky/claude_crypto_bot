@@ -224,6 +224,9 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   hubs and contracts make 50.3% of the weekly changes among the top 100 holders (limit 50%; over tokens [46.7, 54.1]), and exchange cold wallets hide in
   the rest. Coverage 44% of entries, with a hand list. Feasibility stop: no price outcome was computed, accumulation is not refuted. Transfers
   2017-07..2022-12 stay in `trader/runtime/holders/` (220 MB).
+- **Exchange outflows of tokens (2026-12-22, `exchange-flows-1222-spec.md`): NOT_PASSED, one look at 2021-22.** Multi-day trades after a week of unusually
+  strong outflow from exchanges (239 addresses found causally, 30 ERC-20 tokens) minus the other weeks: -0.38 pp a trade [-1.47, +0.65]; against bars in the
+  same position -0.42 [-1.53, +0.66]. A gain above ~0.65 pp is ruled out for these tokens. Do not re-test with another window or threshold.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.
