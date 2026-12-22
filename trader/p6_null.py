@@ -78,6 +78,8 @@ def _space(r: dict) -> np.ndarray:
         ref = np.sort(r["turn"][k & ~r["src"]])
         turn[k] = np.searchsorted(ref, r["turn"][k]) / max(len(ref), 1)
     x = np.c_[turn, r["pos"], np.log1p(r["age"]), np.log(r["sd"])]
+    if "extra" in r:                                               # one more matching variable (book-shift-1222-spec.md)
+        x = np.c_[x, r["extra"]]
     return x / (x[r["src"]].std(0) + 1e-12)
 
 

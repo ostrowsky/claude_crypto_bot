@@ -1,0 +1,38 @@
+# One-day shift of the coin's own order book towards bids: money against same-position bars (2026-12-22)
+
+Goal (operator, 2026-12-16): enter a multi-day rise at its start, leave at its end. Operator's "yes, check" of 2026-12-22.
+Written before any money figure for this feature was computed. No order, no key, no change of the signal bot, no download.
+
+## 1. What is known, and why this is not a clean test
+After the failed look at the depth model (`p6-own-depth-1220-spec.md` section 7) one of six features had the same sign in 2023, 2024 and 2025:
+`net_1d`, +4.4 / +3.0 / +1.7 pp of EARLY share, top third against the rest of P6 signals. It is post hoc, and the early share is mostly
+closeness to a low (`p6-matched-control-1221-spec.md`). 2023-2025 have been read many times. So a pass here is a reason to ask the operator
+for one look at 2026, never a proof. 2026 bars are not read: bars are cut at 2026-01-01, an open trade closes at its last price.
+
+## 2. Feature and choice
+`net_1d` = ln(bid now / bid a day before) - ln(ask now / ask a day before), depth within 1%, means of the last 24 hours and of the 24 hours
+before them, only hours closed at or before the fill (`p6_depth.features`, unchanged).
+**Selected** = at or above the 2/3 quantile of the same population's values in the previous 180 days (at least 200 values, otherwise the entry
+is left out). No other threshold, window or level is tried.
+
+## 3. Two populations, entries 2023-02-01 .. 2025-10-31
+- **P**: P6 signals on perps with depth files, where the feature was noticed. P6 stays dropped as a base; this is only the check of the finding.
+- **G**: ordinary bars of the 30 liquid perps with a continuous depth record (every 11th 4h bar, not within 6 bars after a P6 signal). The
+  feature was never read on them for multi-day trades. Their list was chosen by later turnover, so G is judged mainly inside itself (2 below).
+The depth days around P6 signals are not used for G: they were downloaded because a signal followed, which looks ahead.
+
+## 4. Money and criterion
+Exit B, costs 0.3% a trade, minus the held equal-weight market over the same bars (rebalanced shown beside). Each entry minus the mean of its 20
+nearest ordinary bars of the same month and other coins by turnover, distance from the low, age and volatility (`p6_null`); the controls are
+chosen without looking at their book. 97.5% intervals (two populations), whole months resampled.
+A population **ADVANCES** if all hold:
+1. selected minus same-position bars: lower bound > 0;
+2. selected minus rest, each net of its same-position bars: lower bound > 0;
+3. (1) keeps a positive mean when the last 24 h return is added to the matching (else the book only repeats the price);
+4. the matching is close: selected and rest differ from their controls by at most 0.10 sd on each of the four variables. Added before the run: a
+   test with few candidate bars showed that loose matching passes the distance from the low off as an effect.
+**ADVANCE** if any population advances: ask for one 2026 look. Otherwise **CLOSED**: no other window, level or threshold of this feature on
+these years. The detectable effect (80% power) is published, so "closed" is not read as "refuted" below it.
+
+## 5. Results
+(after the run)
