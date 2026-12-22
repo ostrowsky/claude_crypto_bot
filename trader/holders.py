@@ -27,6 +27,7 @@ NODES = (("https://rpc.mevblocker.io", 2500), ("https://gateway.tenderly.co/publ
          ("https://ethereum.public.blockpi.network/v1/rpc/public", 2500))                              # the last one is slow
 FIRST, LAST, PART = 4_000_000, 16_308_000, 50_000         # blocks, 2017-07 .. 2022-12-31
 TOP, HUB_PEERS, HUB_WEEKS, MIN_AGE = 100, 50, 4, 26
+SPAN = 1000
 BURN = ("00" * 20, "00" * 18 + "dead", "00" * 19 + "01", "dead" + "00" * 16 + "beef")
 WEEK = 7 * 86_400
 
@@ -68,17 +69,26 @@ def node_of(part: int, attempt: int) -> int:
     return (part + attempt) % 2 if attempt < 4 else 2
 
 
-def node_rpc(tokens: list, node: int):
-    url, span = NODES[node % len(NODES)]
+def node_rpc(tokens: list, node: int, ask=None, pause: float = 1.):
+    """One range of at most SPAN blocks; a hanging or failing node is replaced by the next one for this request only."""
+    ask = ask or (lambda url, q: call(url, "eth_getLogs", [q], 12))
 
     def rpc(lo, hi):
-        if hi - lo + 1 > span:
+        if hi - lo + 1 > SPAN:
             raise TooMany()
-        return call(url, "eth_getLogs", [{"fromBlock": hex(lo), "toBlock": hex(hi), "address": tokens, "topics": [TOPIC]}])
+        for k in range(6):
+            try:
+                return ask(NODES[node_of(node, k)][0], {"fromBlock": hex(lo), "toBlock": hex(hi), "address": tokens, "topics": [TOPIC]})
+            except OSError:
+                if k == 5:
+                    raise
+                time.sleep(pause * k)
     return rpc
 
 
 def logs(lo: int, hi: int, rpc) -> list:
+    if hi - lo + 1 > SPAN:
+        return [x for b in range(lo, hi + 1, SPAN) for x in logs(b, min(b + SPAN - 1, hi), rpc)]
     try:
         return rpc(lo, hi)
     except TooMany:
@@ -135,7 +145,7 @@ def fetch(workers: int = 8) -> int:
 
     def one(a):
         i, b = a
-        return fetch_part(d, b, min(b + PART, LAST) - 1, lambda k: node_rpc(tok, node_of(i, k)), index)
+        return fetch_part(d, b, min(b + PART, LAST) - 1, lambda k: node_rpc(tok, i + k), index)
     with ThreadPoolExecutor(workers) as p:
         for ok in p.map(one, enumerate(todo)):
             done += ok
@@ -174,7 +184,7 @@ def check(n: int = 20) -> int:
             have = (int(k.sum()), float(z["amt"][k].sum()))
         for j in range(8):
             try:
-                r = logs(lo, lo + 999, node_rpc(tok, node + j))
+                r = logs(lo, lo + 999, node_rpc(tok, node + j + 1))
                 got = parse(r, {a: i for i, a in enumerate(tok)}) if r else {"amt": np.zeros(0)}
                 return have[0] == len(r) and abs(have[1] - float(got["amt"].sum())) <= 1e-9 * max(have[1], 1), have[0]
             except (OSError, TooMany):

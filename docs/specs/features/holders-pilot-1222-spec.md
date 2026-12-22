@@ -30,3 +30,4 @@ Known limit, whatever the result: a cold wallet of an exchange has few counterpa
 _(empty until the run)_
 
 Download note: the slow node is used only as a spare; which node serves a range does not change the rules (section 3 compares nodes).
+Each request covers 1 000 blocks and moves to the next node after 12 s without an answer; before that one hanging request restarted a whole part.

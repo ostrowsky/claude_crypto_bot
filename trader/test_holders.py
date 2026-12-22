@@ -39,6 +39,17 @@ class TestFetch(unittest.TestCase):
         self.assertEqual([H.node_of(0, k) for k in range(6)], [0, 1, 0, 1, 2, 2])
         self.assertEqual({H.node_of(p, 0) for p in range(9)}, {0, 1})
 
+    def test_one_hanging_request_moves_to_the_next_node(self):
+        asked = []
+
+        def ask(url, q):
+            asked.append(url)
+            if len(asked) == 1:
+                raise TimeoutError("hangs")
+            return ["row"]
+        self.assertEqual(H.node_rpc([], 0, ask, pause=0)(0, 999), ["row"])
+        self.assertEqual(asked, [H.NODES[0][0], H.NODES[1][0]])
+
     def test_a_failed_part_leaves_no_file(self):
         with tempfile.TemporaryDirectory() as d:
             def rpc(lo, hi):
