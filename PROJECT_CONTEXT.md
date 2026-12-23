@@ -127,7 +127,8 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   `impulse_speed`, which is paused, so it is renamed `trend` and hits the RSI cap 72 (BTC 78.7). Letting such bars in is NOT supported: 2018-25 -0.35 pp a trade
   [-0.50, -0.18], all 8 years negative, same as the impulse entries the bot takes. A market-wide rise before BTC: +0.13 pp over 4 h [+0.03, +0.23], below costs, and it does not
   announce surges (4.5% vs 4.8% of ordinary hours). In this one case Zcash jumped 35 minutes earlier, on news. Do not re-test these rules.
-- **The ML goal gate runs on the OLD rule when the nightly run is late (seen 2026-12-22, open).** The goal model is trained after rl_memory; on a loaded machine the run took > 22 h.
+- **The ML goal gate ran on the OLD rule for 3.5 h on 2026-12-22: the nightly run took 24.7 h (FIXED 2026-12-23, `goal-model-order-1223-spec.md`).** The goal model was trained
+  last, after rl_memory; now it comes right after ml_signal. Open: the run itself is slow on a loaded machine, and over 24 h it makes the next night's run be skipped.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
   directional positions (1 638 M USD, 44 accounts) and by holding spot (917 M, 36); market makers are 3 accounts. Against 60 losers: no
   common entry rule; leaders gained when BTC fell (net short), losers were long. Descriptive, selected on outcome.

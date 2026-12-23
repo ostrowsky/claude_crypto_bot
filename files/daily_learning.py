@@ -685,10 +685,13 @@ async def run_full_cycle(
         # 19.04.2026: also refresh ml_signal_model, candidate ranker, rl_memory.
         # All best-effort — failures don't break the cycle.
         sig_result = retrain_ml_signal_model()
+        # Before the long steps: the live ML goal gate drops to the old rule when this model's floor is over 36 h old
+        # (goal-model-order-1223-spec.md; on 2026-12-22 it waited 17 h for the ranker and rl_memory).
+        goal_result = retrain_ml_goal_shadow()    # ml-goal-shadow-1012-spec.md
         rk_result = retrain_ml_candidate_ranker()
         mem_result = refresh_rl_memory()
         model_result["ml_signal_model"] = sig_result
-        model_result["ml_goal_shadow"] = retrain_ml_goal_shadow()    # ml-goal-shadow-1012-spec.md
+        model_result["ml_goal_shadow"] = goal_result
         model_result["ml_candidate_ranker"] = rk_result
         model_result["rl_memory"] = mem_result
         if mh:
