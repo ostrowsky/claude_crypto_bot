@@ -1,7 +1,7 @@
 """One model ranks all coins; the best 0-2 a day become multi-day trend signals (trend-picker-1225-spec.md). Research only, no order.
 
-  (from trader/) ../pyembed/python.exe -X utf8 trend_picker.py build choose|look|null1|null2   prepare the table
-                                              trend_picker.py choose | null | look             judge
+  (from trader/) ../pyembed/python.exe -X utf8 trend_picker.py build choose|look|null1..null7   prepare the table
+                                              trend_picker.py choose | null | look | nullK     judge (K = 3..7: one shuffled history of the look window)
 Reads the 15m archive and files/watchlist.json; writes trader/runtime/trend_picker/ and docs/audit/results/TREND_PICKER_*.json.
 """
 from __future__ import annotations
@@ -28,7 +28,8 @@ ARMS = ("START", "MONEY")
 PER_DAY, CAP, FLOOR_DAYS, PURGE, CLIP, LEVEL = 1.5, 2, 90, 120, 30., .80
 START = "2017-11-01"
 WINDOWS = {"choose": ("2024-01-01", (2020, 2021, 2022, 2023), 0), "look": ("2026-01-01", (2024, 2025), 0),
-           "null1": ("2024-01-01", (2020, 2021, 2022, 2023), 1), "null2": ("2024-01-01", (2020, 2021, 2022, 2023), 2)}
+           "null1": ("2024-01-01", (2020, 2021, 2022, 2023), 1), "null2": ("2024-01-01", (2020, 2021, 2022, 2023), 2),
+           **{f"null{i}": ("2026-01-01", (2024, 2025), i) for i in range(3, 8)}}
 RES = HERE.parent / "docs/audit/results"
 
 
@@ -303,6 +304,12 @@ def main(argv=None) -> int:
     a = sys.argv[1:] if argv is None else argv
     if len(a) == 2 and a[0] == "build" and a[1] in WINDOWS:
         build(a[1])
+        return 0
+    if a[0:1] and a[0] in WINDOWS and a[0] >= "null3":
+        PV.require_clean()
+        r = judge(load(a[0]), "START", WINDOWS[a[0]][1])
+        (RES / f"TREND_PICKER_{a[0].upper()}.json").write_text(json.dumps({"spec": "trend-picker-1225-spec.md", "result": r, "provenance": PV.block()}, indent=1), encoding="utf-8")
+        print(a[0], {k: r[k] for k in ("n", "early_minus", "money", "money_80", "p_money", "net")})
         return 0
     if a[:1] not in (["choose"], ["null"], ["look"]):
         print(__doc__)

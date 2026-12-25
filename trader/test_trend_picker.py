@@ -71,6 +71,11 @@ class TestPicking(unittest.TestCase):
             self.assertLess(max(T.WINDOWS[w][1]), 2024)
         self.assertEqual(T.WINDOWS["look"][0], "2026-01-01")
 
+    def test_shuffled_look_windows_are_never_the_real_one(self):
+        for i in range(3, 8):
+            self.assertEqual(T.WINDOWS[f"null{i}"], (*T.WINDOWS["look"][:2], i))
+        self.assertEqual([k for k, v in T.WINDOWS.items() if v[2] == 0], ["choose", "look"])
+
     def test_training_ends_120_days_before_the_year(self):
         t = np.arange(T.ms("2019-01-01"), T.ms("2021-06-01"), H4)
         m = T.train_mask(t, 2021)

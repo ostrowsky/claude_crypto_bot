@@ -51,3 +51,16 @@ come from that year's model, whose training ended 120 days before the year, so t
 | MONEY | 733 (0.50) | 8.3% | -3.6 pp | +5.28% | +1.76 pp [1.03, 2.53] | 0.00 / 0.999 |
 
 START is ahead of the control in both measures in each of the four years. MONEY earns more but buys rises that are already under way, so it does not do what it is asked for.
+
+### 2026-12-25 — shuffled histories, written before the look
+`TREND_PICKER_NULL.json`, the whole pipeline on two shuffled histories of the choice window.
+
+| START, minus control | real | shuffled 1 | shuffled 2 |
+|---|---|---|---|
+| early | +8.5 pp | +12.9 | +12.4 |
+| money | +1.21 pp | +0.43 | +0.25 |
+
+**The early advantage is geometry:** the model picks coins low above their last low, and there an entry is "early" more often on any path. It is no evidence of prediction, so condition (a) of section 4 is weaker than
+intended. Money is ahead of both shuffled histories. MONEY earns +2.3 and +3.3 pp on shuffled histories against +1.76 on the real one: its advantage is coin volatility and drift, not timing.
+**Added before the look, stricter only:** the registered verdict stays as it is, but a trial in the bot is recommended only if the money difference on 2024-25 is also above **all five** shuffled
+histories of the same window (`null3` .. `null7`, models trained on the shuffled past).
