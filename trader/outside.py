@@ -1,6 +1,6 @@
 """Do network use, attention, news or margin longs announce multi-day rises? (outside-sources-1225-spec.md). Research only, no order.
 
-  (from trader/) ../pyembed/python.exe -X utf8 outside.py cover | choose | look
+  (from trader/) ../pyembed/python.exe -X utf8 outside.py cover | choose | look | fresh-build | fresh
 Reads trader/runtime/outside/ and the price tables of rule_mix; writes docs/audit/results/OUTSIDE_*.json.
 """
 from __future__ import annotations
@@ -135,11 +135,11 @@ def read(source: str, coins: list, days: np.ndarray) -> np.ndarray:
 
 class Tables:
     """Price tables of one window, cut to whole days of its years, with the source features beside them."""
-    def __init__(self, w: str):
-        with np.load(R.folder() / f"{w}_0.npz") as z:
+    def __init__(self, w: str, tag: str = "", years=None):
+        with np.load(R.folder() / f"{w}_0{tag}.npz") as z:
             P = {k: z[k] for k in ("coins", "net_B", "early", "x_B", "r1", "r7", "c25", "VOLUP")}
         self.coins = P.pop("coins").tolist()
-        years = R.WINDOWS[w][1]
+        years = years or R.WINDOWS[w][1]
         t0 = R.ms(R.START)
         self.a = (R.ms(f"{years[0]}-01-01") - t0) // 14_400_000
         n = (len(P["net_B"]) - self.a) // BPD * BPD
@@ -201,19 +201,38 @@ def look(fin: list) -> dict:
     return out
 
 
+def fresh_verdict(r, bad: list) -> str:
+    ok = r and r["n"] >= 40 and r["net"] > 0 and r["p_money"] >= R.LEVEL and sum(b is None or r["money"] > b["money"] for b in bad) >= 4
+    return "NOT_CONFIRMED" if not ok else "CONFIRMED_FULL" if r["p_early"] >= R.LEVEL else "CONFIRMED"
+
+
+def fresh() -> dict:
+    W = Tables("look", "_fresh", range(2018, 2026))
+    r, bad = judge(W.D, W.form("HOLD|RAW"), True), [judge(W.D, W.form("HOLD|RAW", w)) for w in range(11, 16)]
+    return {"HOLD|RAW": {"real": r, "false": [b and {k: round(b[k], 2) for k in ("n", "early", "money", "net")} for b in bad], "link": W.link("HOLD|RAW"), "verdict": fresh_verdict(r, bad)}}
+
+
 def main(argv=None) -> int:
     import provenance as PV
     a = sys.argv[1:] if argv is None else argv
     if a == ["cover"]:
         print(json.dumps(cover(), indent=1))
         return 0
-    if a not in (["choose"], ["look"]):
+    if a == ["fresh-build"]:
+        from outside_data import FRESH
+        R.build("look", 0, [f"{c}USDT" for c in FRESH], "_fresh")
+        return 0
+    if a not in (["choose"], ["look"], ["fresh"]):
         print(__doc__)
         return 1
     PV.require_clean()
-    f = {k: R.RES / f"OUTSIDE_{k.upper()}.json" for k in ("choose", "look")}
+    f = {k: R.RES / f"OUTSIDE_{k.upper()}.json" for k in ("choose", "look", "fresh")}
     if a[0] == "choose":
         out = choose()
+    elif a[0] == "fresh":
+        if f["fresh"].exists():
+            sys.exit("the check was already run")
+        out = fresh()
     else:
         ch = json.loads(f["choose"].read_text(encoding="utf-8")) if f["choose"].exists() else None
         why = blocked(ch, f["look"].exists())

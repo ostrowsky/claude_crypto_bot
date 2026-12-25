@@ -39,3 +39,37 @@ Features use no later day; the publication delay is applied; residual is unrelat
 passes and noise does not; the look refuses a second run; page titles are added up; an unknown source is refused.
 
 ## 6. Results
+**Deviation, before the look:** GDELT answered 429 ("limit requests") to every request, also to single ones 25 seconds apart. The limit was not worked around; `NEWS` has no data and is left out. 10 candidates were judged.
+
+**Choice, 2018-2023** (pp a trade against the covered coins of the same bar): `HOLD|RAW` and `ADDR|AHEAD` qualify; both go to the look.
+
+| candidate | signals | net % | early pp (p) | money pp (p) | money of five false histories |
+|---|---|---|---|---|---|
+| HOLD RAW | 311 | +3.26 | +3.3 (0.98) | +2.22 (1.00) | -0.40, -0.69, 0.54, -0.12, -0.97 |
+| ADDR AHEAD | 608 | +2.38 | +2.5 (0.98) | +0.96 (0.99) | 0.25, 0.46, -0.49, 0.34, -0.11 |
+| WIKI RAW | 488 | +2.18 | -1.0 (0.21) | +0.85 (0.87) | up to 0.63 |
+| ADDR RAW | 676 | +1.94 | -0.7 (0.30) | +0.38 (0.74) | up to 0.58 |
+| HOLD AHEAD | 472 | +1.86 | +1.3 (0.82) | +0.34 (0.60) | up to 0.20 |
+| LONG AHEAD / RAW | 214 / 176 | +0.68 / +0.18 | below zero | +0.53 / +0.48 | up to 0.25 |
+| XFER RAW / AHEAD, WIKI AHEAD | 691 / 623 / 431 | +0.7..+1.4 | -2.9..0.0 | -0.25..-0.09 | |
+
+The daily rank correlation over all coins is weak (`ADDR|AHEAD` +0.019, t 1.9; `HOLD|RAW` +0.002, t 0.1), so if there is anything, it is in the rare strong bursts only.
+
+**Look, 2024-25, once: 0 of 2 pass.**
+
+| finalist | signals | net % | early pp (p) | money pp [80%] | money of five false histories | verdict |
+|---|---|---|---|---|---|---|
+| HOLD RAW | 215 | +0.61 [-1.55, 2.89] | +1.1 (0.73) | **+1.16 [0.55, 1.79]** (p 0.99) | 0.69, 0.68, 0.80, 0.48, -0.10 | NOT_PASSED: the early part is 0.73, not 0.80 |
+| ADDR AHEAD | 372 | -0.74 | +1.4 (0.89) | -0.63 [-1.31, 0.08] | -0.37..0.72 | NOT_PASSED |
+
+`HOLD|RAW` is the first money advantage in this project that repeated on later years and was above all false histories. Against it: about half of the size also appears on false histories (mean +0.51); without the five best trades
+the net is -0.52%; 2025 lost 1.66% a trade while the market fell; it wins 36% of the time. The bar is not lowered.
+
+## 7. Independent check of HOLD on other coins (registered before any price outcome of these coins was joined with the source)
+- **Rule frozen:** section 2-3, `HOLD|RAW`, nothing changed. Coins: the 35 assets with Coin Metrics `AdrBalCnt` and our own Binance archive that are **not** in the bot's list, delisted ones included; no stablecoins, wrapped coins, gold,
+  or ERC-20 placeholders of coins that moved to their own chain (vet, icx, nas, aion, qtum, btm, trx, ae). List: `outside_data.FRESH`.
+- **Years:** 2018-2025, all of them (a day counts when at least 12 of these coins are covered). One run. 2026 is not opened.
+- **Claim is money**, because that is what repeated; the early share is reported beside it and decides only the word FULL.
+  - `CONFIRMED` : at least 40 signals, net > 0, p(money) >= 0.80, money above at least 4 of 5 false histories. `CONFIRMED_FULL`: the same and p(early) >= 0.80. Otherwise `NOT_CONFIRMED`.
+- NOT_CONFIRMED closes the source for entries. CONFIRMED leads to a forward record, marked trial, by the operator's decision.
+- Known limits: these coins are smaller, so 0.30% costs are optimistic for some of them.

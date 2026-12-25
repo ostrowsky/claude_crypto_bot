@@ -94,6 +94,18 @@ class TestSignal(unittest.TestCase):
         self.assertIsNone(O.blocked({"finalists": ["WIKI|RAW"]}, False))
 
 
+class TestFresh(unittest.TestCase):
+    def test_verdict_words(self):
+        r = {"n": 90, "net": .5, "p_money": .9, "p_early": .5, "money": 1., "early": 1.}
+        low, high = {"money": 0., "early": 0.}, {"money": 2., "early": 0.}
+        self.assertEqual(O.fresh_verdict(r, [low] * 4 + [high]), "CONFIRMED")
+        self.assertEqual(O.fresh_verdict({**r, "p_early": .8}, [low] * 5), "CONFIRMED_FULL")
+        for bad in ({"n": 39}, {"net": -.1}, {"p_money": .79}):
+            self.assertEqual(O.fresh_verdict({**r, **bad}, [low] * 5), "NOT_CONFIRMED")
+        self.assertEqual(O.fresh_verdict(r, [low] * 3 + [high] * 2), "NOT_CONFIRMED")
+        self.assertEqual(O.fresh_verdict(None, [low] * 5), "NOT_CONFIRMED")
+
+
 class TestDownload(unittest.TestCase):
     def test_titles_are_added_and_missing_page_is_skipped(self):
         pages = iter([{"items": [{"timestamp": "2020010100", "views": 5}]}, None, {"items": [{"timestamp": "2020010100", "views": 7}, {"timestamp": "2020010200", "views": 1}]}])
@@ -108,6 +120,8 @@ class TestDownload(unittest.TestCase):
         W = {s[:-4] for s in json.loads((Path(D.__file__).parents[1] / "files/watchlist.json").read_text(encoding="utf-8"))}
         for m in (D.CM, D.WIKI, D.NAME, D.BFX):
             self.assertLessEqual(set(m), W)
+        self.assertEqual(len(D.FRESH), 35)
+        self.assertFalse(set(D.FRESH) & W)
 
 
 if __name__ == "__main__":

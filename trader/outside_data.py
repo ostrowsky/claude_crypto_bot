@@ -1,6 +1,6 @@
 """Download of free outside series: network use, attention, news, margin longs (outside-sources-1225-spec.md). Public GET only.
 
-  (from trader/) ../pyembed/python.exe -X utf8 outside_data.py coinmetrics|wiki|gdelt|bitfinex
+  (from trader/) ../pyembed/python.exe -X utf8 outside_data.py coinmetrics|fresh|wiki|gdelt|bitfinex
 Writes trader/runtime/outside/<source>/<SYMBOL>[_metric].json as {"YYYY-MM-DD": value}. A file that exists is not downloaded again.
 """
 from __future__ import annotations
@@ -20,6 +20,9 @@ FIRST, LAST = "2017-01-01", "2026-12-20"
 CM = {"BTC": "btc", "ETH": "eth", "XRP": "xrp", "TRX": "trx", "DOGE": "doge", "ADA": "ada", "AVAX": "avaxc", "SHIB": "shib_eth", "LINK": "link", "LTC": "ltc", "BCH": "bch",
       "UNI": "uni", "ICP": "icp", "AAVE": "aave", "POL": "matic_eth", "UMA": "uma", "CRV": "crv", "SUSHI": "sushi", "COMP": "comp", "YFI": "yfi", "SNX": "snx", "LDO": "ldo",
       "1INCH": "1inch", "ALGO": "algo", "XLM": "xlm", "ETC": "etc", "PAXG": "paxg", "QNT": "qnt", "MANA": "mana", "ZRX": "zrx", "ZIL": "zil_eth", "BAT": "bat", "GLM": "gnt"}
+# assets outside the bot's list, for the independent check (section 7)
+FRESH = {**{a.upper(): a for a in ("ant bal btg cvc dash dcr dgb elf eos fun gas gno knc lend lpt mkr neo omg perp poly powr ren rep snt srm alpha ftt wnxm wtc xem xvg zec").split()},
+         "BCHSV": "bsv", "LRC": "lrc_eth", "FLOW": "flow_native"}
 CM_METRICS = ("AdrActCnt", "TxTfrCnt", "AdrBalCnt")
 # every title an article has had: views are counted under the title of that day, so the titles are added up
 WIKI = {"BTC": ["Bitcoin"], "ETH": ["Ethereum"], "BNB": ["Binance"], "XRP": ["Ripple_(payment_protocol)", "XRP_Ledger", "Ripple_Labs"],
@@ -73,7 +76,7 @@ def add(d: dict, day: str, v) -> None:
 
 def coinmetrics(c: str) -> dict:
     out, url = {m: {} for m in CM_METRICS}, ("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?page_size=10000&frequency=1d&metrics=" + ",".join(CM_METRICS)
-                                             + f"&assets={CM[c]}&start_time={FIRST}&end_time={LAST}")
+                                             + f"&assets={(CM | FRESH)[c]}&start_time={FIRST}&end_time={LAST}")
     while url:
         z = get(url, 1.)
         for r in z["data"]:
@@ -120,7 +123,7 @@ def bitfinex(c: str) -> dict:
         start = z[-1][0] + 1
 
 
-SRC = {"coinmetrics": (coinmetrics, CM, "_AdrBalCnt"), "wiki": (wiki, WIKI, ""), "gdelt": (gdelt, NAME, ""), "bitfinex": (bitfinex, BFX, "")}
+SRC = {"coinmetrics": (coinmetrics, CM, "_AdrBalCnt"), "fresh": (coinmetrics, FRESH, "_AdrBalCnt"), "wiki": (wiki, WIKI, ""), "gdelt": (gdelt, NAME, ""), "bitfinex": (bitfinex, BFX, "")}
 
 
 def main(argv=None) -> int:
@@ -129,7 +132,7 @@ def main(argv=None) -> int:
         print(__doc__)
         return 1
     fn, coins, last = SRC[a[0]]
-    d = folder(a[0])
+    d = folder("coinmetrics" if a[0] == "fresh" else a[0])
     for c in coins:
         if (d / f"{c}USDT{last}.json").exists():
             continue
