@@ -376,6 +376,18 @@ def record_rejection(hyp: dict, vr: dict) -> None:
         print(f"[L3] already_tried write failed: {e}")
 
 
+def record_acceptance(hyp: dict, vr: dict) -> None:
+    """Remember an L3 accept too: L2 re-proposed accepted ideas for weeks (accepted-proposals-1225-spec.md)."""
+    try:
+        PL.append_jsonl(PL.ALREADY_TRIED, {
+            "ts": PL.utc_now_iso(), "rule": hyp.get("rule"), "config_key": hyp.get("config_key"),
+            "diff": hyp.get("diff"), "stage": "accepted", "hypothesis_id": hyp.get("hypothesis_id"),
+            "note": str(vr.get("reason") or "")[:300],
+        })
+    except Exception as e:  # memory must not break validation
+        print(f"[L3] already_tried write failed: {e}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hypothesis", help="hypothesis_id (looked up in .runtime/pipeline/hypotheses)")
@@ -413,6 +425,7 @@ def main():
     hyp["validation_report"] = report
     if vr.get("verdict") == "accept":
         hyp["status"] = "validated"
+        record_acceptance(hyp, vr)
     elif vr.get("verdict") == "reject":
         hyp["status"] = "rejected"
         record_rejection(hyp, vr)

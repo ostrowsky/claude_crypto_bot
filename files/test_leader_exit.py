@@ -35,7 +35,7 @@ class TestSwitch(unittest.TestCase):
         self.assertEqual(a, "switch")
         self.assertTrue(p.leader_mode)
         self.assertEqual(p.leader_since_ts, T0 + 4 * BAR)
-        self.assertAlmostEqual(p.trail_stop, 110.0 - 8.8)      # 8% floor > 2*ATR
+        self.assertAlmostEqual(p.trail_stop, 110.0 - 13.2)     # 12% floor > 2*ATR
         self.assertIn("№2", why)
 
     def test_switch_may_lower_the_stop(self):
@@ -74,7 +74,7 @@ class TestHoldAndExit(unittest.TestCase):
         p = self.leader()
         a, _ = LX.step(p, sym="AUSDT", tf="15m", close=120.0, atr=1.0, bar_ts=T0 + 2 * BAR, ranks=ranks(T0 + 2 * BAR, {"AUSDT": (5, 0.2)}))
         self.assertEqual(a, "hold")
-        self.assertAlmostEqual(p.trail_stop, 120.0 - 9.6)
+        self.assertAlmostEqual(p.trail_stop, 120.0 - 14.4)
 
     def test_exit_on_the_wide_trail(self):
         p = self.leader()
@@ -154,7 +154,7 @@ class TestProtection(unittest.TestCase):
     def test_flags(self):
         self.assertIs(config.LEADER_EXIT_ENABLED, True)
         self.assertEqual((config.LEADER_EXIT_RANK_MAX, config.LEADER_EXIT_MIN_RET, config.LEADER_EXIT_FLOOR_PCT,
-                          config.LEADER_EXIT_LOST_RANK, config.LEADER_EXIT_LOST_MIN_BARS), (5, 0.03, 0.08, 10, 4))
+                          config.LEADER_EXIT_LOST_RANK, config.LEADER_EXIT_LOST_MIN_BARS), (5, 0.03, 0.12, 10, 4))
         self.assertEqual(tuple(config.LEADER_EXIT_TF), ("15m",))
 
 

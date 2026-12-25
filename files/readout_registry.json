@@ -330,6 +330,33 @@
     "otherwise": "inconclusive; extend the window with a new entry, criteria never loosened"
    },
    "rollback": "ML_GOAL_GATE_ENABLED = False + restart"
+  },
+  {
+   "id": "LEADER-FLOOR12",
+   "title": "leader mode trail floor 12% (was 8%)",
+   "kind": "computed",
+   "fn": "readout_leader_floor",
+   "flag": "LEADER_EXIT_FLOOR_PCT",
+   "floor_new": 0.12,
+   "floor_old": 0.08,
+   "switched_on_utc": "2026-12-26T00:00:00Z",
+   "window_from": "2026-12-27",
+   "due": "2027-03-27",
+   "min_days": 60,
+   "min_trades": 30,
+   "spec": "docs/specs/features/accepted-proposals-1225-spec.md",
+   "expected": {
+    "rocket_day_pp": "+0.248 [+0.030, +0.527] (trades from 2026-10-11, exploratory)",
+    "all_trades_pp": "-0.008 [-0.029, +0.013]",
+    "changed_trades_per_day": 0.45
+   },
+   "criteria": {
+    "keep": "rocket-day mean > 0 AND all-trade lower 95% >= -0.10 pp AND all-trade upper 95% >= 0 (no harm; NOT a proof of gain)",
+    "rollback": "all-trade upper 95% < 0, OR all-trade lower 95% < -0.10 pp, OR rocket-day upper 95% < 0",
+    "otherwise": "inconclusive; min_trades counts CHANGED trades",
+    "anomaly": "the live floor differs from floor_new"
+   },
+   "rollback": "LEADER_EXIT_FLOOR_PCT = 0.08 + restart"
   }
  ]
 }

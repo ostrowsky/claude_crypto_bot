@@ -1412,7 +1412,7 @@ LEADER_ALERT_MAX_PER_DAY: int = 3
 LEADER_ALERT_FETCH_CONCURRENCY: int = 8
 # Leader exit mode (X-7b, operator 2026-09-27; leader_exit.py). A 15m position
 # whose coin is top-3 of the day by return since the UTC open at >= +5% is held on
-# a wide trail (stop reset to close - max(k*ATR, 8%*close), then ratchet); every
+# a wide trail (stop reset to close - max(k*ATR, floor*close), then ratchet); every
 # other exit is skipped; exit on the trail, on dropping out of the day's top-10
 # (>= 1h after the switch) or after 7 days. Backtest (leader-exit-x6-spec.md, all
 # 15m trades since 2026-03-01): rocket-days +1.18 pp [+0.75, +1.68], 7/7 months;
@@ -1425,7 +1425,10 @@ LEADER_EXIT_TF: tuple = ("15m",)
 # Rollback to X-7b: 3 / 0.05.
 LEADER_EXIT_RANK_MAX: int = 5
 LEADER_EXIT_MIN_RET: float = 0.03
-LEADER_EXIT_FLOOR_PCT: float = 0.08
+# 0.08 -> 0.12 (operator 2026-12-25): on trades after the first proposal rocket-days
+# +0.25 pp [+0.03, +0.53], all trades -0.01 [-0.03, +0.01]. Readout LEADER-FLOOR12.
+# Rollback: 0.08 + restart (accepted-proposals-1225-spec.md).
+LEADER_EXIT_FLOOR_PCT: float = 0.12
 LEADER_EXIT_LOST_RANK: int = 10
 LEADER_EXIT_LOST_MIN_BARS: int = 4
 LEADER_EXIT_MAX_HOLD_BARS: int = 672

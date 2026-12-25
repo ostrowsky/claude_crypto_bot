@@ -1548,6 +1548,19 @@ REFUTED: at 3/5/10 msg/day precision rises to 0.47/0.36/0.25 (vs 0.11) but early
 winner catches drop to 0-1 of 18 -- the precise scores already contain the answer
 (late). Spec: `docs/specs/features/valid-proposals-1001-spec.md`.
 
+### Accepted proposals were hidden; leader floor 8% → 12% (2026-12-25)
+
+L3 accepted eight proposals on four exit settings between 10-11 and 12-20 and the operator never saw them. L3 marks an
+accept `validated`, while both reports listed only `pending_validation`. Now `pipeline_lib.awaiting_decision()` feeds the
+next-step block and the health count, accepts are written to `already_tried.jsonl`, and L2 does not repeat a (key,
+direction) that awaits a decision or was decided in the last 30 days. A stray `<` ("PSI < 0.25") had cost 18 of 28 sends
+since 11-17 a message part (HTTP 400): it is escaped, with a plain-text fallback.
+
+**`LEADER_EXIT_FLOOR_PCT = 0.12`** (operator). On trades after its first proposal: rocket-days +0.25 pp [+0.03, +0.53], all
+trades −0.01 [−0.03, +0.01]. It holds leaders longer and is NOT shown to raise total profit. Readout `LEADER-FLOOR12`, due
+2027-03-27. Rollback: 0.08 + restart. Deferred, not confirmed on later trades: `LEADER_EXIT_LOST_MIN_BARS` 8, alignment
+trail 10%, `LEADER_EXIT_MIN_RET` 1.5%. Spec: `docs/specs/features/accepted-proposals-1225-spec.md`.
+
 ### Morning report: invalid statements removed (2026-10-01)
 
 One status mismatch ("measured" written, "verified" checked) printed four false
@@ -1853,7 +1866,7 @@ DECOUPLING_GATE_ENABLED = False               # reserved; needs shadow-replay fi
 POLL_HEARTBEAT_ENABLED = True                 # per-coin per-bar poll log, logging only (2026-09-25)
 TREND_15M_QUALITY_ZERO_FORECAST_AS_NO_DATA = True  # forecast 0.000 = no data, not a block (2026-09-25, p0-validation-0925)
 LEADER_ALERT_ENABLED = True                   # info alert: coin held top-3 of the day 2h (backtest 69% end top-3, live 53% -> readout ROLLBACK_SUGGESTED, kept by operator 10-21 with live numbers in the text), not a buy (2026-09-27)
-LEADER_EXIT_ENABLED = True                    # X-7b/X-9c: held coin top-5 of the day at +3% -> wide 8% trail, exit on losing top-10 (2026-09-28)
+LEADER_EXIT_ENABLED = True                    # X-7b/X-9c: held coin top-5 of the day at +3% -> wide trail (12% since 2026-12-25), exit on losing top-10 (2026-09-28)
 COOLDOWN_PERSIST_ENABLED = True               # post-exit cooldowns survive a restart (.runtime/cooldowns.json) (2026-09-28)
 L3_GOAL_VALIDATOR_ENABLED = True              # L3 judged by the goal, not the 4h peak (goal_validator.py, 2026-09-29)
 INCIDENT_ANALYST_ENABLED = True               # daily: where each winner was lost (incident_analyst.py, 2026-09-29)

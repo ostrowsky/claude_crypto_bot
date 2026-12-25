@@ -1533,14 +1533,17 @@ def _action_needed_count() -> int:
     not still waiting for a validator. Avoids over-promising "N decisions
     for you" when those N have no data to decide on."""
     superseded = _superseded_hyps()
-    n = 0
+    n = len(PL.awaiting_decision())     # accepted by L3 (status "validated"), no decision yet
     for p in PL.HYPOTHESES.glob("h-*.json"):
         h = PL.read_json(p) or {}
         if h.get("status") != "pending_validation":
             continue
         if h.get("hypothesis_id") in superseded:
             continue
-        v = ((h.get("validation_report") or {}).get("result") or {}).get("verdict")
+        res = (h.get("validation_report") or {}).get("result") or {}
+        v = res.get("verdict")
+        if v == "needs_review" and res.get("validator") in ("exit_validator", "goal_validator"):
+            continue                    # the criterion was not met: nothing to decide
         if v in ("accept", "needs_review"):
             n += 1
     return n

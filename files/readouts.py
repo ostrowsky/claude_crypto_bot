@@ -1152,7 +1152,48 @@ def readout_weak_exit_shadow(r: dict, ctx: dict) -> dict:
     return out
 
 
+def leader_floor_verdict(all_d: dict, rocket_d: dict) -> str:
+    """LEADER-FLOOR12: new floor minus old, pp per trade (accepted-proposals-1225-spec.md)."""
+    if not all_d.get("n") or not rocket_d.get("n"):
+        return "INCONCLUSIVE"
+    if all_d["hi95"] < 0 or all_d["lo95"] < -0.10 or rocket_d["hi95"] < 0:
+        return "ROLLBACK_SUGGESTED"
+    return "KEEP" if rocket_d["mean"] > 0 else "INCONCLUSIVE"
+
+
+def readout_leader_floor(r: dict, ctx: dict) -> dict:
+    """The same live trades replayed at the new and at the old leader floor."""
+    import config as cfg
+    import exit_validator as EV
+    days = set(ctx["days"])
+    grid = EV.load_grid(int(getattr(cfg, "ATR_PERIOD", 14)))
+    trades = [t for t in EV.load_trades(grid, r["window_from"]) if t["day"] in days]
+    base = EV.leader_params(cfg)
+    new_p, old_p = dict(base, floor=r["floor_new"]), dict(base, floor=r["floor_old"])
+    a_new, sw = EV.leader_arm(grid, trades, new_p)
+    a_old, _ = EV.leader_arm(grid, trades, old_p)
+    rockets, _ = EV.day_labels()
+    diffs, rk, pending, unobservable = [], [], 0, 0
+    for t, x, y, s in zip(trades, a_new, a_old, sw):
+        if x is None or y is None:
+            unobservable += 1
+        elif s is not None and not (_wide_resolved(grid, t, s, new_p) and _wide_resolved(grid, t, s, old_p)):
+            pending += 1
+        else:
+            diffs.append(x - y)
+            if (t["day"], t["sym"]) in rockets:
+                rk.append(x - y)
+    changed = sum(1 for d in diffs if abs(d) > 1e-9)
+    live = float(getattr(cfg, "LEADER_EXIT_FLOOR_PCT", 0.0))
+    anomalies = [] if live == r["floor_new"] else [f"live floor is {live:g}, the readout expects {r['floor_new']:g}"]
+    al, ro = EV.paired(diffs, random.Random(29)), EV.paired(rk, random.Random(30))
+    return {"days": len(days), "trades": len(diffs), "changed": changed, "pending": pending,
+            "unobservable": unobservable, "all_trades_diff_pp": al, "rocket_day_diff_pp": ro, "anomalies": anomalies,
+            "_n_trades": changed, "_anomaly": bool(anomalies), "_verdict": leader_floor_verdict(al, ro)}
+
+
 FNS = {"readout_corr_cap3": readout_corr_cap3,
+       "readout_leader_floor": readout_leader_floor,
        "readout_weak_exit_shadow": readout_weak_exit_shadow,
        "readout_leader_positioning_oi": readout_leader_positioning_oi,
        "readout_ml_goal_shadow": readout_ml_goal_shadow,

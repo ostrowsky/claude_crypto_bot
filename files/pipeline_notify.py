@@ -23,8 +23,10 @@ CLI:
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -439,7 +441,8 @@ def collect_review_candidates(top_n: int = DEFAULT_REVIEW_TOP_N) -> list[dict]:
         return (-sev, -days, h.get("hypothesis_id", ""))
 
     out.sort(key=sort_key)
-    return out[:top_n]
+    # accepted by L3 first: they are the only ones with a passed criterion
+    return (sorted(PL.awaiting_decision(), key=sort_key) + out)[:top_n]
 
 
 # ----- Plain-language helpers ---------------------------------------------
@@ -660,6 +663,15 @@ def _format_measurement_block(m: dict, rule: str, hyp: dict) -> list[str]:
 # ----- Bottom-line verdict ------------------------------------------------
 
 
+def _plain_exit_effect(res: dict) -> str | None:
+    """The effect of an exit setting in the operator's words (exit_validator only)."""
+    rk, al = res.get("rocket_day_diff_pp") or {}, res.get("all_trades_diff_pp") or {}
+    if res.get("validator") != "exit_validator" or rk.get("mean") is None or al.get("mean") is None:
+        return None
+    return (f"в дни сильного роста {rk['mean']:+.2f} п.п. на сделку [{rk['lo95']:+.2f}; {rk['hi95']:+.2f}], "
+            f"по всем сделкам {al['mean']:+.2f} п.п.")
+
+
 def _pipeline_verdict(hyp: dict,
                       measured: dict | None,
                       advisor: dict | None) -> tuple[str, str, str]:
@@ -685,9 +697,11 @@ def _pipeline_verdict(hyp: dict,
         if l3:
             v = l3.get("verdict")
             rsn = (l3.get("reason") or "").strip()
+            if v == "needs_review" and l3.get("validator") in ("exit_validator", "goal_validator"):
+                return ("❌", "Не апрувить", "критерий проверки не выполнен, польза не доказана.")
             if v == "accept":
                 return ("✅", "APPROVE",
-                        rsn or "L3 honest sweep: strong over-block confirmed.")
+                        _plain_exit_effect(l3) or rsn or "L3 honest sweep: strong over-block confirmed.")
             if v == "needs_review":
                 return ("⚠️", "APPROVE с оговоркой",
                         rsn or "L3 honest sweep: data-supported, moderate n.")
@@ -1229,6 +1243,15 @@ def build_full_message(
 _HTML_TAGS = ("b", "i", "u", "s", "code", "pre")
 
 
+_STRAY_LT = re.compile(r"<(?!/?(?:%s)>)" % "|".join(_HTML_TAGS))
+
+
+def escape_stray_lt(text: str) -> str:
+    """Escape every '<' that does not open or close an allowed tag: 'PSI < 0.25' cost
+    18 of 28 morning reports a part (HTTP 400, 2026-11-17..12-25)."""
+    return _STRAY_LT.sub("&lt;", text)
+
+
 def _close_tags(text: str) -> str:
     """Drop a dangling '<...' and close tags left open, so Telegram's HTML parser accepts it."""
     lt, gt = text.rfind("<"), text.rfind(">")
@@ -1316,7 +1339,7 @@ def _message_parts(
         parts.append(rollback_block)
     if review_block:
         parts.append(review_block)
-    return parts
+    return [escape_stray_lt(p) for p in parts]
 
 
 # ---------------------------------------------------------------------------
@@ -1404,6 +1427,11 @@ def send_to_chat(
         "disable_web_page_preview":  True,
     }
     status, body = http_post(url, payload, timeout=timeout)
+    if status == 400 and "parse entities" in body:
+        # a report without bold text beats a lost report
+        payload.pop("parse_mode")
+        payload["text"] = html.unescape(re.sub(r"</?(?:%s)>" % "|".join(_HTML_TAGS), "", payload["text"]))
+        status, body = http_post(url, payload, timeout=timeout)
     return {"ok": 200 <= status < 300, "status": status, "body": body, "chat_id": chat_id}
 
 

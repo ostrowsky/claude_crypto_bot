@@ -509,6 +509,19 @@ def filter_already_tried(hypotheses: list[dict]) -> list[dict]:
     return [h for h in hypotheses if (h.get("rule"), h.get("config_key")) not in blocked]
 
 
+def filter_open_or_decided(hypotheses: list[dict], days: int = 30) -> list[dict]:
+    """Skip a (key, direction) that awaits the operator or was decided in the last `days` days.
+
+    filter_already_tried compares rule NAMES, and L2 invents a new name each week.
+    """
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    taken = {(h.get("config_key"), PL.change_direction(h.get("diff"))) for h in PL.awaiting_decision()}
+    for d in PL.iter_jsonl(PL.DECISIONS_LOG):
+        if str(d.get("ts") or "") >= cutoff and d.get("config_key"):
+            taken.add((d["config_key"], PL.change_direction(d.get("diff"))))
+    return [h for h in hypotheses if (h.get("config_key"), PL.change_direction(h.get("diff"))) not in taken]
+
+
 def filter_locked_keys(hypotheses: list[dict]) -> list[dict]:
     return [h for h in hypotheses if h.get("config_key") not in DNT_KEYS]
 
@@ -601,6 +614,7 @@ def main():
     # Merge: rule first (deterministic priority), then Claude additions
     hypotheses = dedup_by_key(rule_hyps + claude_hyps)
     hypotheses = filter_already_tried(hypotheses)
+    hypotheses = filter_open_or_decided(hypotheses)
     hypotheses = filter_locked_keys(hypotheses)
     hypotheses = filter_unknown_keys(hypotheses)
     # Attach incident evidence BEFORE ranking so severity bumps take effect

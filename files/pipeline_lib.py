@@ -190,3 +190,51 @@ def active_over_blockers(over_blocking: list, active: "set[str] | None") -> tupl
 
 def load_already_tried() -> list[dict]:
     return list(iter_jsonl(ALREADY_TRIED))
+
+
+# ---- accepted proposals waiting for the operator (accepted-proposals-1225-spec.md)
+
+def live_config_value(key: str):
+    """Current value of a config constant, None when unknown."""
+    try:
+        import config
+        return getattr(config, key, None)
+    except Exception:
+        return None
+
+
+def change_direction(diff: "dict | None"):
+    """+1 / -1 for a numeric change, the target itself otherwise."""
+    d = diff or {}
+    try:
+        delta = float(d.get("to")) - float(d.get("from"))
+        return (delta > 0) - (delta < 0)
+    except (TypeError, ValueError):
+        return str(d.get("to"))
+
+
+def awaiting_decision() -> list[dict]:
+    """Proposals L3 accepted and nobody has decided yet, newest per (key, direction).
+
+    Until 2026-12-25 nothing read them: L3 marks an accept `validated` while the
+    reports listed only `pending_validation`.
+    """
+    decided = set()
+    for d in iter_jsonl(DECISIONS_LOG):
+        decided.update(x for x in (d.get("hypothesis_id"), d.get("defers")) if x)
+    locked = set((load_do_not_touch() or {}).get("config_keys_locked", []))
+    newest: dict = {}
+    for p in sorted(HYPOTHESES.glob("h-*.json")):
+        h = read_json(p) or {}
+        key, diff = h.get("config_key"), h.get("diff") or {}
+        verdict = ((h.get("validation_report") or {}).get("result") or {}).get("verdict")
+        if h.get("status") != "validated" or verdict != "accept" or key in locked \
+                or h.get("hypothesis_id") in decided:
+            continue
+        live = live_config_value(key) if key else None
+        if live is not None and diff.get("from") is not None and live != diff["from"]:
+            continue                    # the setting moved since: the tested step no longer exists
+        slot = (key, change_direction(diff))
+        if slot not in newest or str(h.get("generated_at") or "") >= str(newest[slot].get("generated_at") or ""):
+            newest[slot] = h
+    return list(newest.values())
