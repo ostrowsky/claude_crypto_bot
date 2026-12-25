@@ -56,3 +56,21 @@ verdict; the look needs a saved choice and opens once.
 result of the look is NOT_PASSED.
 Seen beside it, not chosen: `HIGH20|B` catches only 29% of the trends (below the 40% bar), but shuffled bars give 16% (p95 25%), signals in the first third 13% against 9% (p95 13%),
 false 22%, net +2.81% (+1.59%, p95 +3.32). Best of 8 on one window, so an observation only; it is not looked at on 2023-26 here.
+
+### 2026-12-25 — the single look, 2023-01..2026-12-21: NOT_PASSED
+Code 7a483a7, `docs/audit/results/BTC_TREND_LOOK.json`. REBOUND|WIDE, 38 trends, 82 signals (21 a year), 11.6 days in a trade on average.
+
+| | rule | shuffled bars: median (95th percentile) |
+|---|---|---|
+| caught at one third | 37% (bar 40%) | 50% (63%) |
+| kept | 71% | 70% (74%) |
+| time in position | 66% | 62% |
+| signals in the first third | 12% | 24% (31%) |
+| signals outside any trend | 59% | 52% (59%) |
+| net per trade | +1.08%, median -2.00%, 38% positive | +0.92% (+2.03%) |
+
+By year: 2023 +4.96%, 2024 +3.37%, 2025 -0.83%, 2026 -1.64%. It keeps 71% of the rises because it is in the market 66% of the time, not because it knows when. Caught and
+early are below the worlds' median, so a useful early signal is refuted for this rule, not only "not shown". Do not re-test it, and do not re-test the other seven pairs on
+2018-22; they were not looked at on 2023-26.
+**The case (no evidence):** the rule bought on 12-19 at 46 935 and still held on 12-25, +5.9%; HIGH5 the same from 47 248. SURGE and HIGH20 gave no signal. So a long exit with its own slot
+does hold such a move, but the same rule gives 59% false signals.
