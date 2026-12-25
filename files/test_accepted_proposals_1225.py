@@ -37,7 +37,7 @@ class Base(unittest.TestCase):
     def put(self, hid, key="FLOOR", frm=0.08, to=0.12, status="validated", verdict="accept", **kw):
         h = {"hypothesis_id": hid, "rule": kw.pop("rule", "r_" + hid), "config_key": key, "status": status,
              "diff": {"from": frm, "to": to}, "severity": kw.pop("severity", "yellow"), "generated_at": hid[2:12],
-             "validation_report": {"result": {"validator": "exit_validator", "verdict": verdict, "reason": "x", **REASON}}}
+             "validation_report": {"generated_at": kw.pop("checked", PL.utc_now_iso()), "result": {"validator": "exit_validator", "verdict": verdict, "reason": "x", **REASON}}}
         PL.write_json(self.hyp / f"{hid}.json", h)
         return h
 
@@ -66,6 +66,10 @@ class Awaiting(Base):
         self.assertEqual(self.ids(), [])
         self.put("h-2027-02-07-c", "BARS", 4, 8)
         self.assertEqual(self.ids(), ["h-2027-02-07-c"])
+
+    def test_an_old_check_is_not_offered(self):
+        self.put("h-2026-06-17-a", checked="2026-06-17T00:00:00Z")
+        self.assertEqual(self.ids(), [])
 
     def test_locked_and_other_statuses_are_not_listed(self):
         PL.write_json(PL.DO_NOT_TOUCH, {"config_keys_locked": ["BARS"]})

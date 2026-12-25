@@ -18,7 +18,7 @@ Between 10-11 and 12-20 L3 accepted eight proposals on four exit settings. None 
 ## 2. Required behaviour
 
 - R1. `pipeline_lib.awaiting_decision()`: status `validated`, verdict `accept`, no decision recorded for the id,
-  key not locked, live value still equal to `diff.from`; the newest one per (key, direction). A decision also covers older copies of the same (key, direction).
+  key not locked, live value still equal to `diff.from`; the newest one per (key, direction). The check itself is at most 60 days old. A decision also covers older copies of the same (key, direction).
 - R2. The next-step block shows these first, in plain Russian with the effect; the health report counts them.
 - R3. `needs_review` from `exit_validator` / `goal_validator` means the criterion was not met: never "можно применить".
 - R4. L3 accept is written to `already_tried.jsonl` (`stage = accepted`).

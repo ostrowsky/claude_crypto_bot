@@ -213,6 +213,9 @@ def change_direction(diff: "dict | None"):
         return str(d.get("to"))
 
 
+ACCEPT_VALID_DAYS = 60      # an accept older than this was measured on another bot and market
+
+
 def awaiting_decision() -> list[dict]:
     """Proposals L3 accepted and nobody has decided yet, newest per (key, direction).
 
@@ -226,6 +229,7 @@ def awaiting_decision() -> list[dict]:
             slot = (d["config_key"], change_direction(d.get("diff")))
             covered[slot] = max(covered.get(slot, ""), str(d.get("ts") or ""))
     locked = set((load_do_not_touch() or {}).get("config_keys_locked", []))
+    oldest = (datetime.now(timezone.utc) - timedelta(days=ACCEPT_VALID_DAYS)).isoformat()
     newest: dict = {}
     for p in sorted(HYPOTHESES.glob("h-*.json")):
         h = read_json(p) or {}
@@ -233,6 +237,8 @@ def awaiting_decision() -> list[dict]:
         verdict = ((h.get("validation_report") or {}).get("result") or {}).get("verdict")
         if h.get("status") != "validated" or verdict != "accept" or key in locked \
                 or h.get("hypothesis_id") in decided:
+            continue
+        if str((h.get("validation_report") or {}).get("generated_at") or "") < oldest:
             continue
         live = live_config_value(key) if key else None
         if live is not None and diff.get("from") is not None and live != diff["from"]:
