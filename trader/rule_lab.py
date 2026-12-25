@@ -635,7 +635,7 @@ def describe(A, cat, r: int) -> dict:
     return out
 
 
-FROZEN, FLOOR = ("G_REG", ("BTC_UP3",), "TR3"), 1e6
+FROZEN, FLOOR, Z90 = (("G_REG", ("BTC_UP3",), "TR3"), ("QUIET", (), "TR3")), 1e6, 1.2816
 
 
 def picks(e: dict, rule: tuple, use: np.ndarray) -> np.ndarray:
@@ -676,8 +676,8 @@ def same_moment(p: dict, b: dict, e: dict, i: np.ndarray, xi: int, may: np.ndarr
     return out
 
 
-def check(p: dict, seen: set, rule: tuple = FROZEN) -> dict:
-    e, b, xi = events(p), base(p), EXITS.index(rule[2])
+def check(p: dict, e: dict, b: dict, seen: set, rule: tuple) -> dict:
+    xi = EXITS.index(rule[2])
     may = (mean(p["q"], 180) * 6 >= FLOOR) & ~np.array([s in seen for s in p["sym"]])[None]
     i = picks(e, rule, may[e["J"], e["C"]] & (e["win"] >= 0))
     i = i[(e["fill"][i] >= ms(WINDOWS[0][0]))]
@@ -695,7 +695,7 @@ def check(p: dict, seen: set, rule: tuple = FROZEN) -> dict:
                      "good_pct": 100 * g.mean(), "control_good_pct": 100 * m[q, 1].mean(), "good_t": month_t(dg, mo), "early_pct": 100 * e["early"][i][q].mean(),
                      "hold_days": float((e["xb"][i, xi] - e["J"][i])[q].mean() / BPD)}
     a, z = out["all"], out.get("2023-25", {"net_pct": -1, "diff_pp": -1})
-    out["pass"] = bool(a["n"] >= 300 and a["net_pct"] > 0 and z["net_pct"] > 0 and a["diff_t"] >= Z80 and z["diff_pp"] > 0 and a["good_t"] >= Z80)
+    out["pass"] = bool(a["n"] >= 300 and a["net_pct"] > 0 and z["net_pct"] > 0 and a["diff_t"] >= Z90 and z["diff_pp"] > 0 and a["good_t"] >= Z90)
     return out
 
 
@@ -714,8 +714,9 @@ def main(argv=None) -> int:
         with np.load(a[2]) as z:
             seen = set(z.files)
         p = load(a[1])
-        r = {"spec": "rule-revision-1225-spec.md section 8", "rule": "|".join((FROZEN[0], "&".join(FROZEN[1]), FROZEN[2])),
-             "coins": len(set(p["sym"]) - seen), **check(p, seen), "provenance": PV.code_state()}
+        e, b = events(p), base(p)
+        r = {"spec": "rule-revision-1225-spec.md section 8", "coins": len(set(p["sym"]) - seen),
+             **{"|".join((q[0], "&".join(q[1]) or "-", q[2])): check(p, e, b, seen, q) for q in FROZEN}, "provenance": PV.code_state()}
         (HERE.parent / "docs/audit/results/RULE_REVISION_OTHER_COINS.json").write_text(json.dumps(r, indent=1), encoding="utf-8")
         print(json.dumps(r, indent=1))
         return 0

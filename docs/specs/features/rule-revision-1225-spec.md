@@ -68,3 +68,9 @@ ADX >= 18, MACD improving) while BTC is up >= 3.2% in 24h; sold 3 sd below the h
 - **PASS needs all:** net > 0 over the whole period and in 2023-25; net minus control > 0 in >= 80% of month draws (t >= 0.84) over the whole period and > 0 in 2023-25; good minus control > 0 with t >= 0.84; >= 300 trades.
 - The moments (BTC days) are the same as on the 93 coins, so this tests the choice of the coin; the moment is tested only by new time. PASS therefore opens the single 2026 look on both sets together: net > 0, net and good above the control.
   FAIL ends the search on prices.
+
+**8a. Second frozen rule, added while the archive was still downloading, before any price of the other coins was read.** Part A found one stored record that passes the 80% level: the quiet-recovery detector (GPT's code, our test of 12-17,
+`recovery-exits-1217-spec.md`): 1 288 signals 2024-26 on coins outside its design, early 19.0% against 12.3%, with the 8 ATR trail net +4.26% [-3.29, +14.24] (about 83% of draws above zero) and +2.03 pp [-0.06, +4.53] over random entries of the same
+month (about 96%). Its flaw for this task is the exit: 0 of 48 trends sold near the top. On the 93 coins the same detector with the 3 sd trail gives good 12.3% in 2023-25 (8.6% in the worlds, 373 trades) and net +2.31%. Second rule: **`QUIET|-|TR3`**.
+Not fully unseen: the detector (not this exit) was read on many of these coins.
+- With two rules each must reach 90% instead of 80%: t >= 1.28 in both month-draw conditions of section 8. Everything else is unchanged.

@@ -168,6 +168,18 @@ class Check(unittest.TestCase):
         self.assertAlmostEqual(m[0, 0], want)
 
 
+    def test_check_leaves_seen_coins_out(self):
+        E, seen = L.events(PAN), set(PAN["sym"][:12])
+        old, L.FLOOR = L.FLOOR, 0.
+        try:
+            r = L.check(PAN, E, BASE, seen, ("DON5", (), "TR3"))
+            self.assertGreater(r["all"]["n"], 20)
+            use = np.array([PAN["sym"][s] not in seen for s in E["C"]])
+            self.assertTrue(all(E["C"][L.picks(E, ("DON5", (), "TR3"), use)] >= 12))
+        finally:
+            L.FLOOR = old
+
+
 class Judge(unittest.TestCase):
     def test_trial(self):
         A = np.zeros((11, 2, 3, 4))
