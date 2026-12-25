@@ -49,3 +49,22 @@ All: trigger x (none, one state or recent trigger, two states) x exit.
 No look-ahead for every trigger, state and exit; the shuffle keeps the bars of a block and the order across coins; parity with `p6_core` (sd, ATR, swing, P6, rises) and `exit_b`; cap, one position, priority; `good` on a hand-made path; the judge.
 
 ## 7. Log
+**2026-12-25, main run (24 192 rules, 60 worlds, commit 2e4a2ed).**
+- Single rules: 0 of 168 are TRIAL in both windows (0.9 by luck).
+- Combinations: the choice took `DON20|RS7&NOT_FAR|TR3` (20-day high, 7-day return above the median, close at most 2 sd above the 5-day low, sold 3 sd below the top). Confirmation 2023-25: 177 trades, net +4.05%, good 5.1% against 1.2% in the
+  worlds, but only 78% of month draws are above zero (t 0.78, 80% needed). **NOT CONFIRMED.** By section 5 the answer is NOT_FOUND and 2026 stays closed.
+- 1 212 combinations are TRIAL in both windows, 87 on average in the worlds, at least 1 212 in none of 60. Of the 50 best of the choice window 20% repeat, 5% in the worlds (7% of the worlds do as well).
+- **Defect of the control, found afterwards:** permuting inside a 60-day block fixes the sum of the block, so after a rise the rest of the block is weaker by construction. Rules that buy strength are compared with a null that is too easy.
+  The large count above is therefore not proof of an edge.
+- Exploratory control "all other coins bought at the same bar with the same exit": the chosen rule 2023-25 is at -0.14 pp (t -0.07) and good 5.1% against 7.8%. Its money is the moment of the market, not the coin.
+
+## 8. Amendment: one rule on coins that took no part in the choice (written before their prices were downloaded)
+Exploratory choice on seen data: among the 311 rules that are TRIAL in both windows with >= 300 trades in each, the one with the largest smaller share of `good`: **`G_REG|BTC_UP3|TR3`**. Both parts are GPT's: a 4h recovery (EMA20 rising, RSI 50-70,
+ADX >= 18, MACD improving) while BTC is up >= 3.2% in 24h; sold 3 sd below the highest close. On the 93 coins: good 10.4% / 10.2% against 8.3% / 6.5% for other coins at the same bar; net minus them +1.30 (t 0.87) / +0.89 pp (t 0.98).
+- **Data:** every other USDT spot pair of the archive, delisted ones included, 2017-08..2025-12, without stablecoins, fiat, wrapped coins, gold and leveraged tokens. BTC is only the reference. Coins count from a 30-day turnover of 1M USDT a day.
+  A trade alive when its coin disappears closes at the last close.
+- **The rule is frozen.** Same cost, cap and position rule. Fills 2018-03..2025-12.
+- **Control:** the mean over all other eligible coins of the same set, bought at the same bar with the same exit. It has the same moment of the market and no shuffling defect.
+- **PASS needs all:** net > 0 over the whole period and in 2023-25; net minus control > 0 in >= 80% of month draws (t >= 0.84) over the whole period and > 0 in 2023-25; good minus control > 0 with t >= 0.84; >= 300 trades.
+- The moments (BTC days) are the same as on the 93 coins, so this tests the choice of the coin; the moment is tested only by new time. PASS therefore opens the single 2026 look on both sets together: net > 0, net and good above the control.
+  FAIL ends the search on prices.

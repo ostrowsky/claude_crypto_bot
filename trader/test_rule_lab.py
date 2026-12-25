@@ -145,6 +145,29 @@ class Walk(unittest.TestCase):
         self.assertEqual(self.go([0, 7, 13], [0, 1, 2], [9, 9, 9], bits=[1, 3, 2], need=3)[0], 1)
 
 
+class Check(unittest.TestCase):
+    def test_picks_match_walk_and_control_leaves_the_coin_out(self):
+        E, cat = L.events(PAN), [c for c in L.catalogue() if c[0] == "DON5" and not c[1]]
+        E["win"][:] = 0
+        S = PAN["c"].shape[1]
+        st = np.zeros((7, 3, 4))
+        L.walk(E["F"]["DON5"], np.zeros(1, np.int64), E["bits"], E["J"], E["C"], E["day"], E["win"], E["mon"], E["xb"], E["net"], E["good"], S, int(E["mon"].max()) + 1, st)
+        i = L.picks(E, cat[1], np.ones(len(E["J"]), bool))
+        self.assertEqual(len(i), st[1, 0, 0])
+        self.assertAlmostEqual(E["net"][i, 1].mean(), st[1, 0, 1])
+        self.assertAlmostEqual(L.month_t(E["net"][i, 1], E["mon"][i]), st[1, 0, 2], places=6)
+        may = np.zeros(PAN["c"].shape, bool)
+        k = E["C"][i[-30]]
+        may[:, [k, (k + 1) % S]] = True
+        m = L.same_moment(PAN, BASE, E, i[-30:-29], 1, may)
+        a, g = seg((k + 1) % S)
+        e, x = E["J"][i[-30]] + 1 - a, g["c"][E["J"][i[-30]] + 1 - a:]
+        dd = np.log(np.maximum.accumulate(np.r_[g["o"][e], x])[1:] / x) > 3 * g["sd"][e - 1]
+        j = e + int(np.argmax(dd))
+        want = (g["o"][j + 1] if dd[:-1].any() else g["c"][-1]) / g["o"][e] * P.KEEP - 1
+        self.assertAlmostEqual(m[0, 0], want)
+
+
 class Judge(unittest.TestCase):
     def test_trial(self):
         A = np.zeros((11, 2, 3, 4))

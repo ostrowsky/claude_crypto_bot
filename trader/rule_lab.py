@@ -2,6 +2,7 @@
 Research only: public 4h klines on disk, no order, no key, nothing in the bot imports it. Needs numba.
 
   python rule_lab.py run BARS.npz OUT_DIR [worlds] [procs]    world 0 is real, the others are shuffled histories
+  python rule_lab.py check BARS.npz SEEN.npz                 section 8: the frozen rule on coins that are not in SEEN
   python rule_lab.py judge OUT_DIR                            writes docs/audit/results/RULE_REVISION.json
 A trigger or a state is a flag at the close of bar j; the fill is the open of j + 1.
 """
@@ -634,6 +635,70 @@ def describe(A, cat, r: int) -> dict:
     return out
 
 
+FROZEN, FLOOR = ("G_REG", ("BTC_UP3",), "TR3"), 1e6
+
+
+def picks(e: dict, rule: tuple, use: np.ndarray) -> np.ndarray:
+    """Events the rule really buys: `use` [events] says which coins may be bought."""
+    t, f, x = rule
+    need, xi, free, d, used, out = sum(1 << e["names"].index(k) for k in f), EXITS.index(x), {}, -1, 0, []
+    for i in e["F"][t]:
+        if e["bits"][i] & need != need or not use[i]:
+            continue
+        if e["day"][i] != d:
+            d, used = e["day"][i], 0
+        if used >= CAP or e["J"][i] + 1 < free.get(e["C"][i], 0):
+            continue
+        used += 1
+        free[e["C"][i]] = e["xb"][i, xi] + 1
+        out.append(i)
+    return np.array(out, int)
+
+
+def month_t(d: np.ndarray, mon: np.ndarray) -> float:
+    return float(d.sum() / max(math.sqrt((np.bincount(mon, d - d.mean()) ** 2).sum()), 1e-12))
+
+
+def same_moment(p: dict, b: dict, e: dict, i: np.ndarray, xi: int, may: np.ndarray) -> np.ndarray:
+    """Per picked event: mean net and good share of every other eligible coin bought at that bar with the same exit."""
+    T, S = p["c"].shape
+    last = np.array([np.flatnonzero(np.isfinite(p["c"][:, s]))[-1] for s in range(S)])
+    bars = np.unique(e["J"][i])
+    k, C = np.nonzero(may[bars] & np.isfinite(b["sd"][bars]) & (bars[:, None] < last[None] - 1))
+    with np.errstate(all="ignore"):
+        xb, net = exits(bars[k], C, *(p[x] for x in "ohlc"), b["lg"], b["atr"], b["sd"], b["low"], b["high"], rmin(p["c"], 30, 1), mean(p["c"], 60), last)
+    good, _ = _good(bars[k], C, xb, net, p["o"], p["c"], b["sd"], b["resets"])
+    out = np.full((len(i), 2), np.nan)
+    for n, j in enumerate(i):
+        q = (bars[k] == e["J"][j]) & (C != e["C"][j])
+        if q.any():
+            out[n] = net[q, xi].mean(), good[q, xi].mean()
+    return out
+
+
+def check(p: dict, seen: set, rule: tuple = FROZEN) -> dict:
+    e, b, xi = events(p), base(p), EXITS.index(rule[2])
+    may = (mean(p["q"], 180) * 6 >= FLOOR) & ~np.array([s in seen for s in p["sym"]])[None]
+    i = picks(e, rule, may[e["J"], e["C"]] & (e["win"] >= 0))
+    i = i[(e["fill"][i] >= ms(WINDOWS[0][0]))]
+    m = same_moment(p, b, e, i, xi, may)
+    i, m = i[np.isfinite(m[:, 0])], m[np.isfinite(m[:, 0])]
+    year = p["t"][e["J"][i]].astype("datetime64[ms]").astype("datetime64[Y]").astype(int) + 1970
+    out = {}
+    for name, q in [("all", year > 0), ("2018-22", e["win"][i] == 0), ("2023-25", e["win"][i] == 1), ("2026", e["win"][i] == 2)] + [(str(y), year == y) for y in np.unique(year)]:
+        if q.sum() < 5:
+            continue
+        n, g, mo = e["net"][i, xi][q], e["good"][i, xi][q].astype(float), e["mon"][i][q]
+        d, dg = n - m[q, 0], g - m[q, 1]
+        out[name] = {"n": int(q.sum()), "net_pct": 100 * n.mean(), "net_t": month_t(n, mo), "median_pct": 100 * np.median(n), "win_pct": 100 * (n > 0).mean(),
+                     "net_without_best5_pct": 100 * np.sort(n)[:-5].mean() if len(n) > 5 else None, "control_net_pct": 100 * m[q, 0].mean(), "diff_pp": 100 * d.mean(), "diff_t": month_t(d, mo),
+                     "good_pct": 100 * g.mean(), "control_good_pct": 100 * m[q, 1].mean(), "good_t": month_t(dg, mo), "early_pct": 100 * e["early"][i][q].mean(),
+                     "hold_days": float((e["xb"][i, xi] - e["J"][i])[q].mean() / BPD)}
+    a, z = out["all"], out.get("2023-25", {"net_pct": -1, "diff_pp": -1})
+    out["pass"] = bool(a["n"] >= 300 and a["net_pct"] > 0 and z["net_pct"] > 0 and a["diff_t"] >= Z80 and z["diff_pp"] > 0 and a["good_t"] >= Z80)
+    return out
+
+
 def main(argv=None) -> int:
     a = sys.argv[1:] if argv is None else argv
     if a[:1] == ["run"]:
@@ -642,6 +707,17 @@ def main(argv=None) -> int:
         with Pool(procs) as p:
             for w in p.imap_unordered(_world, [(a[1], a[2], w) for w in range(worlds + 1)]):
                 print(w, end=" ", flush=True)
+        return 0
+    if a[:1] == ["check"]:
+        import provenance as PV
+        PV.require_clean()
+        with np.load(a[2]) as z:
+            seen = set(z.files)
+        p = load(a[1])
+        r = {"spec": "rule-revision-1225-spec.md section 8", "rule": "|".join((FROZEN[0], "&".join(FROZEN[1]), FROZEN[2])),
+             "coins": len(set(p["sym"]) - seen), **check(p, seen), "provenance": PV.code_state()}
+        (HERE.parent / "docs/audit/results/RULE_REVISION_OTHER_COINS.json").write_text(json.dumps(r, indent=1), encoding="utf-8")
+        print(json.dumps(r, indent=1))
         return 0
     if a[:1] != ["judge"]:
         print(__doc__)
