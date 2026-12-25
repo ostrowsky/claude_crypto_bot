@@ -48,3 +48,11 @@ Beside the verdict: the other candidates on the choice window, years, and what t
 ## 7. Tests before the code (`trader/test_btc_trend.py`)
 Gap filling; every entry on a hand-made path; no look-ahead; one position at a time; WIDE exit and its cost; caught / kept / early / false on a known path; the choice rule and the
 verdict; the look needs a saved choice and opens once.
+
+## 8. Log
+### 2026-12-25 — choice on 2018-03..2022-12, written before the look
+16 tests; `docs/audit/results/BTC_TREND_CHOICE.json`. 38 trends. Eligible: HIGH5|B, REBOUND|B, REBOUND|WIDE. Winner **REBOUND|WIDE**: caught 47% (shuffled bars 49%), kept 70%
+(70%), early 20% (22%), false 54%, net +2.33% a trade (+1.27%, p95 +2.97), z of kept **0.29**. It is not distinguishable from the same rule on shuffled bars, so the expected
+result of the look is NOT_PASSED.
+Seen beside it, not chosen: `HIGH20|B` catches only 29% of the trends (below the 40% bar), but shuffled bars give 16% (p95 25%), signals in the first third 13% against 9% (p95 13%),
+false 22%, net +2.81% (+1.59%, p95 +3.32). Best of 8 on one window, so an observation only; it is not looked at on 2023-26 here.

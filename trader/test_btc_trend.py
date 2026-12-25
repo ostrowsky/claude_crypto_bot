@@ -119,6 +119,14 @@ class TestMeasures(unittest.TestCase):
         self.assertEqual((r["n"], r["trends"]), (1, 0))
 
 
+class TestWindows(unittest.TestCase):
+    def test_choice_window_holds_no_later_bar(self):
+        n = (B.ms("2023-06-01") - B.ms("2017-11-01")) // H4
+        b = B.cut(bars(np.ones(n), B.ms("2017-11-01")), "choose")
+        self.assertLess(b["t"][-1], B.ms("2023-01-01"))
+        self.assertEqual(b["t"][0], B.ms("2018-03-01") - B.WARM * H4)
+
+
 class TestDecision(unittest.TestCase):
     def test_choice(self):
         t = {"a": {"caught": .39, "n": 99, "z_kept": 9.}, "b": {"caught": .5, "n": 19, "z_kept": 8.},
