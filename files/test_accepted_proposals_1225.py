@@ -67,7 +67,7 @@ class Awaiting(Base):
         self.put("h-2027-02-07-c", "BARS", 4, 8)
         self.assertEqual(self.ids(), ["h-2027-02-07-c"])
 
-    def test_an_old_check_is_not_offered(self):
+    def test_an_old_check_is_not_offered(self):          # R1: at most 60 days
         self.put("h-2026-06-17-a", checked="2026-06-17T00:00:00Z")
         self.assertEqual(self.ids(), [])
 

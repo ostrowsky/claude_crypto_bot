@@ -53,3 +53,5 @@ Only the floor is applied. The other three are recorded as deferred.
     the bound is out of reach, and the claim being kept is "no harm", not "proven gain".
 - Side effect: `WEAK-HOLD-SHADOW` replays its leader switch with the live parameters, so its past days are now
   replayed at 12% too. Its rule and criterion are unchanged.
+
+The 60-day limit is `pipeline_lib.ACCEPT_VALID_DAYS`.
