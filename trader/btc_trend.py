@@ -1,7 +1,7 @@
 """A separate BTC trend signal: 4 entries x 2 exits against shuffled BTC bars (btc-trend-signal-1225-spec.md). Research only, no order.
 
-  (from trader/) ../pyembed/python.exe -X utf8 btc_trend.py choose | look | case
-Reads the 15m archive and public 4h klines after it. Writes docs/audit/results/BTC_TREND_{CHOICE,LOOK}.json.
+  (from trader/) ../pyembed/python.exe -X utf8 btc_trend.py choose | look | look2 | case
+Reads the 15m archive and public 4h klines after it. Writes docs/audit/results/BTC_TREND_{CHOICE,LOOK,LOOK2}.json.
 """
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ ENTRIES, EXITS = ("HIGH5", "HIGH20", "REBOUND", "SURGE"), ("B", "WIDE")
 SURGE_SD, SURGE_AGE, REBOUND_SD, STOP_SD = 1.5, 30, 2.0, 2.5
 MIN_CAUGHT, MIN_N, WORLDS, WARM = .40, 20, 300, 720
 WINDOWS = {"choose": ("2018-03-01", "2023-01-01"), "look": ("2023-01-01", "2026-12-22")}
+SECOND, SHARE2 = "HIGH20|B", .975                              # section 9 of the spec
 RES = HERE.parent / "docs/audit/results"
 
 
@@ -119,6 +120,13 @@ def verdict(r: dict, p95: dict) -> str:
     return "SHADOW" if r["net"] > 0 and r["net"] > p95["net"] else "INFO_ONLY"
 
 
+def verdict2(r: dict) -> str:
+    w = r["worlds"]
+    if w["caught"]["share_below"] < SHARE2:
+        return "NOT_PASSED"
+    return "SHADOW" if r["net"] > 0 and w["net"]["share_below"] >= SHARE2 else "INFO_ONLY"
+
+
 def look_blocked(choice, exists: bool):
     if exists:
         return "the look was already taken"
@@ -195,20 +203,22 @@ def main(argv=None) -> int:
     if a[:1] == ["choose"]:
         t = study(series(), "choose", names)
         r, f = {"spec": "btc-trend-signal-1225-spec.md", "window": WINDOWS["choose"], "winner": choose(t), "table": t}, fc
-    elif a[:1] == ["look"]:
+    elif a[:1] in (["look"], ["look2"]):
         import provenance as PV
         PV.require_clean()
+        two = a[0] == "look2"
+        fl = RES / "BTC_TREND_LOOK2.json" if two else fl
         why = look_blocked(choice, fl.exists())
         if why:
             sys.exit(why)
-        k, b = choice["winner"], series()
+        k, b = SECOND if two else choice["winner"], series()
         t = study(b, "look", [k])[k]
         L = listing(cut(b, "look"), k, *(ms(d) for d in WINDOWS["look"]))
         y = {}
         for x in L:
             y.setdefault(x["in"][:4], []).append(x["net_pct"])
         r = {"spec": "btc-trend-signal-1225-spec.md", "window": WINDOWS["look"], "winner": k, "result": t,
-             "verdict": verdict(t, {m: t["worlds"][m]["p95"] for m in ("kept", "net")}),
+             "verdict": verdict2(t) if two else verdict(t, {m: t["worlds"][m]["p95"] for m in ("kept", "net")}),
              "by_year": {u: {"n": len(v), "net": round(float(np.mean(v)), 2)} for u, v in y.items()}, "trades": L, "provenance": PV.block()}
         f = fl
     elif a[:1] == ["case"]:

@@ -74,3 +74,12 @@ early are below the worlds' median, so a useful early signal is refuted for this
 2018-22; they were not looked at on 2023-26.
 **The case (no evidence):** the rule bought on 12-19 at 46 935 and still held on 12-25, +5.9%; HIGH5 the same from 47 248. SURGE and HIGH20 gave no signal. So a long exit with its own slot
 does hold such a move, but the same rule gives 59% false signals.
+
+## 9. Second look: HIGH20|B on 2023-01..2026-12-21 (pre-registered 2026-12-25, operator: «Yes, check it»)
+Frozen: entry at a 4h close above every close of the previous 20 days, exit B, everything else as in sections 3-5, the same 300 worlds. One look, `BTC_TREND_LOOK2.json`.
+- **The 40% bar of caught is dropped for this look.** The rule failed it on 2018-22 (29%), so it can only be a rarer, later signal. Said before the look; the price is a new question: does it
+  catch more trends than the same rule on shuffled bars?
+- It is the second look at this window and the best of 8 on the choice window, so each comparison needs the value above at least **97.5%** of the worlds.
+- **SHADOW** — caught and net each above 97.5% of the worlds, and net > 0. **INFO_ONLY** — caught passes, net does not. **NOT_PASSED** — caught does not pass. When caught is at or below the
+  worlds' median the leftover is refuted, otherwise "not shown". Power is low: 38 trends, one more or less is 2.6 pp.
+- After this look the BTC entry rules of section 4 are finished on this window, whatever the result.

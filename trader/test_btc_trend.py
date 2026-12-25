@@ -143,6 +143,14 @@ class TestDecision(unittest.TestCase):
         self.assertEqual(B.verdict({**ok, "kept": .5}, p), "NOT_PASSED")
         self.assertEqual(B.verdict({**ok, "caught": .39}, p), "NOT_PASSED")
 
+    def test_second_look_verdict(self):
+        r = lambda caught, net, value: {"net": value, "worlds": {"caught": {"share_below": caught}, "net": {"share_below": net}}}   # noqa: E731
+        self.assertEqual(B.verdict2(r(.975, .975, 1.)), "SHADOW")
+        self.assertEqual(B.verdict2(r(.99, .97, 1.)), "INFO_ONLY")
+        self.assertEqual(B.verdict2(r(.99, .99, -.1)), "INFO_ONLY")
+        self.assertEqual(B.verdict2(r(.97, .99, 1.)), "NOT_PASSED")
+        self.assertEqual(B.SECOND, "HIGH20|B")
+
     def test_look_needs_choice_and_opens_once(self):
         self.assertIn("choice", B.look_blocked(None, False))
         self.assertIn("already", B.look_blocked({"winner": "x"}, True))
