@@ -129,7 +129,8 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   announce surges (4.5% vs 4.8% of ordinary hours). In this one case Zcash jumped 35 minutes earlier, on news. Do not re-test these rules.
 - **A separate BTC trend signal (2026-12-25, `btc-trend-signal-1225-spec.md`): NOT_PASSED on 2023-26.** Trigger: 264 BTC blocks and no entry from 12-22 to 12-25; at 47 577 the correlation guard blocked
   it for ETH and BCH. Of 4 entries x 2 long exits the choice on 2018-22 was a rebound of 2 sd with a 2.5-sd trail: catches 37% of the trends at one third (shuffled bars 50%), 59% of the signals false,
-  net +1.08% a trade (shuffled +0.92). It keeps 71% of the rises by being in the market 66% of the time. Do not re-test. Seen on 2018-22 only: a 20-day high catches 29% against 16% on shuffled bars.
+  net +1.08% a trade (shuffled +0.92). It keeps 71% of the rises by being in the market 66% of the time. Second look, a 20-day high with exit B:
+  NOT_PASSED, not shown: catches 18% against 15%, net +1.41% against +0.83 (78% of the worlds below, 97.5% needed). Price entries on BTC alone are finished on 2023-26; do not re-test.
 - **The ML goal gate ran on the OLD rule for 3.5 h on 2026-12-22: the nightly run took 24.7 h (FIXED 2026-12-23, `goal-model-order-1223-spec.md`).** The goal model was trained
   last, after rl_memory; now it comes right after ml_signal. Open: the run itself is slow on a loaded machine, and over 24 h it makes the next night's run be skipped.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow

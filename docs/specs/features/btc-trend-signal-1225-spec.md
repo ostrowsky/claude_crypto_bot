@@ -83,3 +83,16 @@ Frozen: entry at a 4h close above every close of the previous 20 days, exit B, e
 - **SHADOW** — caught and net each above 97.5% of the worlds, and net > 0. **INFO_ONLY** — caught passes, net does not. **NOT_PASSED** — caught does not pass. When caught is at or below the
   worlds' median the leftover is refuted, otherwise "not shown". Power is low: 38 trends, one more or less is 2.6 pp.
 - After this look the BTC entry rules of section 4 are finished on this window, whatever the result.
+
+### 2026-12-25 — second look: NOT_PASSED, not shown
+Code 3b29062, `BTC_TREND_LOOK2.json`. HIGH20|B, 54 signals (14 a year), 7.8 days in a trade.
+
+| | rule | shuffled bars: median (95th percentile) | share of worlds below |
+|---|---|---|---|
+| caught at one third | 18% (7 of 38) | 15% (24%) | 72% (needed 97.5%) |
+| kept | 36% | 37% (43%) | 37% |
+| signals outside any trend | 26% | 18% (26%) | 94% |
+| net per trade | +1.41%, median -1.87%, 39% positive | +0.83% (+2.16%) | 78% (needed 97.5%) |
+
+By year: 2023 +1.87%, 2024 +1.72%, 2025 +1.28%, 2026 +0.08%. The advantage of 2018-22 (29% against 16%) shrank to 18% against 15%. Above the median, so not refuted, but 38 trends cannot
+show an effect of this size. The BTC entry rules of section 4 are finished on this window.

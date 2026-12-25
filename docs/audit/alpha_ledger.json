@@ -330,6 +330,14 @@
    "alpha": 0.05,
    "marker": "BTC_TREND_LOOK.json",
    "outcome": "NOT_PASSED, caught 37% vs 50% on shuffled bars, net +1.08% vs +0.92%"
+  },
+  {
+   "id": "BTC-TREND-2",
+   "window": "BTC 2023-01-01..2026-12-21 (second look at this window)",
+   "date": "2026-12-25",
+   "alpha": 0.025,
+   "marker": "BTC_TREND_LOOK2.json",
+   "outcome": "NOT_PASSED, caught 18% vs 15% on shuffled bars, net +1.41% vs +0.83%"
   }
  ]
 }
