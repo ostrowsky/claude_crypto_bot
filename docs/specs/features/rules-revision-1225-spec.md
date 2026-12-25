@@ -1,0 +1,60 @@
+# Revision of the rejected rules at the 80% level, and their combinations (2026-12-25)
+
+- **Status:** pre-registered. Offline research in `trader/rule_mix.py`; nothing in the bot changes.
+- **Operator, 2026-12-25:** «Проведи ревизию всех отвергнутых ранее правил при новом пороге. также используй эксперименты GPT. Комбинируй правила. Твоя задача - найти правило, сигнализирующее о начале устойчивого
+  дневного или многодневного тренда и о выходе из него перед или сразу после начала разворота».
+- This lifts, for this study only, the "do not re-test" notes on price entries. GPT's reports in `gpt_crypto_bot/docs` were **read** for the rule definitions; nothing there was run, imported or changed.
+- **Level:** trial signal (`acceptance-levels-1225-spec.md`). **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13.
+
+## 1. Recorded results re-read at 80%
+p = normal approximation from the recorded 95% interval. A pass needs p >= 0.80 AND a positive mean after costs AND the rule's own control.
+
+| rule | recorded | p | at 80% |
+|---|---|---|---|
+| market crash, buy the basket for 24 h (CAP_W4_X50_H24) | +3.57% [-0.28, 7.21], random p95 1.45 | 0.97 | **passes**; rare (50 events in 5 years); already in shadow |
+| both bots' Impulse Speed within 60 min (SIG-01) | +32.5 bp [-17, 74] | 0.92 | **passes**; already in blind forward shadow; logs exist only for 2026 |
+| BTC/ETH trend timing, 2019-22 (TM) | +0.071 [-0.053, 0.181] | 0.88 | below random timing: fails its control; used here as a filter |
+| P6 on OKX/Bybit coins | +0.95 [-0.81, 2.85] | 0.85 | control was broken by geometry; P6 against same-position bars 0.70: fails |
+| protocol fees as published | +0.24 [-0.46, 0.94] | 0.75 | fails |
+| BTC 20-day high | above 72-78% of shuffled worlds | 0.72-0.78 | fails |
+| quiet coins | +0.85 [0.44, 1.29], net -0.87 | 1.00 | fails: loses money; used here as a filter |
+| order book shift, exchange outflows, own-coin depth, GPT's B, D, D+QVK | around zero or negative | < 0.7 | fail |
+| long BTC / short alts (AS) | +0.093 [-0.001, 0.175] | 0.97 | not a trend signal (needs shorts) |
+
+Rules that need data absent before 2023 or on few coins (depth, OI, flows, fees, announcements) stay as recorded. All price, volume and funding rules are replayed together below.
+
+## 2. The library
+4h bars of the bot's 93 coins, decision at a close, fill at the next open, cost 0.30%. sd = the coin's daily volatility. GPT's rules are re-creations from the text.
+
+- **Triggers, ours (18):** `HIGH5 HIGH10 HIGH20` new closing high of N days; `MA7_25 MA3_10` average crossings; `TURN2 TURN3` +2 / +3 sd above the 20-day low; `GRIND4 GRIND6` steady climb; `SURGE` new high after a 2.5-sd jump;
+  `DIP` -8% in 3 days above the 50-day average; `VOL3` 3x volume on a rising day; `DAY25` first +2.5% from the day's open; `P6`; `WORST` -3 sd in 7 days, then a rising bar; `CRASH` half of the market -10% in one bar; `MOM56`
+  56-day return turns positive; `REB2` +2 sd above the causal swing low.
+- **Triggers, GPT (11):** `HIGH1` 24-hour high; `REG48` smooth 48 h climb; `RECOV` market breadth turn; `INDEP` rise while BTC is flat; `CAPIT` capitulation reversal; `CONT` continuation above the 25-day average; `RANGE` breakout from a narrow
+  week; `ACCUM` accumulation; `QUIET` quiet recovery; `TURNG` turn from a 48 h low; `BREC` recovery B.
+- **Filters (16):** `BRHI/BRLO` at least / less than half of the coins above their 25-day average; `BTCUP/BTCDN` BTC above and rising / below its 25-day average; `STR7` 7-day return above the median; `IND1` 24 h return above BTC and the median;
+  `SQZ` 5-day range <= 40% of the 20-day range; `VOLUP` day volume >= 1.5x of 20 days; `CALM` sd <= 3%; `THIN/LIQ` turnover below / above the median; `LUP/LDN` above / below the 99-day average; `FNEG` 3-day funding < 0;
+  `UPV` >= 60% of the day's volume on rising bars; `LOWPOS` <= 1.5 sd above the swing low.
+- **Combinations:** trigger; trigger + 1 filter; trigger + 2 filters; trigger confirmed by another trigger within the previous 3 days.
+- **Exits (5):** `B` (6 ATR); `SD15`, `SD25` fall of 1.5 / 2.5 sd from the highest close; `MA10` close below the 10-day average or a 3-sd fall; `LOCK` GPT's 3 ATR with 90% of the gain kept after max(6%, 3 sd).
+- **Selection of signals:** a trigger fires on its first bar; at most 2 signals a UTC day, the more liquid coin first inside a bar; one position per coin.
+
+## 3. The target
+- **Start:** the fill lies in the first third of a rise, by price and time. Two scales, either counts: multi-day (>= 4 days, >= max(8%, 4 sd), ended by a 2.5-sd fall) and day (>= 1 day, >= max(5%, 2.5 sd), ended by a 1.5-sd fall).
+- **Timely exit:** an early entry sold within 24 h of that rise's peak. **Money:** net result.
+- Control for all three: the mean of all coins entered at the same bar with the same exit.
+
+## 4. Choice, 2018-2023
+A combination qualifies when: >= 150 signals; mean net > 0; p(early) >= 0.80 and p(money) >= 0.80 (months resampled); money difference > 0 in at least 4 of 6 years; both differences larger than those of the same
+combination on at least 4 of 5 shuffled histories (bars permuted inside 60-day blocks, the same order for all coins). Ranked by z = money difference / its monthly standard error.
+**Finalists:** the best 3 with different main triggers. None -> STOP.
+**How much of it is search luck:** each shuffled history is judged the same way against the other four and the real one; the number of qualified combinations and the best z are reported beside the real ones. If the real best z is not above at least
+4 of 5 shuffled best z, the finalists carry the mark "search luck not excluded".
+
+## 5. Look, 2024-2025, once, 3 rules
+Each finalist: >= 40 signals, net > 0, p(early) >= 0.80, p(money) >= 0.80, both differences above at least 4 of 5 new shuffled histories -> **TRIAL**. Otherwise NOT_PASSED. With 3 finalists about one useless rule in ten passes at least one of
+the correlated conditions sets; the number of tries is stated. These years were seen by other rules (216 grid, P6, the picker). A pass is then replayed on the Binance pairs outside the 93.
+**2026 is not opened;** it is offered to the operator for a passed rule.
+
+## 6. Tests before the code (`trader/test_rule_mix.py`)
+No look-ahead in triggers, states and market states; day-scale and multi-day labels on a hand-made path; each vector exit against a plain loop; cap, liquid first, one position; first bar of a trigger; control difference; the
+qualification rule; finalists have different triggers; the look opens once and only with finalists.
