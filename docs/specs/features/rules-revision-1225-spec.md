@@ -86,3 +86,18 @@ One thing is not typical of luck: 23 of the 25 best combinations share one trigg
 | `MA3_10` + weak market + BTC up, `LOCK` | 280 | +0.4 pp | -0.86 pp [-1.40, -0.35] | 0.65 / 0.01 | -1.52% | -2.16% |
 
 **Added after the look, descriptive, never used for a choice:** the whole library is scored on 2024-25 to see whether an advantage of 2018-23 carries over at all (`persistence`), on the real and on shuffled histories.
+
+### 2026-12-25 — does an advantage carry over? (descriptive, `RULE_MIX_PERSISTENCE.json`)
+19 590 combinations with enough signals in both windows (heavily overlapping, so no interval is given).
+
+| money minus the same-bar mean | best 5% of 2018-23, there | the same combinations, 2024-25 | all combinations, 2024-25 | rank correlation |
+|---|---|---|---|---|
+| real history | +2.00 pp | **-0.19 pp** | 0.00 | **-0.07** |
+| shuffled histories (three pairs) | +3.08 .. +4.48 | +0.90 .. +1.49 | +0.40 .. +0.52 | +0.24 .. +0.29 |
+
+- A money advantage of 2018-23 says nothing about 2024-25. Shuffled histories do carry something over: there the coin, the volatility and the drift of a block decide, and they last.
+- The early share does carry over (rank correlation 0.85), and just as well on shuffled bars (0.85-0.90): it is the geometry of the rule.
+- 2024-25: 26% of the combinations have a positive mean net (shuffled 34% and 42%). Of the 29 plain triggers with exit `B` two are not negative: `QUIET` +0.54% and `VOL3` +0.01%; `QUIET` was the worst by money on 2018-23 among the common ones (-1.21 pp).
+- Exits: an early entry sold within a day of the peak happens in 6-7% of the signals of 2024-25 with `B`, `SD15` and `LOCK` (4.6-5.7% on shuffled bars), 4.5% with `SD25`, 1.8% with `MA10`. No exit makes the average entry pay.
+- **Verdict: no rule or combination on prices, volume and funding passes the 80% level out of sample. Closed: this library, its filters, pairs, confirmations and exits on 2018-25.** 2026 stays closed.
+- At 80% two earlier results stand (section 1): `CAP_W4_X50_H24` and SIG-01. Both already run forward; their registered criteria do not change.

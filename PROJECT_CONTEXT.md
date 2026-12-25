@@ -136,6 +136,9 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **Trend picker (2026-12-25, `trend-picker-1225-spec.md`): passes 80% on 2024-25, NOT recommended.** One CatBoost model ranks the 93 coins every 4h, at most 2 signals a day, exit B, target = first third of a multi-day
   uptrend. 254 signals (0.35 a day), early 22.5%, net +0.84% a trade, against all coins at the same bar +0.86 pp [-0.08, 1.84] (80%). But three of five shuffled histories give more (+0.93..+1.03), and without the 5 best trades net
   is -0.02%. The early lead is geometry again. 2026 not opened. Do not re-test its features, targets or caps.
+- **Revision of all rejected price rules at 80%, with GPT's rules and combinations (2026-12-25, `rules-revision-1225-spec.md`): 0 of 3 pass.** 29 triggers x 16 filters (one, two, or a second trigger) x 5 exits = 21 841
+  combinations, at most 2 signals a day. 518 qualified on 2018-23, but 1 185-1 663 did on shuffled histories. Finalists on 2024-25, money against the same bar: +0.31 [-0.50, 1.17], +0.16 [-0.48, 0.80], -0.86 (80%). The best 5% of 2018-23
+  (+2.00 pp) give -0.19 pp in 2024-25, rank correlation -0.07: past advantage of a price rule does not carry over. Do not re-test this library or its mixes. At 80% only CAP_W4_X50_H24 and SIG-01 stand; both run forward.
 - **The ML goal gate ran on the OLD rule for 3.5 h on 2026-12-22: the nightly run took 24.7 h (FIXED 2026-12-23, `goal-model-order-1223-spec.md`).** The goal model was trained
   last, after rl_memory; now it comes right after ml_signal. Open: the run itself is slow on a loaded machine, and over 24 h it makes the next night's run be skipped.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow

@@ -346,6 +346,14 @@
    "alpha": 0.2,
    "marker": "TREND_PICKER_LOOK.json",
    "outcome": "TRIAL level passed (p 0.88), below 3 of 5 shuffled histories, not recommended"
+  },
+  {
+   "id": "RULE-MIX",
+   "window": "93 coins 2024-01-01..2025-12-31 (prices already used), 3 rules",
+   "date": "2026-12-25",
+   "alpha": 0.2,
+   "marker": "RULE_MIX_LOOK.json",
+   "outcome": "NOT_PASSED 0 of 3; whole library then scored descriptively on the same window"
   }
  ]
 }
