@@ -58,6 +58,15 @@ class Awaiting(Base):
         self.put("h-2026-10-12-b", "BARS", 5, 8)            # live value is 4: the premise is gone
         self.assertEqual(self.ids(), [])
 
+    def test_a_decision_covers_older_copies_not_later_ones(self):
+        self.put("h-2026-10-18-a", "BARS", 4, 8)
+        self.put("h-2026-11-29-b", "BARS", 4, 8)
+        PL.append_jsonl(PL.DECISIONS_LOG, {"hypothesis_id": "h-2026-11-29-b", "stage": "deferred", "config_key": "BARS",
+                                           "diff": {"from": 4, "to": 8}, "ts": "2026-12-25T00:00:00Z"})
+        self.assertEqual(self.ids(), [])
+        self.put("h-2027-02-07-c", "BARS", 4, 8)
+        self.assertEqual(self.ids(), ["h-2027-02-07-c"])
+
     def test_locked_and_other_statuses_are_not_listed(self):
         PL.write_json(PL.DO_NOT_TOUCH, {"config_keys_locked": ["BARS"]})
         self.put("h-2026-10-12-b", "BARS", 4, 8)

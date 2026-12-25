@@ -219,9 +219,12 @@ def awaiting_decision() -> list[dict]:
     Until 2026-12-25 nothing read them: L3 marks an accept `validated` while the
     reports listed only `pending_validation`.
     """
-    decided = set()
+    decided, covered = set(), {}        # covered: (key, direction) -> time of the last decision
     for d in iter_jsonl(DECISIONS_LOG):
         decided.update(x for x in (d.get("hypothesis_id"), d.get("defers")) if x)
+        if d.get("config_key"):
+            slot = (d["config_key"], change_direction(d.get("diff")))
+            covered[slot] = max(covered.get(slot, ""), str(d.get("ts") or ""))
     locked = set((load_do_not_touch() or {}).get("config_keys_locked", []))
     newest: dict = {}
     for p in sorted(HYPOTHESES.glob("h-*.json")):
@@ -235,6 +238,8 @@ def awaiting_decision() -> list[dict]:
         if live is not None and diff.get("from") is not None and live != diff["from"]:
             continue                    # the setting moved since: the tested step no longer exists
         slot = (key, change_direction(diff))
+        if str(h.get("generated_at") or "") < covered.get(slot, ""):
+            continue                    # an older copy of a decided idea
         if slot not in newest or str(h.get("generated_at") or "") >= str(newest[slot].get("generated_at") or ""):
             newest[slot] = h
     return list(newest.values())
