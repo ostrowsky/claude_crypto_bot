@@ -28,3 +28,23 @@ A sale uses only news known at that bar and is filled at the next open; no sale 
 statistic by hand; the look refuses a second run.
 
 ## 6. Results
+
+**Choice, 2018-2023: 0 of 12 qualify. STOP, 2024-25 stays closed.** 5 837 trades, mean +1.88% with exit B. Price alignment checked: 99.1% of the exits reproduce the stored result to 0.01 pp; the rest was not examined.
+
+| warning | changed | value pp a changed trade [80%] | p | false histories | median | sold within 24 h of the top |
+|---|---|---|---|---|---|---|
+| LEAVE NEWS 1.5 any | 503 | -1.41 [-2.54, -0.21] | 0.07 | -1.78..-2.53 | +2.13 | 28% |
+| LEAVE NEWS 1.5, profit 5% | 204 | -0.57 [-2.31, 1.28] | 0.34 | -1.50..-3.40 | +0.48 | 36% |
+| LEAVE NEWS 3 any | 106 | -0.89 [-3.22, 1.53] | 0.32 | -4.95..+0.66 | +3.31 | 37% |
+| LEAVE NEWS 3, profit 5% | **38** | **+2.73 [-2.01, 7.97]** | 0.77 | -0.42..-6.37 | +4.98 | 42% |
+| LEAVE CAUSE 1.5 any / profit 5% | 209 / 69 | -1.67 / -3.39 | 0.07 / 0.04 | | +2.27 / -3.03 | 27% / 32% |
+| LEAVE CAUSE 3 any | 41 | -0.87 | 0.26 | | +2.10 | 20% |
+| SKIP NEWS 1.5 / 3 | 150 / 21 | -0.51 / -1.13 | 0.36 / 0.36 | | | |
+| SKIP CAUSE 1.5 | 58 | +0.66 [-0.88, 2.27] | 0.71 | -2.78..+1.00 | | |
+
+(`LEAVE CAUSE 3, profit 5%` and `SKIP CAUSE 3`: under 20 cases.)
+
+- A sale on a news burst is better than a sale at an arbitrary moment (above all five false histories in the first two rows), and it helps the median trade. It still loses to waiting for exit B: 104 trades that end above +20% lose 22.6 pp each.
+- News bursts are rare on most coins: 503 of 5 837 trades meet one.
+- The strong burst in a trade with profit is the only LEAVE variant above zero, on 38 cases, below the required 100 and below 0.80. It is an observation; opening 2024-25 for it needs the operator's decision.
+- As a reason not to enter, news gives nothing: the weaker result of written-about coins does not hold for trend entries.

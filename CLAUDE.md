@@ -258,7 +258,9 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   (+2.00 pp) give -0.19 pp in 2024-25, rank correlation -0.07: past advantage of a price rule does not carry over. Do not re-test this library or its mixes. At 80% only CAP_W4_X50_H24 and SIG-01 stand; both run forward.
 - **New free data sources (2026-12-25, `outside-sources-1225-spec.md`): none starts a trade in time.** Network use (Coin Metrics), Wikipedia readers, Bitfinex margin longs, 121 464 news headlines; 13 candidates, exit B, at most 2 signals a day.
   Growth of coin holders repeated its money advantage on 2024-25 (+1.16 pp [0.55, 1.79], 80%) but was NOT_CONFIRMED on 32 other coins (+0.15 [-0.89, 1.20], early -3.7). Active addresses: -0.63 on 2024-25. News: 0 of 3 qualified
-  on 2018-23, and the sign is reversed (daily rank correlation -0.023, t -3.4): a burst of news comes late. News as a warning to stay out or leave is untested; 2024-25 is unopened for news. Do not re-test the rest on these years.
+  on 2018-23, and the sign is reversed (daily rank correlation -0.023, t -3.4): a burst of news comes late. Do not re-test these on these years.
+- **News burst as a warning (2026-12-25, `news-warning-1225-spec.md`): 0 of 12 variants qualify on 2018-23, 2024-25 stays unopened for news.** On 5 837 trend trades (new 5-day high, exit B) selling at a burst costs -1.41 pp a changed trade
+  [-2.54, -0.21] (80%): better than a sale at a random moment, but it cuts the big winners (-22.6 pp each). Skipping entries gives nothing. Only a strong burst (z >= 3) at +5% profit is above zero, +2.73 [-2.01, 7.97], on 38 cases: an observation.
 - **The ML goal gate ran on the OLD rule for 3.5 h on 2026-12-22: the nightly run took 24.7 h (FIXED 2026-12-23, `goal-model-order-1223-spec.md`).** The goal model was trained
   last, after rl_memory; now it comes right after ml_signal. Open: the run itself is slow on a loaded machine, and over 24 h it makes the next night's run be skipped.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
