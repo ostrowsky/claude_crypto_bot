@@ -58,3 +58,8 @@ the correlated conditions sets; the number of tries is stated. These years were 
 ## 6. Tests before the code (`trader/test_rule_mix.py`)
 No look-ahead in triggers, states and market states; day-scale and multi-day labels on a hand-made path; each vector exit against a plain loop; cap, liquid first, one position; first bar of a trigger; control difference; the
 qualification rule; finalists have different triggers; the look opens once and only with finalists.
+
+## 7. Log
+### 2026-12-25 — code, before any result
+`trader/rule_mix.py`, 13 tests. Details left open above: inside the grid p comes from the normal curve of z (months as clusters), the finalists and the look use 20 000 resampled draws; liquidity = mean turnover of 30 days;
+`FNEG` exists from 2020 (perpetuals); opposite filters are not paired; a shuffled history moves funding together with the bars.

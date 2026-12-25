@@ -79,6 +79,15 @@ class TestCoin(unittest.TestCase):
         self.assertTrue(known[30])
 
 
+    def test_funding_joins_both_stores_and_is_already_settled(self):
+        t = np.array([T0, T0 + H4], np.int64)
+        f = R.funding("BTCUSDT", np.r_[t - 700 * 86_400_000, t])
+        self.assertTrue(np.isfinite(f).all())
+
+
+T0 = R.ms("2023-06-01")
+
+
 class TestTable(unittest.TestCase):
     def test_market_states_use_the_same_bar_only(self):
         r = np.random.default_rng(0)
@@ -105,6 +114,7 @@ class TestTable(unittest.TestCase):
         S = np.zeros((18, 4), bool)
         S[0, [0, 1, 3]] = S[7, 0] = S[8, 1] = S[13, 0] = True
         stop = np.full((18, 4), 10)
+        stop[13] = 16
         turn = np.array([[1., 2, 9, 3]] * 18)
         self.assertEqual(R.pick(S, stop, turn, 0), [(0, 3), (0, 1), (7, 0), (13, 0)])
         self.assertEqual(R.pick(S, stop, turn, 6), [(7, 0), (13, 0)][:1] + [(8, 1), (13, 0)])
