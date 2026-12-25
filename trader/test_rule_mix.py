@@ -140,6 +140,13 @@ class TestChoice(unittest.TestCase):
         self.assertEqual(R.finalists(t), ["A|x||B", "C|||B", "D|||B"])
         self.assertEqual(R.finalists({}), [])
 
+    def test_persistence(self):
+        a = {str(i): {"n": 200, "money": i} for i in range(100)}
+        self.assertAlmostEqual(R.persistence(a, a)["rank_correlation"], 1)
+        r = R.persistence(a, {k: {"n": 200, "money": -v["money"]} for k, v in a.items()})
+        self.assertAlmostEqual(r["rank_correlation"], -1)
+        self.assertEqual((r["top5pct_first"], r["top5pct_second"]), (97, -97))
+
     def test_look_opens_once(self):
         self.assertIn("choice", R.blocked(None, False))
         self.assertIn("STOP", R.blocked({"finalists": []}, False))

@@ -75,3 +75,14 @@ qualifying by itself means nothing in a search of this size.
 | `MA3_10` + weak market + BTC up, exit `LOCK` | 452 (0.21) | +3.6 pp | +1.19 pp [0.69, 1.71], 5/6 years | +0.01 .. +0.34 | +0.66% |
 
 One thing is not typical of luck: 23 of the 25 best combinations share one trigger, `RANGE` (GPT's breakout from a narrow week on volume), over all five exits and many filters.
+
+### 2026-12-25 — the single look, 2024-2025: NOT_PASSED, 0 of 3
+`RULE_MIX_LOOK.json`, code 325a023.
+
+| finalist | signals | early minus control | money minus control [80%] | p early / money | net | without the 5 best |
+|---|---|---|---|---|---|---|
+| `RANGE` + above 99-day average + strong week, `LOCK` | 346 | -2.5 pp | +0.31 pp [-0.50, 1.17] | 0.05 / 0.69 | -0.45% | -1.33% |
+| `MA7_25` + BTC up + thin, `MA10` | 550 | +1.5 pp | +0.16 pp [-0.48, 0.80] | 0.77 / 0.59 | +0.36% | -0.66% |
+| `MA3_10` + weak market + BTC up, `LOCK` | 280 | +0.4 pp | -0.86 pp [-1.40, -0.35] | 0.65 / 0.01 | -1.52% | -2.16% |
+
+**Added after the look, descriptive, never used for a choice:** the whole library is scored on 2024-25 to see whether an advantage of 2018-23 carries over at all (`persistence`), on the real and on shuffled histories.

@@ -1,7 +1,7 @@
 """The rejected price rules, GPT's rules and their combinations at the 80% level (rules-revision-1225-spec.md). Research only, no order.
 
   (from trader/) ../pyembed/python.exe -X utf8 rule_mix.py build choose|look WORLD    tables of one world (0 real, others shuffled)
-                                              rule_mix.py grid WORLD                  every combination on 2018-2023
+                                              rule_mix.py grid WORLD [look]           every combination; "look" only for the persistence table, never for a choice
                                               rule_mix.py choose                      qualified, finalists, search luck
                                               rule_mix.py look                        finalists on 2024-2025, once
 Reads the 15m archive, stored funding and files/watchlist.json; writes trader/runtime/rule_mix/ and docs/audit/results/RULE_MIX_*.json.
@@ -416,8 +416,8 @@ def entries_grid() -> list:
     return [f"{t}|{f}|" for t in TRIG for f in pairs] + [f"{t}||{u}" for t in TRIG for u in TRIG if t != u]
 
 
-def grid(world: int) -> None:
-    W, out, names = World("choose", world), [], []
+def grid(world: int, w: str = "choose") -> None:
+    W, out, names = World(w, world), [], []
     for e in entries_grid():
         S = W.signal(e + "|B")
         if S[W.a:].sum() < 100:
@@ -427,7 +427,7 @@ def grid(world: int) -> None:
             if r:
                 names.append(f"{e}|{x}")
                 out.append([r[k] for k in KEYS])
-    np.savez(folder() / f"grid_{world}.npz", names=np.array(names), v=np.array(out, float))
+    np.savez(folder() / f"grid_{'' if w == 'choose' else w + '_'}{world}.npz", names=np.array(names), v=np.array(out, float))
     print("grid", world, len(names))
 
 
@@ -452,6 +452,16 @@ def blocked(choice, exists: bool):
     if choice is None:
         return "no saved choice"
     return None if choice["finalists"] else "STOP: nothing qualified, 2024-25 stays closed"
+
+
+def persistence(a: dict, b: dict, k: str = "money", min_n: int = 150, min_m: int = 40) -> dict:
+    """Do the combinations that were ahead in the first window stay ahead in the second?"""
+    z = [n for n in a if n in b and a[n]["n"] >= min_n and b[n]["n"] >= min_m]
+    x, y = (np.array([d[n][k] for n in z]) for d in (a, b))
+    top = np.argsort(-x)[:max(len(z) // 20, 1)]
+    rank = lambda v: np.argsort(np.argsort(v))                                             # noqa: E731
+    return {"n": len(z), "rank_correlation": float(np.corrcoef(rank(x), rank(y))[0, 1]), "top5pct_first": float(x[top].mean()),
+            "top5pct_second": float(y[top].mean()), "all_second": float(y.mean())}
 
 
 def choose() -> dict:
@@ -495,7 +505,7 @@ def main(argv=None) -> int:
     if a[:1] == ["build"]:
         build(a[1], int(a[2]))
     elif a[:1] == ["grid"]:
-        grid(int(a[1]))
+        grid(int(a[1]), *a[2:3])
     elif a[:1] in (["choose"], ["look"]):
         PV.require_clean()
         f = {k: RES / f"RULE_MIX_{k.upper()}.json" for k in ("choose", "look")}
