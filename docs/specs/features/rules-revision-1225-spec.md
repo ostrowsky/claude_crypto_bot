@@ -63,3 +63,15 @@ qualification rule; finalists have different triggers; the look opens once and o
 ### 2026-12-25 — code, before any result
 `trader/rule_mix.py`, 13 tests. Details left open above: inside the grid p comes from the normal curve of z (months as clusters), the finalists and the look use 20 000 resampled draws; liquidity = mean turnover of 30 days;
 `FNEG` exists from 2020 (perpetuals); opposite filters are not paired; a shuffled history moves funding together with the bars.
+
+### 2026-12-25 — choice on 2018-2023, before the look
+`RULE_MIX_CHOOSE.json`, code 325a023. 21 841 combinations; 518 qualified on the real history and 1 185-1 663 on each of the five shuffled ones. Best z 5.15 against 4.37-5.60: **search luck is not excluded** (above 2 of 5). At the 80% level
+qualifying by itself means nothing in a search of this size.
+
+| finalist | signals (a day) | early minus control | money minus control [80%] | same on shuffled | net |
+|---|---|---|---|---|---|
+| `RANGE` + above the 99-day average + 7-day return above the median, exit `LOCK` | 724 (0.33) | +1.3 pp | **+2.35 pp [1.76, 2.94]**, 6/6 years | -0.62 .. +0.58 | +3.13% |
+| `MA7_25` + BTC up + thin coin, exit `MA10` | 1 176 (0.54) | +4.6 pp | +1.20 pp [0.69, 1.71], 6/6 years | -0.39 .. -0.07 | +3.39% |
+| `MA3_10` + weak market + BTC up, exit `LOCK` | 452 (0.21) | +3.6 pp | +1.19 pp [0.69, 1.71], 5/6 years | +0.01 .. +0.34 | +0.66% |
+
+One thing is not typical of luck: 23 of the 25 best combinations share one trigger, `RANGE` (GPT's breakout from a narrow week on volume), over all five exits and many filters.
