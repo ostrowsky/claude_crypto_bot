@@ -36,3 +36,8 @@ result. Bootstrap by month, 20 000 draws; p = share of draws above zero.
 ## 5. Tests before the code (`trader/test_trend_picker.py`)
 Gap rule; features and scores do not change when later bars change; the target of a bar belongs to the next open; training rows end 120 days before the year; the floor uses only earlier days; cap, order, no second entry
 while in position; the control and the difference; the verdict; the look needs a winner, a clean tree, and opens once.
+
+## 6. Log
+### 2026-12-25 — code, before any result
+`trader/trend_picker.py`, 13 tests. Details the text left open: trades still open at the end of a window are marked at its last close; age is the logarithm of bars since the low; scores of the 90 days before a year
+come from that year's model, whose training ended 120 days before the year, so the floor is out of sample too.

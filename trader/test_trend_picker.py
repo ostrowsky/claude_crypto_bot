@@ -65,6 +65,12 @@ class TestRows(unittest.TestCase):
 
 
 class TestPicking(unittest.TestCase):
+    def test_choice_never_loads_the_look_years(self):
+        for w in ("choose", "null1", "null2"):
+            self.assertEqual(T.WINDOWS[w][0], "2024-01-01")
+            self.assertLess(max(T.WINDOWS[w][1]), 2024)
+        self.assertEqual(T.WINDOWS["look"][0], "2026-01-01")
+
     def test_training_ends_120_days_before_the_year(self):
         t = np.arange(T.ms("2019-01-01"), T.ms("2021-06-01"), H4)
         m = T.train_mask(t, 2021)
