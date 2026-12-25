@@ -1,0 +1,50 @@
+# A separate BTC trend signal (2026-12-25)
+
+- **Status:** pre-registered. Offline research; nothing in the bot changes. Code in `trader/btc_trend.py` (it needs the exit and the null tools there).
+- **Operator, 2026-12-25:** «где сигналы BTC?», then «Yes, test it» to a BTC signal outside the shared coin limits.
+- **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13.
+
+## 1. The case and its cause
+From 2026-12-22 20:30 UTC the bot blocked BTC 264 times and entered 0 times. At the start of the move (12-24 05:45, 47 577; then +6.4% with a 0.1% dip) the
+correlation guard blocked it: ETH and BCH held both slots. An entry would have been closed within hours by the bot's exits. So the question is a signal with its own
+slot and a long exit, not one more filter.
+
+## 2. What is closed and is not re-tested
+TM (daily BTC/ETH in/out by return, average, volatility, funding), TF-ENS, the 216-rule grid pooled over 93 coins, P6, lifting the RSI cap. Overlap, disclosed: HIGH5,
+HIGH20 and REBOUND resemble entries of the 216 grid (`DON5`, `DON20`, `TURN2`); there they were judged on 93 coins together, never on BTC alone, and not with these exits.
+
+## 3. Data and windows
+BTCUSDT spot, 4h bars from 2017-11: the 15m archive to 2026-11-04, then public 4h klines. Missing 4h bars (exchange outages) are filled flat at the previous close.
+- **Choice:** 2018-03-01 .. 2022-12-31. **Look:** 2023-01-01 .. 2026-12-21, once, one frozen pair of entry and exit. The case (12-22..25) is outside both.
+- The look is **not blind**: everybody knows BTC of 2023-25, and TM and TF-ENS used it. A pass can only lead to a shadow signal in the bot, not to money.
+
+## 4. Candidates: 4 entries x 2 exits
+Decision at a 4h close, fill at the next open, one position at a time, 0.30% per round trip. sd = daily volatility of the last 60 days.
+- `HIGH5`, `HIGH20`: the close is above every close of the previous 5 / 20 days.
+- `REBOUND`: the close first gets 2 sd above the causal swing low.
+- `SURGE`: a rise of at least 1.5 sd in 8 hours, no close below its starting close since, and at least 2 bars later the first close above every close since the surge; the
+  surge is at most 5 days old. This one is shaped by the case, so the case is no evidence for it.
+- Exits: `B` = `p6_depth.exit_b` (4 ATR, 6 ATR after three rising closes and +2 ATR, 85% lock, sale zone); `WIDE` = the close is 2.5 sd (at the entry) below the
+  highest close since the entry. 2.5 sd is also the fall that ends a trend in the hindsight labels.
+
+## 5. Measures
+Trend = `p6_core.rises`: gain >= max(8%, 4 sd), >= 4 days, ended by a fall of 2.5 sd.
+- **caught** — share of trends with a position open when one third of the rise is done;
+- **kept** — share of the trends' log gain earned in position;
+- **early / false** — share of signals in the first third of a trend / outside any trend;
+- **net** — mean trade after costs; signals per year; time in position; full cycles are not required.
+- **Control:** the same rule on shuffled BTC bars (`p6_null.shuffle`, 60-day blocks), which keep the drift, the size of the moves and the geometry and hold no trend to predict.
+  300 worlds. The shuffle also removes volatility clustering; stated, not corrected.
+
+## 6. Choice and verdict
+Choice: eligible with caught >= 40% and >= 20 signals; the winner has the largest z of **kept** against its shuffled worlds. Nothing eligible -> STOP.
+The look is taken for the winner whatever its z is, because the operator asked for the numbers; a weak z is reported.
+- **SHADOW** — on the look caught >= 40%, kept above the 95th percentile of the worlds, net > 0 and above the 95th percentile of the worlds.
+- **INFO_ONLY** — caught and kept hold, net does not.
+- **NOT_PASSED** — otherwise. About 10 trends a year: a small real effect can fail, so this would mean "not shown", unless the value is at or below the worlds' median.
+
+Beside the verdict: the other candidates on the choice window, years, and what the winner would have done on 12-22..25 (one case, no evidence).
+
+## 7. Tests before the code (`trader/test_btc_trend.py`)
+Gap filling; every entry on a hand-made path; no look-ahead; one position at a time; WIDE exit and its cost; caught / kept / early / false on a known path; the choice rule and the
+verdict; the look needs a saved choice and opens once.
