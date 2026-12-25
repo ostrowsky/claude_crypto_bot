@@ -73,3 +73,15 @@ the net is -0.52%; 2025 lost 1.66% a trade while the market fell; it wins 36% of
   - `CONFIRMED` : at least 40 signals, net > 0, p(money) >= 0.80, money above at least 4 of 5 false histories. `CONFIRMED_FULL`: the same and p(early) >= 0.80. Otherwise `NOT_CONFIRMED`.
 - NOT_CONFIRMED closes the source for entries. CONFIRMED leads to a forward record, marked trial, by the operator's decision.
 - Known limits: these coins are smaller, so 0.30% costs are optimistic for some of them.
+
+**Result: NOT_CONFIRMED.** 32 of the 35 coins have holder counts. 448 signals, 2020-25: money +0.15 pp [-0.89, 1.20] (p 0.58), net +1.35%, early **-3.7 pp**, positive in 2 of 6 years; false histories -0.64..+0.70. The source is closed for
+entries: the repeat on the bot's own coins was luck or a property of those coins.
+
+## 8. News, second provider (registered before any headline was joined with a price)
+GDELT refuses, so `NEWS` gets its data from the public post lists of three outlets: CryptoSlate, CryptoPotato, crypto.news (about 122 000 posts since 2017; id, UTC time, address, title; no article text). It fills the open place of the
+registered `NEWS`; sections 3 and 4 apply unchanged.
+- A coin is named by whole words of the post **address** (fixed at publication; titles can be edited later). Names in `news_heads.WORDS`; ambiguous words are left out.
+- Count per UTC day over the three outlets, 0 on days without a mention. Feature: `z = (sum of 3 days - 3m) / sqrt(3m + 1)`, m = mean of the 28 days before. Counts are too small for the 90-day scale of section 2. At least 90 days of archive before the first value.
+- **Three forms:** `NEWS|RAW`, `NEWS|AHEAD` (residual of price, section 2), `CAUSE|AHEAD`: only posts with an event word (launch, upgrade, listing, ETF, partnership, court, funding, burn ...) and no price word (price, surge, rally, analysis ...).
+- Threshold 1.5, top 10%, at most 2 a day, exit B. Choice 2018-2023 with 150 signals, look 2024-25 once, false histories by moved days. Together 13 candidates were judged on the choice window.
+- A pass on 2024-25 also needs the independent check of section 7 on `FRESH` coins before any trial is offered.

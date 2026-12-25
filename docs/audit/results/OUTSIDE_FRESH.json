@@ -1,0 +1,123 @@
+{
+ "spec": "outside-sources-1225-spec.md",
+ "HOLD|RAW": {
+  "real": {
+   "n": 448,
+   "net": 1.3460639180016838,
+   "early": -3.7172321731327984,
+   "money": 0.14750834582886582,
+   "raw_early": 12.217194557189941,
+   "zm": 0.1809041341404488,
+   "ze": -3.8141827628653173,
+   "p_money": 0.5761,
+   "p_early": 5e-05,
+   "good_years": 0.3333333333333333,
+   "years": 6,
+   "p_net": 0.8733,
+   "early_80": [
+    -5.0,
+    -2.48
+   ],
+   "money_80": [
+    -0.89,
+    1.2
+   ],
+   "net_80": [
+    -0.17,
+    2.9
+   ],
+   "won": 0.33035714285714285,
+   "median": -4.610140085220337,
+   "days_held": 7.871651785714286,
+   "without_best_5": 0.1821023903568496,
+   "by_year": {
+    "2020": [
+     26,
+     11.06,
+     8.73
+    ],
+    "2021": [
+     79,
+     4.78,
+     -2.01
+    ],
+    "2022": [
+     103,
+     -0.47,
+     -0.53
+    ],
+    "2023": [
+     88,
+     0.33,
+     -0.39
+    ],
+    "2024": [
+     92,
+     0.45,
+     1.35
+    ],
+    "2025": [
+     60,
+     -1.41,
+     -0.62
+    ]
+   }
+  },
+  "false": [
+   {
+    "n": 443,
+    "early": 2.76,
+    "money": 0.05,
+    "net": 1.71
+   },
+   {
+    "n": 456,
+    "early": -1.98,
+    "money": -0.58,
+    "net": 0.46
+   },
+   {
+    "n": 443,
+    "early": 0.77,
+    "money": 0.13,
+    "net": 1.0
+   },
+   {
+    "n": 446,
+    "early": 0.34,
+    "money": -0.64,
+    "net": -0.07
+   },
+   {
+    "n": 459,
+    "early": -0.16,
+    "money": 0.7,
+    "net": 1.14
+   }
+  ],
+  "link": [
+   0.0039,
+   0.37,
+   1968
+  ],
+  "verdict": "NOT_CONFIRMED"
+ },
+ "provenance": {
+  "code": {
+   "head": "507d09afcff4576c5211cda4014c902f17acd7eb",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-25T14:45:10.436135+00:00"
+ }
+}

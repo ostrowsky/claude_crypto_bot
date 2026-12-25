@@ -1,6 +1,6 @@
 """Do network use, attention, news or margin longs announce multi-day rises? (outside-sources-1225-spec.md). Research only, no order.
 
-  (from trader/) ../pyembed/python.exe -X utf8 outside.py cover | choose | look | fresh-build | fresh
+  (from trader/) ../pyembed/python.exe -X utf8 outside.py cover | choose | look | fresh-build | fresh | news-choose | news-look | news-fresh NAME
 Reads trader/runtime/outside/ and the price tables of rule_mix; writes docs/audit/results/OUTSIDE_*.json.
 """
 from __future__ import annotations
@@ -22,8 +22,9 @@ import trend_picker as T          # noqa: E402
 
 BPD, DAY = R.BPD, 86_400_000
 SOURCES = {"ADDR": ("coinmetrics", "_AdrActCnt", "flow"), "XFER": ("coinmetrics", "_TxTfrCnt", "flow"), "HOLD": ("coinmetrics", "_AdrBalCnt", "stock"),
-           "WIKI": ("wiki", "", "flow"), "NEWS": ("gdelt", "", "flow"), "LONG": ("bitfinex", "", "stock")}
-LAG = {"ADDR": 1, "XFER": 1, "HOLD": 1, "WIKI": 1, "NEWS": 0, "LONG": 0}
+           "WIKI": ("wiki", "", "flow"), "NEWS": ("news", "", "count"), "CAUSE": ("cause", "", "count"), "LONG": ("bitfinex", "", "stock")}
+LAG = {"ADDR": 1, "XFER": 1, "HOLD": 1, "WIKI": 1, "NEWS": 0, "CAUSE": 0, "LONG": 0}
+NEWS_NAMES = ["NEWS|RAW", "NEWS|AHEAD", "CAUSE|AHEAD"]
 FORMS = ("RAW", "AHEAD")
 SHARE, FLOOR, MIN_COINS = .10, 1.5, 12
 
@@ -33,6 +34,11 @@ def feature(x: np.ndarray, kind: str) -> np.ndarray:
     x = np.asarray(x, float)
     with warnings.catch_warnings(), np.errstate(invalid="ignore", divide="ignore"):
         warnings.simplefilter("ignore")
+        if kind == "count":
+            m = 3 * R.roll(x, 28, np.mean, 3)
+            z = (R.roll(x, 3, np.sum) - m) / np.sqrt(m + 1)
+            z[~(R.roll(np.isfinite(x).astype(float), 90, np.sum) >= 90)] = np.nan
+            return z
         if kind == "flow":
             old = R.roll(x, 28, np.nanmean, 3)
             e = .01 * old + 1e-9
@@ -171,7 +177,7 @@ class Tables:
 
 
 def names() -> list:
-    return [f"{s}|{f}" for s in SOURCES for f in FORMS]
+    return [f"{s}|{f}" for s in SOURCES if s not in ("NEWS", "CAUSE") for f in FORMS]
 
 
 def cover() -> dict:
@@ -183,9 +189,9 @@ def cover() -> dict:
     return out
 
 
-def choose() -> dict:
+def choose(which: list) -> dict:
     W, rows = Tables("choose"), {}
-    for x in names():
+    for x in which:
         r, bad = judge(W.D, W.form(x), True), [judge(W.D, W.form(x, w)) for w in range(1, 6)]
         rows[x] = {"real": r, "false": [b and {k: round(b[k], 2) for k in ("n", "early", "money", "net")} for b in bad], "link": W.link(x),
                    "qualified": passes(r, bad, 100 if x.startswith("LONG") else 150, .6)}
@@ -206,10 +212,10 @@ def fresh_verdict(r, bad: list) -> str:
     return "NOT_CONFIRMED" if not ok else "CONFIRMED_FULL" if r["p_early"] >= R.LEVEL else "CONFIRMED"
 
 
-def fresh() -> dict:
+def fresh(name: str = "HOLD|RAW") -> dict:
     W = Tables("look", "_fresh", range(2018, 2026))
-    r, bad = judge(W.D, W.form("HOLD|RAW"), True), [judge(W.D, W.form("HOLD|RAW", w)) for w in range(11, 16)]
-    return {"HOLD|RAW": {"real": r, "false": [b and {k: round(b[k], 2) for k in ("n", "early", "money", "net")} for b in bad], "link": W.link("HOLD|RAW"), "verdict": fresh_verdict(r, bad)}}
+    r, bad = judge(W.D, W.form(name), True), [judge(W.D, W.form(name, w)) for w in range(11, 16)]
+    return {name: {"real": r, "false": [b and {k: round(b[k], 2) for k in ("n", "early", "money", "net")} for b in bad], "link": W.link(name), "verdict": fresh_verdict(r, bad)}}
 
 
 def main(argv=None) -> int:
@@ -222,24 +228,26 @@ def main(argv=None) -> int:
         from outside_data import FRESH
         R.build("look", 0, [f"{c}USDT" for c in FRESH], "_fresh")
         return 0
-    if a not in (["choose"], ["look"], ["fresh"]):
+    cmd = a[0] if a else ""
+    if cmd not in ("choose", "look", "fresh", "news-choose", "news-look", "news-fresh"):
         print(__doc__)
         return 1
     PV.require_clean()
-    f = {k: R.RES / f"OUTSIDE_{k.upper()}.json" for k in ("choose", "look", "fresh")}
-    if a[0] == "choose":
-        out = choose()
-    elif a[0] == "fresh":
-        if f["fresh"].exists():
-            sys.exit("the check was already run")
-        out = fresh()
+    news, step = cmd.startswith("news-"), cmd.split("-")[-1]
+    f = {k: R.RES / f"OUTSIDE_{'NEWS_' if news else ''}{k.upper()}.json" for k in ("choose", "look", "fresh")}
+    if step != "choose" and f[step].exists():
+        sys.exit("this check was already run")
+    if step == "choose":
+        out = choose(NEWS_NAMES if news else names())
+    elif step == "fresh":
+        out = fresh(*a[1:2])
     else:
         ch = json.loads(f["choose"].read_text(encoding="utf-8")) if f["choose"].exists() else None
-        why = blocked(ch, f["look"].exists())
+        why = blocked(ch, False)
         if why:
             sys.exit(why)
         out = look(ch["finalists"])
-    f[a[0]].write_text(json.dumps({"spec": "outside-sources-1225-spec.md", **out, "provenance": PV.block()}, indent=1, default=float), encoding="utf-8")
+    f[step].write_text(json.dumps({"spec": "outside-sources-1225-spec.md", **out, "provenance": PV.block()}, indent=1, default=float), encoding="utf-8")
     print(json.dumps(out, indent=1, default=float))
     return 0
 

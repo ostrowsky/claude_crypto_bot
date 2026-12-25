@@ -37,7 +37,7 @@ class TestFeature(unittest.TestCase):
         np.testing.assert_array_equal(O.delay(z, 0)[:, 0], z[:, 0])
         self.assertTrue(np.isnan(O.delay(z, 1)[0, 0]))
         self.assertEqual(O.delay(z, 1)[5, 0], 4)
-        self.assertEqual({k: O.LAG[k] for k in O.SOURCES}, {"ADDR": 1, "XFER": 1, "HOLD": 1, "WIKI": 1, "NEWS": 0, "LONG": 0})
+        self.assertEqual({k: O.LAG[k] for k in O.SOURCES}, {"ADDR": 1, "XFER": 1, "HOLD": 1, "WIKI": 1, "NEWS": 0, "CAUSE": 0, "LONG": 0})
 
 
 class TestSignal(unittest.TestCase):
