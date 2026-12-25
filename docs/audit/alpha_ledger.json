@@ -338,6 +338,14 @@
    "alpha": 0.025,
    "marker": "BTC_TREND_LOOK2.json",
    "outcome": "NOT_PASSED, caught 18% vs 15% on shuffled bars, net +1.41% vs +0.83%"
+  },
+  {
+   "id": "TREND-PICKER",
+   "window": "93 coins 2024-01-01..2025-12-31 (prices already used)",
+   "date": "2026-12-25",
+   "alpha": 0.2,
+   "marker": "TREND_PICKER_LOOK.json",
+   "outcome": "TRIAL level passed (p 0.88), below 3 of 5 shuffled histories, not recommended"
   }
  ]
 }

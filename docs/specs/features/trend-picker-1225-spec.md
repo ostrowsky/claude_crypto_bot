@@ -64,3 +64,21 @@ START is ahead of the control in both measures in each of the four years. MONEY 
 intended. Money is ahead of both shuffled histories. MONEY earns +2.3 and +3.3 pp on shuffled histories against +1.76 on the real one: its advantage is coin volatility and drift, not timing.
 **Added before the look, stricter only:** the registered verdict stays as it is, but a trial in the bot is recommended only if the money difference on 2024-25 is also above **all five** shuffled
 histories of the same window (`null3` .. `null7`, models trained on the shuffled past).
+
+### 2026-12-25 — the single look, 2024-2025: TRIAL by the registered rule, **not recommended** by the stricter one
+Code 7c2a755, `TREND_PICKER_LOOK.json`, `TREND_PICKER_NULL3..7.json`.
+
+| START | n | early minus control | money minus control [80%] | net |
+|---|---|---|---|---|
+| **2024-25, real** | 254 (0.35 a day, none on 79% of days) | +10.5 pp | **+0.86 pp [-0.08, 1.84]**, p 0.88 | +0.84% |
+| shuffled 3 | 310 | +16.4 | +1.03 | +3.66% |
+| shuffled 4 | 234 | +11.1 | +0.93 | -0.24% |
+| shuffled 5 | 256 | +9.3 | +0.93 | -0.54% |
+| shuffled 6 | 246 | +7.6 | +0.43 | +0.75% |
+| shuffled 7 | 220 | +10.0 | +0.56 | +2.05% |
+
+- The real advantage is below three of the five shuffled histories. There the order of the bars holds no trend, so it does not come from finding starts. Likely source, not tested: which coins are picked
+  (volatility, the drift of a 60-day block, which the shuffle keeps).
+- 32% of the trades win, median -3.35%, 7.6 days held. Without the 5 best of 254 trades the net is -0.02% and the difference +0.05 pp (BONK 2024-02 +82%). A signal came early in 3.6% of 1 505 uptrends.
+- **Lesson for the 80% level:** the control "all coins at the same bar" is too weak for a model. A rule that ranks coins must also beat shuffled histories; added to `acceptance-levels-1225-spec.md`.
+- 2026 stays closed. Do not re-test these features, targets, floors or caps on 2020-25.

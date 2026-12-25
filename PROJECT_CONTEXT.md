@@ -131,6 +131,11 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   it for ETH and BCH. Of 4 entries x 2 long exits the choice on 2018-22 was a rebound of 2 sd with a 2.5-sd trail: catches 37% of the trends at one third (shuffled bars 50%), 59% of the signals false,
   net +1.08% a trade (shuffled +0.92). It keeps 71% of the rises by being in the market 66% of the time. Second look, a 20-day high with exit B:
   NOT_PASSED, not shown: catches 18% against 15%, net +1.41% against +0.83 (78% of the worlds below, 97.5% needed). Price entries on BTC alone are finished on 2023-26; do not re-test.
+- **Two acceptance levels (operator, 2026-12-25, `acceptance-levels-1225-spec.md`).** Trial signals (logged or marked "trial", at most 2 a day): 80%, mean net > 0, and ahead of 4 of 5 shuffled histories. Money and live
+  gates: unchanged. Finished and running tests are not re-judged.
+- **Trend picker (2026-12-25, `trend-picker-1225-spec.md`): passes 80% on 2024-25, NOT recommended.** One CatBoost model ranks the 93 coins every 4h, at most 2 signals a day, exit B, target = first third of a multi-day
+  uptrend. 254 signals (0.35 a day), early 22.5%, net +0.84% a trade, against all coins at the same bar +0.86 pp [-0.08, 1.84] (80%). But three of five shuffled histories give more (+0.93..+1.03), and without the 5 best trades net
+  is -0.02%. The early lead is geometry again. 2026 not opened. Do not re-test its features, targets or caps.
 - **The ML goal gate ran on the OLD rule for 3.5 h on 2026-12-22: the nightly run took 24.7 h (FIXED 2026-12-23, `goal-model-order-1223-spec.md`).** The goal model was trained
   last, after rl_memory; now it comes right after ml_signal. Open: the run itself is slow on a loaded machine, and over 24 h it makes the next night's run be skipped.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow

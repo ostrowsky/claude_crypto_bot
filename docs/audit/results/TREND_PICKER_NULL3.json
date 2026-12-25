@@ -1,0 +1,81 @@
+{
+ "spec": "trend-picker-1225-spec.md",
+ "result": {
+  "n": 310,
+  "per_day": 0.4240766073871409,
+  "days_without": 0.7428180574555403,
+  "early": 30.95238208770752,
+  "early_minus": 16.426647186279297,
+  "early_80": [
+   13.2,
+   19.85
+  ],
+  "p_early": 1.0,
+  "net": 3.6614139080047607,
+  "median": -1.7659451961517334,
+  "won": 0.43870967741935485,
+  "money": 1.0312703847885132,
+  "money_80": [
+   0.33,
+   1.79
+  ],
+  "p_money": 0.96965,
+  "full": 5.782312899827957,
+  "full_minus": 3.642841801047325,
+  "days_held": 7.836021505376344,
+  "uptrends": 1742,
+  "uptrends_signalled_early": 0.05223880597014925,
+  "by_year": {
+   "2024": {
+    "n": 148,
+    "net": 5.28,
+    "money": 0.86,
+    "early": 35.1,
+    "early_minus": 19.1
+   },
+   "2025": {
+    "n": 162,
+    "net": 2.19,
+    "money": 1.19,
+    "early": 26.7,
+    "early_minus": 13.8
+   }
+  },
+  "top_features": {
+   "2024": [
+    "pos",
+    "age",
+    "btc30",
+    "sd",
+    "breadth",
+    "d99"
+   ],
+   "2025": [
+    "pos",
+    "age",
+    "btc30",
+    "breadth",
+    "btc7",
+    "r1"
+   ]
+  }
+ },
+ "provenance": {
+  "code": {
+   "head": "7c2a7558b3ead6d891c9e929e5f5b7b728976377",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-25T11:52:23.995956+00:00"
+ }
+}

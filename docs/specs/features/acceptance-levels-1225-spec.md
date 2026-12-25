@@ -6,3 +6,5 @@
 - 80% means that one useless rule in five passes by chance. So a trial pass is a reason to record it forward, never proof, and the number of tried rules is stated beside it.
 - Tests that are finished or running keep the criteria they were registered with. Nothing is re-judged afterwards.
 - Why: with an effect of the size seen on BTC (+0.58 pp, standard error 0.66) a 97.5% level finds it in 14% of cases, 80% in 51%. TH-01, TH-08, TH-10, TH-12.
+- **Added 2026-12-25 after the trend picker, for tests registered from now on:** a trial signal must also have a larger money advantage than the same pipeline on at least four of five shuffled histories (80%). The
+  picker passed the bootstrap at 88% and lost to three of five shuffled histories.
