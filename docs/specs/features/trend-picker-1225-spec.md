@@ -41,3 +41,13 @@ while in position; the control and the difference; the verdict; the look needs a
 ### 2026-12-25 — code, before any result
 `trader/trend_picker.py`, 13 tests. Details the text left open: trades still open at the end of a window are marked at its last close; age is the logarithm of bars since the low; scores of the 90 days before a year
 come from that year's model, whose training ended 120 days before the year, so the floor is out of sample too.
+
+### 2026-12-25 — choice on 2020-2023: START wins
+`TREND_PICKER_CHOOSE.json`, code 563ca12. Differences are against the mean of all coins at the same bar.
+
+| arm | signals (a day) | early | minus control [80%] | net | minus control [80%] | p early / money |
+|---|---|---|---|---|---|---|
+| **START** | 663 (0.45) | 22.0% | **+8.5 pp [6.8, 10.3]** | +2.72% | **+1.21 pp [0.52, 1.88]** | 1.00 / 0.985 |
+| MONEY | 733 (0.50) | 8.3% | -3.6 pp | +5.28% | +1.76 pp [1.03, 2.53] | 0.00 / 0.999 |
+
+START is ahead of the control in both measures in each of the four years. MONEY earns more but buys rises that are already under way, so it does not do what it is asked for.

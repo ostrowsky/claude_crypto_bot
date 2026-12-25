@@ -1,0 +1,204 @@
+{
+ "spec": "trend-picker-1225-spec.md",
+ "winner": "START",
+ "table": {
+  "START": {
+   "n": 663,
+   "per_day": 0.4537987679671458,
+   "days_without": 0.7049965776865161,
+   "early": 21.95121943950653,
+   "early_minus": 8.478362083435059,
+   "early_80": [
+    6.78,
+    10.3
+   ],
+   "p_early": 1.0,
+   "net": 2.717923402786255,
+   "median": -3.189753770828247,
+   "won": 0.38310708898944196,
+   "money": 1.2080731391906738,
+   "money_80": [
+    0.52,
+    1.88
+   ],
+   "p_money": 0.9854,
+   "full": 4.725609719753265,
+   "full_minus": 2.6210013777017593,
+   "days_held": 7.6752136752136755,
+   "uptrends": 1864,
+   "uptrends_signalled_early": 0.07671673819742489,
+   "by_year": {
+    "2020": {
+     "n": 184,
+     "net": 5.48,
+     "money": 0.43,
+     "early": 23.4,
+     "early_minus": 6.4
+    },
+    "2021": {
+     "n": 144,
+     "net": 0.68,
+     "money": 1.78,
+     "early": 14.6,
+     "early_minus": 4.6
+    },
+    "2022": {
+     "n": 148,
+     "net": 1.73,
+     "money": 2.15,
+     "early": 19.6,
+     "early_minus": 9.1
+    },
+    "2023": {
+     "n": 187,
+     "net": 2.35,
+     "money": 0.79,
+     "early": 28.3,
+     "early_minus": 13.1
+    }
+   },
+   "top_features": {
+    "2020": [
+     "sd",
+     "btc30",
+     "pos",
+     "d99",
+     "dd60",
+     "atr"
+    ],
+    "2021": [
+     "pos",
+     "sd",
+     "age",
+     "d99",
+     "btc30",
+     "dd60"
+    ],
+    "2022": [
+     "pos",
+     "btc30",
+     "sd",
+     "breadth",
+     "age",
+     "d99"
+    ],
+    "2023": [
+     "pos",
+     "btc30",
+     "breadth",
+     "sd",
+     "age",
+     "d99"
+    ]
+   }
+  },
+  "MONEY": {
+   "n": 733,
+   "per_day": 0.5017111567419575,
+   "days_without": 0.6468172484599589,
+   "early": 8.287292718887329,
+   "early_minus": -3.618962526321411,
+   "early_80": [
+    -4.83,
+    -2.41
+   ],
+   "p_early": 0.00015,
+   "net": 5.276712417602539,
+   "median": -3.2211227416992188,
+   "won": 0.4147339699863574,
+   "money": 1.764622449874878,
+   "money_80": [
+    1.03,
+    2.53
+   ],
+   "p_money": 0.99945,
+   "full": 0.9668508544564247,
+   "full_minus": -0.5387593992054462,
+   "days_held": 7.814461118690314,
+   "uptrends": 1864,
+   "uptrends_signalled_early": 0.028969957081545063,
+   "by_year": {
+    "2020": {
+     "n": 203,
+     "net": 7.64,
+     "money": 2.86,
+     "early": 7.9,
+     "early_minus": -5.2
+    },
+    "2021": {
+     "n": 140,
+     "net": 10.53,
+     "money": 0.42,
+     "early": 9.3,
+     "early_minus": -4.0
+    },
+    "2022": {
+     "n": 169,
+     "net": -0.7,
+     "money": 1.73,
+     "early": 3.0,
+     "early_minus": -3.4
+    },
+    "2023": {
+     "n": 221,
+     "net": 4.34,
+     "money": 1.64,
+     "early": 12.3,
+     "early_minus": -2.1
+    }
+   },
+   "top_features": {
+    "2020": [
+     "sd",
+     "d99",
+     "dd60",
+     "btc30",
+     "r30",
+     "rel7"
+    ],
+    "2021": [
+     "sd",
+     "pos",
+     "d99",
+     "r30",
+     "btc30",
+     "dd60"
+    ],
+    "2022": [
+     "sd",
+     "d99",
+     "btc30",
+     "age",
+     "r30",
+     "d25"
+    ],
+    "2023": [
+     "sd",
+     "d99",
+     "btc30",
+     "r30",
+     "age",
+     "rel7"
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "code": {
+   "head": "563ca1209bcb477ad412558101d67baff8f0a6cd",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "fff60928ad16b16a",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-25T11:43:31.699479+00:00"
+ }
+}
