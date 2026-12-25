@@ -1,0 +1,38 @@
+# Trend picker: 0-2 signals a day at the start of multi-day uptrends (2026-12-25)
+
+- **Status:** pre-registered. Offline research in `trader/trend_picker.py`; nothing in the bot changes.
+- **Operator, 2026-12-25:** «мне нужно, чтобы бот давал в день 1-2 сигнала (или 0 если их нет) но ловил тренд в самом начале и выходил перед разворотом вниз»; «многодневные тренды даже интереснее
+  роста внутри дня». The second stage of the 5m scan is put off: minutes do not matter for trends of days.
+- **Level:** trial signal, 80% (`acceptance-levels-1225-spec.md`). **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13.
+
+## 1. What is new
+Single price rules were closed one by one. Here one model ranks all coins at the same moment, and only the best 0-2 a day become signals. Known relatives, disclosed: DIR (direction model, 17 features, 1-day
+horizon, top 10% of all periods: rejected on train), the trend-start detector (1h, 419 days: tells which coin, not when), GPT's D score (closed). None used the trend's first third or the
+patient exit as the target, or a cap of 2 a day.
+
+## 2. Data
+The bot's 93 coins, 4h bars from the 15m archive, 2017-11 .. 2025-12. Gaps up to 12 bars are filled flat, longer ones cut the series. Coins of today's list survived: absolute results of early years are
+too good; the control uses the same coins at the same moment. **2026 is not opened** and stays for a confirmation.
+
+## 3. Signal
+- **Moment:** the close of every 4h bar; fill at the next open. **Exit:** `p6_depth.exit_b`. Cost 0.30%. One position per coin.
+- **Features (prices and volume, closed bars only):** place above the causal swing low and its age, fall from the 20- and 60-day high, returns of 1/3/7/14/30 days, all in units of the coin's daily
+  volatility; volatility; ATR against volatility; volume of 1 and 3 days against 20 days; distance to the averages of 7/25/99 days; range of 5 against 20 days; share of rising bars; share of coins above their
+  25-day average; the market's median return of 1 and 7 days and the coin minus it; BTC's returns of 1/7/30 days.
+- **Model:** CatBoost, 300 trees, depth 4, step 0.05, seed 42 (the bot's settings). One model a year, trained on all earlier rows that end 120 days before the year; training uses every third bar.
+- **Two targets, two arms:** `START` = the entry lies in the first third of a multi-day uptrend (`p6_core.grade`); `MONEY` = net result of the trade, cut to [-30%, +30%], minus the mean of all coins
+  entered at the same bar.
+- **Choice of signals, causal:** the floor is the score that on the previous 90 days 1.5 coin-days a day reached (best score of a coin in a day). At each bar, coins at or above the floor, best first, not in
+  position, at most 2 signals a UTC day.
+
+## 4. Judgement
+For every signal the control is the mean of all coins that could be entered at the same bar, with the same exit. Difference in (a) **early** — share of entries in the first third of an uptrend, (b) **money** — net
+result. Bootstrap by month, 20 000 draws; p = share of draws above zero.
+- **Choice window 2020-2023:** an arm qualifies with p(early) >= 0.80, p(money) >= 0.80 and mean net > 0. The arm with the larger money difference wins. None -> STOP, 2024-25 is not opened.
+- **Look 2024-2025, once, k = 1:** the same three conditions -> **TRIAL** (next: one look at 2026, then a trial in the bot by the operator's decision); otherwise **NOT_PASSED**.
+- Reported beside it: signals a day, days without a signal, share of full cycles (sold within a day of the peak), share won, days held, years, how many uptrends had a signal in their first third. The same
+  pipeline on two shuffled histories of the choice window shows how much of "early" is geometry.
+
+## 5. Tests before the code (`trader/test_trend_picker.py`)
+Gap rule; features and scores do not change when later bars change; the target of a bar belongs to the next open; training rows end 120 days before the year; the floor uses only earlier days; cap, order, no second entry
+while in position; the control and the difference; the verdict; the look needs a winner, a clean tree, and opens once.
