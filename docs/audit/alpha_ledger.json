@@ -346,6 +346,22 @@
    "alpha": 0.2,
    "marker": "TREND_PICKER_LOOK.json",
    "outcome": "TRIAL level passed (p 0.88), below 3 of 5 shuffled histories, not recommended"
+  },
+  {
+   "id": "RULE-REVISION",
+   "window": "93 coins 2023-01-01..2025-12-31 (prices already used), one rule chosen on 2018-22 from 24 192",
+   "date": "2026-12-25",
+   "alpha": 0.2,
+   "marker": "RULE_REVISION.json",
+   "outcome": "NOT_CONFIRMED: DON20|RS7&NOT_FAR|TR3, net +4.05%, 78% of month draws > 0 (80% needed)"
+  },
+  {
+   "id": "RULE-REVISION-OTHER-COINS",
+   "window": "453 other USDT pairs incl. delisted, 2018-03..2025-12, two frozen rules",
+   "date": "2026-12-25",
+   "alpha": 0.1,
+   "marker": "RULE_REVISION_OTHER_COINS.json",
+   "outcome": "both FAIL: net minus other coins at the same moment +0.65 pp (t 0.44) and -0.21 pp (t -0.23)"
   }
  ]
 }

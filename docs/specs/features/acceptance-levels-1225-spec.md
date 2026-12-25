@@ -4,7 +4,8 @@
   zero in at least 80% of the bootstrap draws, for what it claims to do, and (2) the mean trade after costs is above zero. An end date and an off-switch are fixed before it starts.
 - **Money, live gates and exits of the bot — unchanged** (95% intervals, corrected for the number of looks).
 - 80% means that one useless rule in five passes by chance. So a trial pass is a reason to record it forward, never proof, and the number of tried rules is stated beside it.
-- Tests that are finished or running keep the criteria they were registered with. Nothing is re-judged afterwards.
+- Tests that are finished or running keep the criteria they were registered with. ~~Nothing is re-judged afterwards.~~ Lifted by the operator the same day for trial signals
+  only: all rejected records were re-judged once in `rule-revision-1225-spec.md` (NOT_FOUND).
 - Why: with an effect of the size seen on BTC (+0.58 pp, standard error 0.66) a 97.5% level finds it in 14% of cases, 80% in 51%. TH-01, TH-08, TH-10, TH-12.
 - **Added 2026-12-25 after the trend picker, for tests registered from now on:** a trial signal must also have a larger money advantage than the same pipeline on at least four of five shuffled histories (80%). The
   picker passed the bootstrap at 88% and lost to three of five shuffled histories.
