@@ -85,3 +85,18 @@ registered `NEWS`; sections 3 and 4 apply unchanged.
 - **Three forms:** `NEWS|RAW`, `NEWS|AHEAD` (residual of price, section 2), `CAUSE|AHEAD`: only posts with an event word (launch, upgrade, listing, ETF, partnership, court, funding, burn ...) and no price word (price, surge, rally, analysis ...).
 - Threshold 1.5, top 10%, at most 2 a day, exit B. Choice 2018-2023 with 150 signals, look 2024-25 once, false histories by moved days. Together 13 candidates were judged on the choice window.
 - A pass on 2024-25 also needs the independent check of section 7 on `FRESH` coins before any trial is offered.
+
+**Result: 0 of 3 qualify, 2024-25 stays closed for news.** 121 464 posts; choice window 2019-2023 (a day needs 90 days of archive and 12 coins).
+
+| candidate | signals | net % | early pp | money pp [80%] | money of false histories | daily rank correlation (t) |
+|---|---|---|---|---|---|---|
+| NEWS RAW | 738 | +1.33 | -2.6 | -0.52 [-1.18, 0.15] | -0.74..+0.44 | -0.023 (-3.4) |
+| NEWS AHEAD | 655 | +0.84 | -1.7 | -1.14 [-1.75, -0.56] | -0.82..+0.36 | -0.012 (-2.3) |
+| CAUSE AHEAD | 298 | +1.16 | 0.0 | -0.72 [-1.55, 0.11] | -0.91..+0.85 | -0.017 (-2.9) |
+
+News comes late: a coin that is suddenly written about does worse than the others at that moment, also after its past rise is taken out, and also when only event headlines count. The reverse sign was **not** registered, so it is an
+observation. Its clean test would be news as a warning (do not enter / leave), on 2024-25, which no news result has touched.
+
+## 9. Where this leaves the search
+Free and usable: Coin Metrics, Wikipedia, Bitfinex, open post lists. None of them starts a trade in time. Holder growth is closed, active addresses and transfers failed, Wikipedia and margin longs did not qualify.
+Do not re-test these features with other windows, thresholds or exits on these years.
