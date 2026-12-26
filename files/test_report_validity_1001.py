@@ -33,8 +33,10 @@ class TestSteps(unittest.TestCase):
               "realized_potential": {"value": None, "reason": "thin"},
               "signal_precision": {"value": 13.566739606126914, "target": 35.0},
               "message_rate": {"value": 31.133333333333333, "target_max": 10.0}}
-        steps = {s["id"]: s for s in H.derive_next_steps(sc, {"evaluation_scope": "out_of_sample_time_holdout"},
-                                                         {}, date(2026, 10, 1))}
+        # the live result file of the alert-budget test must not decide this unit test
+        with mock.patch.object(H, "_alert_budget_tested", return_value=None):
+            steps = {s["id"]: s for s in H.derive_next_steps(
+                sc, {"evaluation_scope": "out_of_sample_time_holdout"}, {}, date(2026, 10, 1))}
         # operator 2026-10-01: only worthwhile steps -- an unknown EX1 is not one
         self.assertNotIn("choose_ex1_reference", steps)
         self.assertNotIn("restore_canonical_ex1", steps)

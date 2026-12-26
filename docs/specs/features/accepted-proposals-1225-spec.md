@@ -55,3 +55,12 @@ Only the floor is applied. The other three are recorded as deferred.
   replayed at 12% too. Its rule and criterion are unchanged.
 
 The 60-day limit is `pipeline_lib.ACCEPT_VALID_DAYS`.
+
+## Follow-up 2026-12-26: the remaining test failures (TH-12, TH-13)
+
+- **A real defect, found through a flaky test.** `build_incidents_block` read a report age of exactly 0.0 h as "no
+  timestamp" (`age or 1e9`), so the block vanished when the report was written within one clock tick. Now only `None`
+  means undated. Reproduced first by `test_report_generated_this_instant_is_fresh`. The morning report itself reads
+  reports about an hour old, so past reports were not affected.
+- `test_none_when_no_log` read the live rollback log, and `test_unknown_ex1...` the live alert-budget result: both failed
+  wherever those files existed. The tests are now isolated; the code under them did not change.

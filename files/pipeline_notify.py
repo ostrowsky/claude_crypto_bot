@@ -348,8 +348,9 @@ def build_incidents_block(per_mode_dir: Path | None = None,
     reports = _load_per_mode_reports(per_mode_dir)
     if not reports:
         return None
-    fresh_enough = [r for r in reports.values()
-                    if (_report_age_hours(r, now=now) or 1e9) <= INCIDENT_REPORT_FRESH_HOURS]
+    # age 0.0 is falsy: `or` would read a report written this instant as undated
+    ages = [_report_age_hours(r, now=now) for r in reports.values()]
+    fresh_enough = [a for a in ages if a is not None and a <= INCIDENT_REPORT_FRESH_HOURS]
     if not fresh_enough:
         return None
 

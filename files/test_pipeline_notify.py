@@ -63,6 +63,8 @@ def temp_tree():
         # so we patch them too.
         with mock.patch.object(N, "CHAT_IDS_FILE", chat_ids), \
              mock.patch.object(N, "DEDUP_FILE", dedup), \
+             mock.patch.object(N, "ROLLBACK_LOG_PATH",
+                               pipeline / "monitor" / "rollback_recommendations.jsonl"), \
              mock.patch.object(N.PL, "HEALTH", health), \
              mock.patch.object(N.PL, "PIPELINE", pipeline), \
              mock.patch.object(N.PL, "RUNTIME", runtime), \
@@ -1072,6 +1074,17 @@ class IncidentsBlockTests(unittest.TestCase):
                 {"symbol": "Y", "captured_pnl_pct": -5.0},
             ], generated_at=too_old)
             self.assertIsNone(N.build_incidents_block(per_mode_dir=d))
+
+    def test_report_generated_this_instant_is_fresh(self):
+        """Age exactly 0.0 h is the freshest report, not a missing timestamp."""
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 26, 8, 0, tzinfo=timezone.utc)
+        with self._per_mode() as d:
+            self._mode_report(d / "impulse_speed", losers=[
+                {"symbol": "Y", "captured_pnl_pct": -5.0},
+            ], generated_at=now.isoformat())
+            self.assertIn("Losing trades (1)",
+                          N.build_incidents_block(per_mode_dir=d, now=now) or "")
 
     def test_premature_requires_positive_pnl(self):
         """Premature semantic: sold early BUT was in profit. A losing
