@@ -1,6 +1,6 @@
 # Two-stage alerts: a wide detector and a second model that removes false signals (2026-12-26)
 
-- **Status:** pre-registered. Offline research in `trader/alert_cascade.py`; nothing in the bot changes.
+- **Status:** done, Q1-Q5 all failed on 2020-23; 2024-26 not opened. Offline research in `trader/alert_cascade.py`; nothing in the bot changes.
 - **Operator, 2026-12-26:** «ложные сигналы будет фильтровать вторая модель. можно сделать такой ансамбль?» GPT reported such an ensemble (A..E + CatBoost, 659 coins). This checks the idea on our data with the
   control GPT did not run: shuffled histories. GPT's code and files are not read.
 - **Level:** trial signal, 80% + 4 of 5 shuffled histories (`acceptance-levels-1225-spec.md`). **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13.
@@ -59,3 +59,19 @@ cycles kept. Same data, folds, features and shuffled histories as above; `trader
 - **Q5, usable alerts:** the best 1.5 a day by this score, no bypass; same conditions as Q3.
 - Reported beside it: false alerts removed next to alerts removed, cycles kept by the bypass alone.
 - Tests: `trader/test_alert_cascade_full.py`.
+
+### Ordinary bars, exploratory (`ALERT_CASCADE_ORDINARY.json`)
+Money of the alerts minus ordinary bars of the same month, 80% interval: all -0.64 pp [-0.96, -0.32], D -0.81 [-1.17, -0.45] (negative in all four years), P6 and A +0.07 [-0.25, 0.39], P6 +0.42 [-0.03, 0.86].
+So the +2.42% mean is the market of 2020-23 and the patient exit, not the detector: an ordinary bar gives +1.95%, on shuffled histories +0.75..+1.02%. The order of real bars helps HOLDING, not these entries. The P6 line
+is not a reason to reopen it: against bars in the same position 2024-25 gave +0.12 pp [-0.31, 0.59].
+
+### 2026-12-26 — model B (code 9249f25, `ALERT_CASCADE_FULL.json`): Q4 no, Q5 no
+| | real | five shuffled histories |
+|---|---|---|
+| false alerts removed / all alerts removed | 55.1% / 51.8% | 56.2-56.5% / 52.2-52.5% |
+| full cycles kept, minus random thinning | 80.3%, +17.8 pp | 82.7-85.1%, +22.5..+24.2 pp |
+| AUC for a full cycle | 0.705 | 0.734-0.745 |
+| best 1.5 a day: net; money minus the day's alerts | +3.28%; +0.44 pp [-0.17, 1.05] | -0.46, +0.43, +1.48, +1.56, +2.16 pp: ahead of 2 of 5 |
+
+"54.5% of false alerts removed" comes from sending 53.5% fewer alerts; it is not a skill of the model. Its gain over random thinning is real as arithmetic, and larger still where nothing can be predicted.
+**Closed on 2020-23:** this detector set with a CatBoost filter on these price features, for both targets. Do not re-test other shares, bypasses or thresholds. Every further filter must be shown next to five shuffled histories.

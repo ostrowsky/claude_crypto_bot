@@ -261,6 +261,9 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   on 2018-23, and the sign is reversed (daily rank correlation -0.023, t -3.4): a burst of news comes late. Do not re-test these on these years.
 - **News burst as a warning (2026-12-25, `news-warning-1225-spec.md`): 0 of 12 variants qualify on 2018-23, 2024-25 stays unopened for news.** On 5 837 trend trades (new 5-day high, exit B) selling at a burst costs -1.41 pp a changed trade
   [-2.54, -0.21] (80%): better than a sale at a random moment, but it cuts the big winners (-22.6 pp each). Skipping entries gives nothing. Only a strong burst (z >= 3) at +5% profit is above zero, +2.73 [-2.01, 7.97], on 38 cases: an observation.
+- **Two-stage alerts, GPT's wide detector and a CatBoost filter (2026-12-26, `alert-cascade-1226-spec.md`): all five questions failed on 2020-23, 2024-26 not opened.** 77 alerts a day catch 76.5% of the trend starts, but 77-80% on shuffled bars. The filter
+  beats random thinning (+8.0 pp of starts; full-cycle target +17.8 pp of cycles), yet does so better on every shuffled history (+21..+26; +22..+24). Best 0-2 a day: ahead of 0 (start target) and 2 (cycle target) of 5 shuffled histories. Breakouts after a correction are worse than ordinary
+  bars of the month: -0.81 pp [-1.17, -0.45] (80%). Do not re-test shares, bypasses or thresholds. Always print "false alerts removed" next to "all alerts removed".
 - **The ML goal gate ran on the OLD rule for 3.5 h on 2026-12-22: the nightly run took 24.7 h (FIXED 2026-12-23, `goal-model-order-1223-spec.md`).** The goal model was trained
   last, after rl_memory; now it comes right after ml_signal. Open: the run itself is slow on a loaded machine, and over 24 h it makes the next night's run be skipped.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow
