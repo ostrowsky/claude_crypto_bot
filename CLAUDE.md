@@ -266,6 +266,9 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
   bars of the month: -0.81 pp [-1.17, -0.45] (80%). Do not re-test shares, bypasses or thresholds. Always print "false alerts removed" next to "all alerts removed".
 - **On which days to enter, from the state of the whole market (2026-12-26, `market-open-1226-spec.md`): passed its rule on 2019-23, look at 2024-25 NOT recommended.** Ordinary entries on open minus closed days +2.20 pp [-0.52, 4.91] (80%), above 18 of 20
   shuffled histories. But it is all 2021: +0.52 without that year, -0.29 [-2.82, 2.32] inside years. A rule about WHEN must also hold inside years. Do not re-test these four features (breadth, volatility, spread, BTC 30 days) on 2019-23.
+- **Ensemble step 1, a hold-or-sell model every 4 h (2026-12-26, `hold-model-1226-spec.md`): NOT_PASSED on 2019-23, 2024-26 not opened.** On 65 551 ordinary entries, minus the market: -0.20 pp against exit B [-0.38, -0.02] (80%), below all five shuffled
+  histories; it sells 55% of the trades within a day. Do not re-test this target and features. Post hoc only: a bare 8-ATR trail held up to 90 days is +2.59 pp over exit B (shuffled -0.93..+0.10), nearly all from 2020-21, net -5.6% in 2022; it needs its own test with
+  a limited book. Benchmark rule: compare alerts with the SAME BAR, not the same day (the first two alerts of a day look good without any model).
 - **The ML goal gate ran on the OLD rule for 3.5 h on 2026-12-22: the nightly run took 24.7 h (FIXED 2026-12-23, `goal-model-order-1223-spec.md`).** The goal model was trained
   last, after rl_memory; now it comes right after ml_signal. Open: the run itself is slow on a loaded machine, and over 24 h it makes the next night's run be skipped.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow

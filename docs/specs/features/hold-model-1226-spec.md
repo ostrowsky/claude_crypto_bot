@@ -1,6 +1,6 @@
 # Ensemble step 1: a model that decides every 4 hours whether to keep holding (2026-12-26)
 
-- **Status:** pre-registered. Offline research in `trader/hold_model.py`; nothing in the bot changes.
+- **Status:** done on 2019-23: NOT_PASSED, exit B stays; 2024-26 not opened. Offline research in `trader/hold_model.py`; nothing in the bot changes.
 - **Operator, 2026-12-26:** «предложи свой ансамбль моделей: первая ищет максимально ранний вход в тренд, вторая отсекает ложные входы, третья ищет выход»; then «Да, начать» with the exit model on data before 2024.
 - **Why the exit first:** ordinary entries with the patient exit earned +1.95% on real bars of 2020-23 and +0.75..+1.02% on shuffled ones; no entry or filter did better than shuffled histories (`alert-cascade-1226-spec.md`).
 - **Level:** trial, 80% (`acceptance-levels-1225-spec.md`). **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13.
@@ -28,3 +28,17 @@ Reported beside it: days held, share sold within a day, full cycles (sold within
 WIDE equals a plain loop; rows and features do not change when later bars change; the target of a row is what remains after its own sale price; the policy sells at the first forecast at or below zero; training trades end before the year; the verdict needs all four.
 
 ## 5. Log
+
+### 2026-12-26 — result on 65 551 entries of 2019-2023 (code 4699649, `HOLD_MODEL.json`): NOT_PASSED
+| exit, same entries | net | money (minus the basket) | median | days held |
+|---|---|---|---|---|
+| B | +2.01% | +0.15 pp | -4.8% | 8.1 |
+| MODEL | +1.58% | -0.05 pp | -0.4% | 4.9 |
+| WIDE, 8 ATR | +14.25% | +2.73 pp | -6.5% | 25.2 |
+
+MODEL minus B: money -0.20 pp [-0.38, -0.02], p 0.08; net p 0.27; minus WIDE -2.79 pp, p 0.01; without its best year -0.36; below all five shuffled histories (+0.68..+1.66). It sells 55% of the trades within a day and looks mostly at BTC's month
+and the breadth: again a choice of days, not of the end of a trend. Closed: this target and these features on 2019-23.
+
+**Post hoc, not a result: the bare WIDE stop.** WIDE minus B in money is +2.59 pp on real bars and -0.93..+0.10 on the five shuffled histories; by year real / shuffled: 2019 +0.62 / -0.99..+1.31, 2020 +10.88 / -1.47..+3.99, 2021 +8.11 / -1.31..+4.04,
+2022 -1.32 / -1.91..-1.28, 2023 +0.23 / -1.35..+0.08. So rises last longer than chance allows, and patience collects it. But it was a benchmark here, not a hypothesis; net was -0.1% in 2019 and -5.6% in 2022; it wins 38% of the trades and almost never
+sells near the peak; entries overlap and nothing limits the capital. It needs its own registered test with a limited book.

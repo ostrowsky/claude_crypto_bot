@@ -75,3 +75,8 @@ is not a reason to reopen it: against bars in the same position 2024-25 gave +0.
 
 "54.5% of false alerts removed" comes from sending 53.5% fewer alerts; it is not a skill of the model. Its gain over random thinning is real as arithmetic, and larger still where nothing can be predicted.
 **Closed on 2020-23:** this detector set with a CatBoost filter on these price features, for both targets. Do not re-test other shares, bypasses or thresholds. Every further filter must be shown next to five shuffled histories.
+
+### 2026-12-26 — correction: "minus all signals of the same day" is a flattering benchmark
+Found while reviewing GPT's fourth report. Taking simply the FIRST two alerts of a UTC day, with no model, gives +0.23 pp against the day's alerts on the real history and +0.52..+1.48 on the shuffled ones (P6 and A first inside a bar), but
+-0.42 and -0.36..+0.44 pp against the alerts of the same 4h bar: an alert that comes earlier in the day also takes the rise of that day. Q3 and Q5 above used the same benchmark and took the first two alerts above the floor, so
+their money figures are too good. Both verdicts were "failed" and stay. From now on alerts are compared with alerts or ordinary bars of the SAME BAR.
