@@ -73,6 +73,9 @@ class TestCounting(unittest.TestCase):
         self.assertAlmostEqual(C.thinned(trend, hit, np.full(5, .5)), .75 + .5)
         self.assertAlmostEqual(C.thinned(trend, hit, np.array([1., .5, 0, 0, 0])), 1.)
 
+    def test_ordinary_bars_keep_away_from_signals(self):
+        self.assertEqual(C.ordinary_bars(50, [20, 40], every=11, gap=6).tolist(), [11, 33])
+
     def test_verdict(self):
         self.assertTrue(C.beats(1., [.5, .6, .7, 1.2, .1]))
         self.assertFalse(C.beats(1., [.5, 1.6, .7, 1.2, .1]))

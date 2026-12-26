@@ -31,3 +31,23 @@ If Q3 passes, the next step is one look at 2024-25, the operator's call. If it f
 A and D use closed bars only and do not change when later bars change; A never repeats a P6 signal; training rows end 120 days before the year; the threshold uses earlier days only; random thinning; uptrends are counted once; cap of 2 a day.
 
 ## 5. Log
+### 2026-12-26 — result on 2020-2023 (code 7e7691a, `ALERT_CASCADE.json`): Q1 no, Q2 no, Q3 no
+| | real | five shuffled histories |
+|---|---|---|
+| first stage: alerts a day | 77 | 84-85 |
+| first stage: uptrend starts caught | 76.5% | 77.1-79.8% |
+| first stage: share early | 15.0% | 12.7-13.4% |
+| AUC of the second model | 0.640 | 0.690-0.733 |
+| half of the alerts kept: starts kept minus random thinning | +8.0 pp | +21.5..+26.5 |
+| half kept: false alerts removed / full cycles kept | 51% / 78.6% | 54-55% / 86-89% |
+| best 1.5 a day: money minus the day's signals | +0.65 pp [-0.15, 1.44], p 0.85 | +0.86..+2.83 |
+
+- **Catching 3 of 4 starts needs no knowledge of the market:** with 77 alerts a day the same share is caught where the order of the bars is random.
+- The second model does better than random thinning, but it does that better still on shuffled histories: it learns the place above the last low, not the future of the coin.
+- Best 0-2 a day: 788 alerts in four years (0.54 a day), 27.7% early, net +3.51%, median -2.92%; 3.1% of the starts and 2.1% of the full cycles are kept. Ahead of none of the five shuffled histories.
+- Bypass "P6 and A pass": 86% of the cycles kept, false alerts only 42% fewer; again worse than on shuffled histories.
+- 2024-26 stay closed for this ensemble.
+
+### 2026-12-26 — exploratory, written after the verdict
+The mean trade of ALL first-stage alerts is higher on the real history (+2.42%) than on every shuffled one (+0.25..+1.53). `alert_cascade.py ordinary` asks whether this comes from the entries:
+alerts minus ordinary bars (every 11th, not within 6 bars after an alert) of the same month, same exit. It decides nothing.

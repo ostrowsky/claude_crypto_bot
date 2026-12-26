@@ -2,6 +2,7 @@
 
   (from trader/) ../pyembed/python.exe -X utf8 alert_cascade.py build 0..5     signals of the real history (0) or a shuffled one
                                               alert_cascade.py judge          second model, controls, answers Q1-Q3
+                                              alert_cascade.py ordinary       exploratory: signals against ordinary bars of the month
 Reads the 15m archive; writes trader/runtime/alert_cascade/ and docs/audit/results/ALERT_CASCADE.json. Nothing after 2023.
 """
 from __future__ import annotations
@@ -256,12 +257,76 @@ def answers(R: list) -> dict:
             "Q3_money_shuffled": money, "Q3": best["net"] > 0 and best["p_money"] >= LEVEL and beats(best["money"], money)}
 
 
+# ------------------------------------------------------------------ exploratory, after the verdict
+def ordinary_bars(n: int, busy, every: int = 11, gap: int = 6) -> np.ndarray:
+    """Every `every`-th fill bar that is not within `gap` bars after a signal."""
+    z = np.zeros(n + gap + 1, bool)
+    for e in busy:
+        z[e:e + gap + 1] = True
+    k = np.arange(every, n, every)
+    return k[~z[k]]
+
+
+def _ordinary(a):
+    import experiment_p6_newdata as E
+    import gpt_models as G
+    import p6_depth as D
+    sym, world = a
+    b, out = E.own_bars(sym), []
+    if not len(b["t"]):
+        return out
+    k = (b["t"] >= ms(T.START)) & (b["t"] < ms(END))
+    for g in T.mend({x: v[k] for x, v in b.items()}) if k.any() else []:
+        if len(g["t"]) < 100 * P.BPD:
+            continue
+        s = P.prepare(G.shuffle(g, world))
+        lab, d = P.labels(s), detect(s)
+        for e in ordinary_bars(len(g["t"]), sorted(set(sum(d.values(), [])))).tolist():
+            if s["low"][e - 1] < 0 or not np.isfinite(s["sd"][e - 1]) or g["t"][e] < ms(f"{YEARS[0]}-01-01"):
+                continue
+            r = D.exit_b(s, e)
+            net = r["net"] if r["x"] > 0 else r["last"]
+            y = P.grade(s, lab, e, {"x": r["x"], "net": net})
+            out.append((int(g["t"][e]), 100 * net, 100. * y["early"] if y["known"] else np.nan))
+    return out
+
+
+def ordinary(world: int) -> dict:
+    import experiment_p6_newdata as E
+    with Pool(6) as p:
+        B = np.array(sum(p.map(_ordinary, [(s, world) for s in E.own_pairs()], 4), []), float)
+    with np.load(folder() / f"world{world}.npz") as z:
+        D = {k: z[k] for k in ("t", "net", "src", "early", "known")}
+    k = D["t"] >= ms(f"{YEARS[0]}-01-01")
+    D = {q: v[k] for q, v in D.items()}
+    mb, m = P.months(B[:, 0].astype(np.int64)), P.months(D["t"])
+    net = {u: B[mb == u, 1].mean() for u in np.unique(mb)}
+    ear = {u: np.nanmean(B[mb == u, 2]) if np.isfinite(B[mb == u, 2]).any() else np.nan for u in np.unique(mb)}
+    x = D["net"] - np.array([net[u] for u in m])
+    e = np.where(D["known"], 100. * D["early"], np.nan) - np.array([ear[u] for u in m])
+    out = {"ordinary_net": float(B[:, 1].mean()), "ordinary_early": float(np.nanmean(B[:, 2]))}
+    for q, v in (("all", 7), ("P6", 1), ("P6_and_A", 3), ("D", 4)):
+        g = D["src"] & v > 0
+        dr = T.draws(x[g], m[g])
+        out[q] = {"money": float(x[g].mean()), "money_80": [float(w) for w in np.percentile(dr, [10, 90])], "early": float(np.nanmean(e[g])),
+                  "by_year": {int(y): round(float(x[g & (m // 12 + 1970 == y)].mean()), 2) for y in YEARS}}
+    return out
+
+
 def main(argv=None) -> int:
     import experiment_p6_newdata as E
     import provenance as PV
     a = sys.argv[1:] if argv is None else argv
     if len(a) == 2 and a[0] == "build" and a[1].isdigit() and int(a[1]) < WORLDS:
         build(int(a[1]))
+        return 0
+    if a == ["ordinary"]:
+        PV.require_clean()
+        R = [ordinary(w) for w in range(WORLDS)]
+        (E.RES / "ALERT_CASCADE_ORDINARY.json").write_text(json.dumps({"spec": "alert-cascade-1226-spec.md", "exploratory": True, "real": R[0], "shuffled": R[1:],
+                                                                        "provenance": PV.block()}, indent=1), encoding="utf-8")
+        for r in R:
+            print(json.dumps(r))
         return 0
     if a != ["judge"]:
         print(__doc__)
