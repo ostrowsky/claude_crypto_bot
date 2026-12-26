@@ -1,0 +1,33 @@
+# Two-stage alerts: a wide detector and a second model that removes false signals (2026-12-26)
+
+- **Status:** pre-registered. Offline research in `trader/alert_cascade.py`; nothing in the bot changes.
+- **Operator, 2026-12-26:** «ложные сигналы будет фильтровать вторая модель. можно сделать такой ансамбль?» GPT reported such an ensemble (A..E + CatBoost, 659 coins). This checks the idea on our data with the
+  control GPT did not run: shuffled histories. GPT's code and files are not read.
+- **Level:** trial signal, 80% + 4 of 5 shuffled histories (`acceptance-levels-1225-spec.md`). **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13.
+- **Known relatives, disclosed:** the trend picker (one model on all bars of 93 coins, lost to shuffled histories) and the rule library. New here: the model judges only the signals of a wide detector, on all pairs.
+
+## 1. Data and the first stage
+All pairs of our 15m archive incl. delisted, 4h bars, 2017-11 .. 2023-12. **2024-26 are not used.** Fill at the next open, cost 0.30%, no capital limit, exits: `p6_depth.exit_b`.
+- **P6** frozen (`p6_core.entries`).
+- **A**, my reading of "repeated activation": an unconfirmed watch stays alive for 18 more bars while its swing low holds; the first bar that meets P6's confirmation becomes a signal.
+- **D**, my reading of "breakout after a correction": first close above the 12 previous closes, after a fall of at least 1 daily volatility from the 42-bar high to the low of those 12 bars; not within 6 bars of the last one.
+
+These are re-creations: the numbers need not equal GPT's.
+
+## 2. The second stage
+CatBoost with the bot's settings (300 trees, depth 4, step 0.05, seed 42), target = entry in the first third of a multi-day uptrend. Features: the picker's 18 own and 8 market ones (market = all pairs) and the source.
+One model a year for 2020, 2021, 2022, 2023, trained on signals older than the year by 120 days. A signal is kept when its score is above the quantile of the previous 90 days' scores (same model), so nothing later is used.
+
+## 3. Judgement, 2020-2023
+- **Uptrend start caught** = at least one early signal in that uptrend. **Random thinning** with the same share kept: 1 - (1 - p)^m per uptrend with m early signals, exact.
+- **Q1, does the model separate?** Half of the alerts kept: starts kept minus random thinning, and AUC. Passes when above at least 4 of 5 shuffled histories.
+- **Q2, GPT's goal:** half of the false alerts removed with at least 95% of the full cycles kept.
+- **Q3, usable alerts:** the best 1.5 a day (at most 2). Passes when mean net > 0, money minus all first-stage signals of the same day > 0 in 80% of month draws, and that money is above 4 of 5 shuffled histories.
+- Beside it: the first stage itself (coverage, share early, signals a day) on real and shuffled histories; keep shares of 72%, 25%, 10%; the bypass "P6 and A pass, the model filters D".
+
+If Q3 passes, the next step is one look at 2024-25, the operator's call. If it fails, 2024-25 stays closed for this ensemble.
+
+## 4. Tests before the code (`trader/test_alert_cascade.py`)
+A and D use closed bars only and do not change when later bars change; A never repeats a P6 signal; training rows end 120 days before the year; the threshold uses earlier days only; random thinning; uptrends are counted once; cap of 2 a day.
+
+## 5. Log
