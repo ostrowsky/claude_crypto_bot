@@ -264,6 +264,8 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **Two-stage alerts, GPT's wide detector and a CatBoost filter (2026-12-26, `alert-cascade-1226-spec.md`): all five questions failed on 2020-23, 2024-26 not opened.** 77 alerts a day catch 76.5% of the trend starts, but 77-80% on shuffled bars. The filter
   beats random thinning (+8.0 pp of starts; full-cycle target +17.8 pp of cycles), yet does so better on every shuffled history (+21..+26; +22..+24). Best 0-2 a day: ahead of 0 (start target) and 2 (cycle target) of 5 shuffled histories. Breakouts after a correction are worse than ordinary
   bars of the month: -0.81 pp [-1.17, -0.45] (80%). Do not re-test shares, bypasses or thresholds. Always print "false alerts removed" next to "all alerts removed".
+- **On which days to enter, from the state of the whole market (2026-12-26, `market-open-1226-spec.md`): passed its rule on 2019-23, look at 2024-25 NOT recommended.** Ordinary entries on open minus closed days +2.20 pp [-0.52, 4.91] (80%), above 18 of 20
+  shuffled histories. But it is all 2021: +0.52 without that year, -0.29 [-2.82, 2.32] inside years. A rule about WHEN must also hold inside years. Do not re-test these four features (breadth, volatility, spread, BTC 30 days) on 2019-23.
 - **The ML goal gate ran on the OLD rule for 3.5 h on 2026-12-22: the nightly run took 24.7 h (FIXED 2026-12-23, `goal-model-order-1223-spec.md`).** The goal model was trained
   last, after rl_memory; now it comes right after ml_signal. Open: the run itself is slow on a loaded machine, and over 24 h it makes the next night's run be skipped.
 - **Public leaders (Hyperliquid, 2026-12-18, `docs/reports/2026-12-18-leader-strategies.md`).** Top-100 accounts earn by slow

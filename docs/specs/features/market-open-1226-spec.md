@@ -1,6 +1,6 @@
 # On which days is it worth entering at all? (2026-12-26)
 
-- **Status:** pre-registered. Offline research in `trader/market_open.py`; nothing in the bot changes. **Operator, 2026-12-26:** «Да, проверить» (days, on data before 2024).
+- **Status:** done on 2019-23: PASSED by the registered rule, a look at 2024-25 is NOT recommended (all of it is 2021). Offline research in `trader/market_open.py`; nothing in the bot changes. **Operator, 2026-12-26:** «Да, проверить» (days, on data before 2024).
 - **Why:** filters that choose the coin lose to shuffled histories (`alert-cascade-1226-spec.md`), while an ordinary entry with the patient exit earned +1.95% on real bars of 2020-23 and +0.75..+1.02% on shuffled ones.
   The operator accepts days with 0 signals. So the question is WHEN, not which coin.
 - **Level:** trial, 80% (`acceptance-levels-1225-spec.md`). **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13.
@@ -30,3 +30,19 @@ State of a day uses only earlier bars; training days end 120 days before the yea
 ## 5. Log
 ### 2026-12-26 — first start crashed before any result
 The hash of a pair name did not fit into int64. Reproduced by a test, fixed; no rule changed.
+
+### 2026-12-26 — result on 2019-2023 (code a2b24a6, `MARKET_OPEN.json`): PASSED by the registered rule
+1 826 days, open on 45%, 94 switches. Open days +3.64% a trade, closed +1.45%, **D +2.20 pp, 80% interval [-0.52, 4.91], 95% [-1.74, 6.52], p 0.84**; above 18 of 20 shuffled histories; above 87% of the shifted calendars.
+P6 signals: +3.39% on open days (4 879), +1.04% on closed ones (7 560). The smallest D this test shows reliably is 3.6 pp.
+
+| | 2019 | 2020 | 2021 | 2022 | 2023 |
+|---|---|---|---|---|---|
+| open days | 28% | 48% | 89% | 16% | 43% |
+| D, pp | -3.73 | +0.49 | +0.27 | -1.34 | +1.76 |
+| net on open days | -2.56% | +4.54% | +6.47% | -1.67% | +2.85% |
+
+**Exploratory, after the verdict: the whole advantage is the year 2021.** Without 2021 D is +0.52 [-1.63, 2.46]; without January-March 2021 -0.12 [-2.14, 1.78]; with every year's own mean taken out -0.29 [-2.82, 2.32], above
+43% of the shifted calendars. The model was open on 89% of the days of the best year and closed on most days of the worst; inside a year it does not tell good days from bad ones. In 2019 and 2022 its open days lost money.
+- **Look at 2024-25: possible by the rule, not recommended.** Two years hold about two market regimes: if D is really +2.2 pp the look passes condition 1 in 43% of cases, if it is zero in 20%. The answer would say little either way.
+- **Lesson:** a rule about WHEN must also show the advantage inside years. Shuffled histories and shifted calendars do not catch one lucky regime.
+- Do not re-test other features, thresholds or penalties of this state on 2019-23.
