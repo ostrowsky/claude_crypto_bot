@@ -46,3 +46,5 @@ At most 2 entries a day, 20 positions and one a coin; a slot is free again only 
 - Exit B is a little better than a partly invested basket (x4.0 with -61% against x3.1 with -57%); not tested, not a result.
 - Two years hold too little: the look at 2024-25 would confirm a true +2.3 pp in about 4 cases of 10. It is not recommended now; 2024-25 is kept for the finished ensemble.
 - **Lesson:** exits of different length must be compared as portfolios, not per trade.
+
+### 2026-12-26 — judged again with a fair history: still above 20 of 20 (`shuffle-defect-1226-spec.md`)

@@ -1,0 +1,57 @@
+{
+ "spec": "shuffle-defect-1226-spec.md",
+ "answers": {
+  "Q1_gain_real": 7.980932570099441,
+  "Q1_gain_shuffled": [
+   20.257435550587644,
+   17.59488882719603,
+   21.359077811667532,
+   14.030769646607567,
+   13.444218265433094
+  ],
+  "Q1_auc": [
+   0.6402944187594816,
+   0.7173427636727697,
+   0.6907842773137854,
+   0.7177232650177728,
+   0.6474848691204972,
+   0.6627273485868871
+  ],
+  "Q1": false,
+  "Q2": false,
+  "Q3_money_shuffled": [
+   1.4666762241603628,
+   1.2654442173425968,
+   -1.3072071351533607,
+   1.6686567845233098,
+   0.6767017402072092
+  ],
+  "Q3": false
+ },
+ "gain_cycles": [
+  15.64840525703665,
+  26.539386759270194,
+  26.1642700166648,
+  29.642005184712048,
+  22.779919869779725,
+  23.50770836205396
+ ],
+ "provenance": {
+  "code": {
+   "head": "c640df202fb5f8e06ba1f01b56594defa09db004",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "5adbfcf3de189ee1",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-26T20:22:43.149756+00:00"
+ }
+}

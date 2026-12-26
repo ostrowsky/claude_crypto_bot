@@ -1,0 +1,31 @@
+{
+ "spec": "shuffle-defect-1226-spec.md",
+ "edge": [
+  -0.37875260304490094,
+  0.1544425155075132,
+  -0.2681867850771564,
+  0.570817249085558,
+  -0.11975554879321837
+ ],
+ "mean": -0.008287034464440901,
+ "se": 0.1701558881171751,
+ "fair": true,
+ "provenance": {
+  "code": {
+   "head": "c640df202fb5f8e06ba1f01b56594defa09db004",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "5adbfcf3de189ee1",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-26T20:12:05.349242+00:00"
+ }
+}

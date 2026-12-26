@@ -82,3 +82,6 @@ Code 7c2a755, `TREND_PICKER_LOOK.json`, `TREND_PICKER_NULL3..7.json`.
 - 32% of the trades win, median -3.35%, 7.6 days held. Without the 5 best of 254 trades the net is -0.02% and the difference +0.05 pp (BONK 2024-02 +82%). A signal came early in 3.6% of 1 505 uptrends.
 - **Lesson for the 80% level:** the control "all coins at the same bar" is too weak for a model. A rule that ranks coins must also beat shuffled histories; added to `acceptance-levels-1225-spec.md`.
 - 2026 stays closed. Do not re-test these features, targets, floors or caps on 2020-25.
+
+### 2026-12-26 — the shuffled histories were defective; the objection is withdrawn
+`shuffle-defect-1226-spec.md`. Against five fair histories (-2.73, -0.89, -0.29, -0.04, -0.08 pp) the real +0.86 pp of 2024-25 is above 5 of 5, so the added condition is met too. Status OPEN: the remaining objection is the weight of the 5 best trades. Next registered step: one look at 2026, the operator's decision.

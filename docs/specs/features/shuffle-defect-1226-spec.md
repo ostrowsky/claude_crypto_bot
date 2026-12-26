@@ -1,6 +1,6 @@
 # The shuffled-history control was predictable; a fair one, and the verdicts it touched (2026-12-26)
 
-- **Status:** pre-registered re-judgement. Offline research in `trader/fair_game.py`; nothing in the bot changes. **Truth harness:** TH-01, TH-03, TH-04, TH-08, TH-10, TH-11, TH-12, TH-13.
+- **Status:** done. The fair control passes its check; one objection is withdrawn (trend picker), the other verdicts stand. Offline research in `trader/fair_game.py`; nothing in the bot changes. **Truth harness:** TH-01, TH-03, TH-04, TH-08, TH-10, TH-11, TH-12, TH-13.
 - **Trigger:** in `entry-model-1226-spec.md` a model trained and tested on shuffled histories "earned" +6.4..+8.0 pp a trade over the same day's coins in all ten. Nothing should be predictable there. So the control was wrong, not the market generous.
 
 ## 1. The defect
@@ -24,3 +24,14 @@ A withdrawn objection does not make a rule accepted. It goes back to the operato
 World 0 is untouched; the same world repeats; the mean simple return over many worlds is zero; random halves of a block do not correlate even when the source bounces; the size of moves stays; the market sign is common to all coins; high >= open, close >= low.
 
 ## 5. Log
+### 2026-12-26 — result (`FAIR_GAME_*.json`)
+1. **The fair control is fair.** The entry model earns -0.38, +0.15, -0.27, +0.57, -0.12 pp on five fair histories: mean -0.01, standard error 0.17 (old shuffles: +6.4..+8.0).
+2. **Trend picker: the objection is withdrawn.** Real +0.86 pp a trade on 2024-25 against -2.73, -0.89, -0.29, -0.04, -0.08: above 5 of 5. Its early share advantage stays geometry (fair +6.7..+11.4 pp, real +10.5).
+   It now meets the registered trial rule and the added one: money p 0.88, net +0.84%, 0.35 signals a day; +1.21 pp [0.52, 1.88] on 2020-23, positive in all four years. **Still against it:** 32% won; without the 5 best of 254 trades the net is -0.02%; five fair histories are few.
+   Status: OPEN. The registered next step is one look at 2026, the operator's decision.
+3. **Alert cascade: still failed.** Q1: gain in starts +8.0 pp against +13.4..+21.4; Q3: +0.65 pp against -1.31..+1.67, above 1 of 5. The filter learns geometry on any path; the verdict did not hang on the defect.
+4. **Wide hold: still passed.** Money +2.26 pp against -1.16..+0.52, above 20 of 20; minus exit B +2.53 against -0.73..+0.97, 20 of 20. Rises do last longer than chance. The portfolio argument against it is untouched.
+
+**Not judged again, and why:** hold model, rules revision, GPT's B / D models, P6 and market days failed on real numbers alone (interval of the money, same-position bars, inside-year result). The statements that lean on shuffled MONEY there are void: "below 5 of 5" for the hold model,
+"1 185-1 663 qualified on shuffled histories" and "search luck" for the rules. BTC alone uses another shuffle, and the halves test does not show the defect there (+0.24 on 29 blocks, too few to say); its verdicts are unchanged.
+**Rules from now on:** money is compared with ordinary entries at the SAME BAR and, for models, with worlds >= 1001 (fair history); the early share needs the same fair history as its geometry control. A control must first pass its own check: a model on it must earn nothing.

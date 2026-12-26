@@ -1,0 +1,60 @@
+{
+ "spec": "shuffle-defect-1226-spec.md",
+ "real_money": 0.8567565083503723,
+ "fair": [
+  {
+   "n": 243,
+   "early_minus": 6.680185794830322,
+   "money": -2.7343268394470215,
+   "p_money": 0.0,
+   "net": -0.8995582461357117
+  },
+  {
+   "n": 211,
+   "early_minus": 8.806434631347656,
+   "money": -0.8863652944564819,
+   "p_money": 0.0352,
+   "net": -1.429982304573059
+  },
+  {
+   "n": 319,
+   "early_minus": 9.69446849822998,
+   "money": -0.2856493294239044,
+   "p_money": 0.34875,
+   "net": 0.4474462568759918
+  },
+  {
+   "n": 240,
+   "early_minus": 11.382486343383789,
+   "money": -0.04058882221579552,
+   "p_money": 0.4792,
+   "net": 2.8072409629821777
+  },
+  {
+   "n": 291,
+   "early_minus": 7.80622673034668,
+   "money": -0.08143411576747894,
+   "p_money": 0.43855,
+   "net": -0.8690441846847534
+  }
+ ],
+ "above": 5,
+ "provenance": {
+  "code": {
+   "head": "c640df202fb5f8e06ba1f01b56594defa09db004",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "5adbfcf3de189ee1",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-26T20:18:34.116054+00:00"
+ }
+}

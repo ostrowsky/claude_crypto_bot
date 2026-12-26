@@ -8,3 +8,5 @@
 - Why: with an effect of the size seen on BTC (+0.58 pp, standard error 0.66) a 97.5% level finds it in 14% of cases, 80% in 51%. TH-01, TH-08, TH-10, TH-12.
 - **Added 2026-12-25 after the trend picker, for tests registered from now on:** a trial signal must also have a larger money advantage than the same pipeline on at least four of five shuffled histories (80%). The
   picker passed the bootstrap at 88% and lost to three of five shuffled histories.
+
+- **Correction 2026-12-26 (`shuffle-defect-1226-spec.md`):** "shuffled histories" now means the fair history of `trader/fair_game.py`. Bars permuted one by one were themselves predictable and made the test too strict for models that rank coins.
