@@ -584,6 +584,7 @@ To re-run: `pyembed\python.exe files\analyze_blocked_gates.py` from repo root.
 | `CryptoBot_KlinesBackfill_Daily` | 06:00 local | `history/<sym>_15m.csv` refresh (`--days 30 --tf 15m`) |
 | `CryptoBot_KlinesBackfill_1h_Daily` | 06:20 local | `history/<sym>_1h.csv` refresh (`--days 60 --tf 1h`) — **added 2026-08-17** |
 | `CryptoBot_EarlyRankingShadow_Daily` | 02:50 local | Shadow top-k for goals 1-2 from the 00 UTC snapshot; logs only — **added 2026-08-19** |
+| `CryptoBot_BotAutostart` | at logon | `autostart_bot.ps1`: starts `bot.py` and the RL worker after a reboot if they are not running; never stops anything, no crash watchdog. Log `.runtime/autostart.log` — **added 2026-12-26** (`bot-autostart-1226-spec.md`) |
 
 
 **Nothing refreshed 1h until 2026-08-17.** The 06:00 task runs `--tf 15m` only,
