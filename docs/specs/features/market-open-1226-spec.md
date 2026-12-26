@@ -28,3 +28,5 @@ Reported beside it: years, share of open days, each feature alone by its correla
 State of a day uses only earlier bars; training days end 120 days before the year; the model finds a planted link and none in noise; shifts keep the runs; the verdict needs all three conditions.
 
 ## 5. Log
+### 2026-12-26 — first start crashed before any result
+The hash of a pair name did not fit into int64. Reproduced by a test, fixed; no rule changed.

@@ -35,6 +35,12 @@ def own(s: dict) -> np.ndarray:
     return np.column_stack([c["d25"], c["sd"], c["r7"] * c["sd"], c["r30"] * c["sd"]])
 
 
+def ordinary(sym: str, t, sd) -> np.ndarray:
+    """Every EVERY-th fill bar of a pair; the first one depends on its name."""
+    e = np.arange(1, len(t))
+    return e[((t[e] // P.BAR_MS + P._seed("open", sym) % EVERY) % EVERY == 0) & np.isfinite(sd[e - 1])]
+
+
 def _coin(a):
     import experiment_p6_newdata as E
     import gpt_models as G
@@ -49,8 +55,7 @@ def _coin(a):
         if n < 100 * P.BPD:
             continue
         s = P.prepare(G.shuffle(g, world))
-        e = np.arange(1, n)
-        e = e[((g["t"][e] // P.BAR_MS + P._seed("open", sym)) % EVERY == 0) & np.isfinite(s["sd"][e - 1])]
+        e = ordinary(sym, g["t"], s["sd"])
         net = []
         for i in e.tolist():
             r = D.exit_b(s, i)

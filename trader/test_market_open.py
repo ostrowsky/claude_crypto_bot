@@ -29,6 +29,15 @@ class TestState(unittest.TestCase):
         self.assertFalse(np.allclose(x[d + 1], y[d + 1]))
 
 
+class TestEntries(unittest.TestCase):
+    def test_every_eleventh_bar_for_any_pair_name(self):
+        t = np.arange(500, dtype=np.int64) * P.BAR_MS
+        for sym in ("BTCUSDT", "ETHUSDT", "ADAUSDT", "XRPUSDT"):       # the first run died here: the hash does not fit into int64
+            e = M.ordinary(sym, t, np.ones(500))
+            self.assertTrue((np.diff(e) == 11).all())
+            self.assertGreaterEqual(e[0], 1)
+
+
 class TestModel(unittest.TestCase):
     def setUp(self):
         self.day = np.arange(M.ms("2018-01-01") // DAY, M.ms("2020-01-01") // DAY)
