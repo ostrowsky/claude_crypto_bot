@@ -40,6 +40,9 @@ def shuffle(b: dict, world: int) -> dict:
     """World 0 is the real one. Otherwise bars are permuted inside 60-day calendar blocks, in the same order for every coin."""
     if world == 0:
         return b
+    if world >= 1000:                                               # single bars moved about are predictable (shuffle-defect-1226-spec.md)
+        import fair_game
+        return fair_game.fair(b, world)
     slot = b["t"] // P.BAR_MS
     ix, blk = np.arange(len(slot)), slot // BLOCK
     for u in np.unique(blk):
