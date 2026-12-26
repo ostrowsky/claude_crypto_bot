@@ -51,3 +51,11 @@ A and D use closed bars only and do not change when later bars change; A never r
 ### 2026-12-26 — exploratory, written after the verdict
 The mean trade of ALL first-stage alerts is higher on the real history (+2.42%) than on every shuffled one (+0.25..+1.53). `alert_cascade.py ordinary` asks whether this comes from the entries:
 alerts minus ordinary bars (every 11th, not within 6 bars after an alert) of the same month, same exit. It decides nothing.
+
+## 6. GPT's model B (third report, 2026-12-26), registered before its first run
+GPT changed the target of the second model to a full cycle (early entry and a profitable sale near the peak), lets P6 and A pass, keeps the best 35% of the rest, and reports 54.5% of false alerts removed with 96.3% of the
+cycles kept. Same data, folds, features and shuffled histories as above; `trader/alert_cascade_full.py`; 2024-26 not used.
+- **Q4, does the forecast of a cycle separate?** Cycles kept minus random thinning of the filtered stream with the same count in every month. Passes when above at least 4 of 5 shuffled histories.
+- **Q5, usable alerts:** the best 1.5 a day by this score, no bypass; same conditions as Q3.
+- Reported beside it: false alerts removed next to alerts removed, cycles kept by the bypass alone.
+- Tests: `trader/test_alert_cascade_full.py`.
