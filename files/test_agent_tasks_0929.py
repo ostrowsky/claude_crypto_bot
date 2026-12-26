@@ -9,6 +9,7 @@ import types
 import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 import goal_validator as GV
 import incident_analyst as IA
@@ -425,7 +426,10 @@ class TestWiring(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             IA.OUT_DIR = RO.OUT_DIR = Path(d)
             try:
-                self.assertEqual(N.build_agent_blocks(date(2026, 9, 29)), [])
+                # the nightly model logs are live files, so these two lines are switched off here
+                with mock.patch.object(N, "build_ml_gate_line", return_value=None), \
+                     mock.patch.object(N, "build_model_health_block", return_value=None):
+                    self.assertEqual(N.build_agent_blocks(date(2026, 9, 29)), [])
             finally:
                 IA.OUT_DIR, RO.OUT_DIR = old
 

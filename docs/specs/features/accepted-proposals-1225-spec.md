@@ -64,3 +64,4 @@ The 60-day limit is `pipeline_lib.ACCEPT_VALID_DAYS`.
   reports about an hour old, so past reports were not affected.
 - `test_none_when_no_log` read the live rollback log, and `test_unknown_ex1...` the live alert-budget result: both failed
   wherever those files existed. The tests are now isolated; the code under them did not change.
+- `test_notify_blocks_never_raise` read the live nightly-model log; isolated the same way (test only).
