@@ -85,3 +85,6 @@ Code 7c2a755, `TREND_PICKER_LOOK.json`, `TREND_PICKER_NULL3..7.json`.
 
 ### 2026-12-26 — the shuffled histories were defective; the objection is withdrawn
 `shuffle-defect-1226-spec.md`. Against five fair histories (-2.73, -0.89, -0.29, -0.04, -0.08 pp) the real +0.86 pp of 2024-25 is above 5 of 5, so the added condition is met too. Status OPEN: the remaining objection is the weight of the 5 best trades. Next registered step: one look at 2026, the operator's decision.
+
+### 2026-12-26 — look at 2026: NOT_PASSED, closed (`trend-picker-2026-1226-spec.md`)
+Money -0.17 pp [-0.89, 0.63], p 0.39; above 3 of 5 fair histories.
