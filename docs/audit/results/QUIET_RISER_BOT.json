@@ -1,0 +1,96 @@
+{
+ "spec": "quiet-riser-1227-spec.md",
+ "result": {
+  "signals": 7072,
+  "by_fifth_of_24h_return": {
+   "1": {
+    "signals": 876,
+    "share": 12.4,
+    "net_bot_exit": -0.415,
+    "net_80": [
+     -0.555,
+     -0.289
+    ],
+    "money_exit_b": -1.155,
+    "money_80": [
+     -2.293,
+     -0.101
+    ]
+   },
+   "2": {
+    "signals": 882,
+    "share": 12.5,
+    "net_bot_exit": -0.48,
+    "net_80": [
+     -0.537,
+     -0.421
+    ],
+    "money_exit_b": -0.401,
+    "money_80": [
+     -0.77,
+     -0.103
+    ]
+   },
+   "3": {
+    "signals": 1017,
+    "share": 14.4,
+    "net_bot_exit": -0.439,
+    "net_80": [
+     -0.507,
+     -0.374
+    ],
+    "money_exit_b": -0.291,
+    "money_80": [
+     -0.955,
+     0.418
+    ]
+   },
+   "4": {
+    "signals": 1521,
+    "share": 21.5,
+    "net_bot_exit": -0.379,
+    "net_80": [
+     -0.489,
+     -0.284
+    ],
+    "money_exit_b": 0.338,
+    "money_80": [
+     -0.09,
+     0.723
+    ]
+   },
+   "5": {
+    "signals": 2776,
+    "share": 39.3,
+    "net_bot_exit": -0.468,
+    "net_80": [
+     -0.576,
+     -0.364
+    ],
+    "money_exit_b": -0.834,
+    "money_80": [
+     -1.242,
+     -0.403
+    ]
+   }
+  }
+ },
+ "provenance": {
+  "code": {
+   "head": "380333afb60b0c2be35d9a42a3c8ac96e86f80a5",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "5adbfcf3de189ee1",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-27T11:17:30.421669+00:00"
+ }
+}
