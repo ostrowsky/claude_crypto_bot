@@ -1428,6 +1428,9 @@ CRASH_ALERT_MIN_COINS: int = 50
 # No proven advantage over other coins of the same moment (2026: -0.17 pp). trend-signals-1227-spec.md.
 # Rollback: False + restart.
 TREND_SIGNALS_ENABLED: bool = True
+# Only this model sends (operator, 2026-12-27): MONEY's advantage is a trace of the surviving coins of the list
+# (-0.34 pp on 493 other coins, START +0.87). Read by every step, no restart. "" = choice by the last year (rollback).
+TREND_SIGNALS_ARM: str = "START"
 # Leader exit mode (X-7b, operator 2026-09-27; leader_exit.py). A 15m position
 # whose coin is top-3 of the day by return since the UTC open at >= +5% is held on
 # a wide trail (stop reset to close - max(k*ATR, floor*close), then ratchet); every

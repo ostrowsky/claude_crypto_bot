@@ -75,3 +75,10 @@ The floor (the score reached by 1.5 coin-days a day in the last 90 days) is the 
 Limits: years already seen, no fair histories for the version without a limit, the total number of signals is not a number of independent trials. START has 1 009 signals in section 1 and 1 037 here: two separate runs of the training, the reason was not looked into.
 The readout TREND-SIGNALS is unchanged; its weeks are drawn as whole groups.
 Learning repeated without the limit, last 365 days: START 450 trades, net +1.91%, +0.69 pp, early 24.4%; MONEY 262, +1.32%, +0.22 pp. START keeps sending. Live since 17:58 UTC.
+
+## 9. Only START sends (operator, 2026-12-27: «Да, запретить»)
+TH-01, TH-03, TH-07, TH-08, TH-10, TH-12, TH-13.
+**Reason.** The choice of section 2.3 compares the arms on the 93 coins that are alive today. On 493 coins outside the list the maximum-period backtest 2020-2026 (`trend-wide-training-1227-spec.md`) gives START +0.87 pp a trade [+0.51, +1.24] and MONEY -0.34 [-1.08, +0.37]: MONEY gains on pairs that still trade (+1.05) and loses on those delisted later (-1.97). The last year on the list can therefore prefer MONEY for a wrong reason.
+**Change.** `TREND_SIGNALS_ARM = "START"`: the step and the learning use this arm whatever `model.json` or the last year says. Both arms are still trained weekly behind the guard and MONEY is still scored; the arm the old rule would choose is written as `best` in `model.json` and the journal, for observation only. A guard against a worse START model is unchanged, so the learning loop stays; only a choice measured on survivors is removed.
+**Unknown value** stops the step instead of sending by an unintended model. **Rollback:** `TREND_SIGNALS_ARM = ""` returns the choice by the last year. The step and the learning run as their own processes and read the setting each time: no restart of the bot is needed.
+**Tests:** the fixed arm wins over the file and over a better last year of MONEY; the empty value restores the old choice; a wrong name stops; the step reads the START model and its year.

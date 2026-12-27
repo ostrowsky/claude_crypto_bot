@@ -219,6 +219,7 @@ def step(now=None) -> list:
     meta = load_json(FOLDER / "model.json", None)
     if meta is None:
         raise SystemExit("no model yet: run learn first")
+    arm = sending_arm(meta["arm"])
     coins = list(config.load_watchlist())
     bars = refresh_all(coins, now)
     last = now // C.BAR_MS * C.BAR_MS - C.BAR_MS
@@ -226,13 +227,13 @@ def step(now=None) -> list:
     if fresh < .8 * len(coins) or "BTCUSDT" not in bars or int(bars["BTCUSDT"][0]["t"][-1]) != last:
         raise SystemExit(f"candles of only {fresh} of {len(coins)} coins, nothing decided")
     t0, X, _ = table(bars, coins, C.FLOOR_DAYS)
-    S = score(read_model(meta["arm"], meta["files"][meta["arm"]]), X)
+    S = score(read_model(arm, meta["files"][arm]), X)
     pad = np.full((-len(S) % C.BPD, S.shape[1]), np.nan)
     st = load_json(FOLDER / "state.json", {})
-    st["year"] = meta["last_year"].get(meta["arm"])
-    new = advance(st, bars, coins, S, t0, C.floors(np.vstack([S, pad]))[-1], meta["files"][meta["arm"]], now % C.BAR_MS > LATE_MS)
+    st["year"] = meta["last_year"].get(arm)
+    new = advance(st, bars, coins, S, t0, C.floors(np.vstack([S, pad]))[-1], meta["files"][arm], now % C.BAR_MS > LATE_MS)
     save_json(FOLDER / "state.json", st)
-    journal({"event": "step", "bar": last, "coins": fresh, "arm": meta["arm"], "best": [[coins[c], round(float(S[-1, c]), 4)] for c in np.argsort(-np.nan_to_num(S[-1], nan=-1e9))[:10]], "open": sorted(st["open"]), "new": new})
+    journal({"event": "step", "bar": last, "coins": fresh, "arm": arm, "best": [[coins[c], round(float(S[-1, c]), 4)] for c in np.argsort(-np.nan_to_num(S[-1], nan=-1e9))[:10]], "open": sorted(st["open"]), "new": new})
     return new
 
 
@@ -314,6 +315,14 @@ def best_arm(table: dict, present=None):
     return max(ok, key=ok.get) if ok else "MONEY"
 
 
+def sending_arm(chosen: str) -> str:
+    """The arm that sends: the one fixed in the config; with an empty setting the one chosen by the last year."""
+    fixed = str(getattr(config, "TREND_SIGNALS_ARM", "") or "")
+    if fixed and fixed not in ARMS:
+        raise SystemExit(f"unknown TREND_SIGNALS_ARM {fixed!r}, nothing decided")
+    return fixed or chosen
+
+
 def quality(S: np.ndarray, V: np.ndarray, top: int = 5) -> np.ndarray:
     """For every bar: the mean of V over the `top` coins with the best score minus the mean over all coins."""
     out = np.full(len(S), np.nan)
@@ -344,7 +353,7 @@ def read_model(arm: str, file: str):
 
 
 def learn(now=None) -> dict:
-    """A new model for each arm (takes over unless it is worse), then the choice of the arm by the closed trades of the last year."""
+    """A new model for each arm (takes over unless it is worse), then the arm the last year prefers; the config decides which one sends."""
     now = int(time.time() * 1000) if now is None else now
     coins = list(config.load_watchlist())
     D = build(refresh_all(coins, now), coins)
@@ -363,7 +372,8 @@ def learn(now=None) -> dict:
                 f = before
         out["files"][arm] = f
         out["last_year"][arm] = last_year(D, arm)
-    out["arm"] = best_arm(out["last_year"], old.get("arm"))
+    out["best"] = best_arm(out["last_year"], old.get("best", old.get("arm")))       # observation while the arm is fixed
+    out["arm"] = sending_arm(out["best"])
     save_json(FOLDER / "model.json", out)
     save_json(FOLDER / "learned.json", {"at": now})
     journal({"event": "learn", **out})

@@ -161,6 +161,31 @@ class T_(unittest.TestCase):
         self.assertEqual(T.best_arm(t, "START"), "START")          # too few trades: nothing changes
         self.assertEqual(T.best_arm(t), "MONEY")
 
+    def test_the_sending_model_is_fixed(self):
+        t = {"MONEY": {"n": 50, "gap": 2.0}, "START": {"n": 60, "gap": -1.0}}
+        with mock.patch.object(T.config, "TREND_SIGNALS_ARM", "START", create=True):
+            self.assertEqual(T.sending_arm("MONEY"), "START")           # an older file that names MONEY does not matter either
+            self.assertEqual(T.best_arm(t, "START"), "MONEY")           # still counted, for observation
+        with mock.patch.object(T.config, "TREND_SIGNALS_ARM", "", create=True):
+            self.assertEqual(T.sending_arm("MONEY"), "MONEY")           # rollback: the choice by the last year
+        with mock.patch.object(T.config, "TREND_SIGNALS_ARM", "STRAT", create=True), self.assertRaises(SystemExit):
+            T.sending_arm("MONEY")
+        self.assertEqual(T.config.TREND_SIGNALS_ARM, "START")
+
+    def test_step_sends_by_the_fixed_model(self):
+        coins = ["BTCUSDT"] + [f"C{i}USDT" for i in range(24)]
+        now = T0 + 6000 * C.BAR_MS + 1
+        b = {s: (bars(i, 6000), (T0 + 6000 * C.BAR_MS, 1.)) for i, s in enumerate(coins)}
+        year = {"n": 9, "gap": .1, "net": .1, "early": .1}
+        meta = {"arm": "MONEY", "files": {"MONEY": "m", "START": "s"}, "last_year": {"MONEY": {**year, "n": 8}, "START": year}}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(T, "FOLDER", Path(d)), mock.patch.object(T, "refresh_all", return_value=b), \
+                mock.patch.object(T.config, "load_watchlist", return_value=coins), mock.patch.object(T, "read_model") as rm, \
+                mock.patch.object(T, "score", side_effect=lambda m, X: np.full(X.shape[:2], .1)):
+            T.save_json(Path(d) / "model.json", meta)
+            T.step(now)
+            rm.assert_called_once_with("START", "s")
+            self.assertEqual(T.load_json(Path(d) / "state.json", {})["year"]["n"], 9)
+
     def test_picks_of_a_past_year(self):
         S = np.full((12, 3), .1)
         S[0, 0], S[1, 0], S[2, 1], S[3, 2], S[7, 0] = .9, .9, .8, .8, .7
@@ -176,7 +201,8 @@ class T_(unittest.TestCase):
                 mock.patch.object(T.config, "load_watchlist", return_value=coins):
             a = T.learn(now)
             z = T.learn(now + 60_000)
-            self.assertIn(a["arm"], T.ARMS)
+            self.assertEqual(a["arm"], "START")
+            self.assertIn(a["best"], T.ARMS)
             self.assertTrue(all((Path(d) / x).exists() for x in z["files"].values()))
             self.assertFalse(any(v["money"]["worse"] for v in z["against"].values()))        # the same data: not worse
             self.assertGreater(a["last_year"]["MONEY"]["n"], 5)
