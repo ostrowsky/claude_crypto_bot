@@ -1,6 +1,6 @@
 # A cascade "market regime -> its own model" (2026-12-27)
 
-- **Status:** registered before the calculation. Offline research in `trader/regime_cascade.py`; nothing in the bot changes. **Operator, 2026-12-27:** «ты можешь найти эффективные модели для различных режимов рынка? тогда каскад выглядел бы как классификатор текущего режима рынка и выбор подходящей для него модели».
+- **Status:** done 2026-12-27: regimes do not help (B failed); the single model of coin choice is the candidate (A holds). 2024-25 not opened. Offline research in `trader/regime_cascade.py`; nothing in the bot changes. **Operator, 2026-12-27:** «ты можешь найти эффективные модели для различных режимов рынка? тогда каскад выглядел бы как классификатор текущего режима рынка и выбор подходящей для него модели».
 - **Level:** trial, 80%. **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12.
 - **Known before, disclosed:** 2018-23 were used many times; the map of single features (`predictability-map-1227-spec.md`) found 5 weak places without regimes; WHEN to enter by breadth, volatility, spread and BTC (`market-open-1226-spec.md`) passed only thanks to 2021 and is not judged again. New here: whether the regime changes WHICH coins to take. 2024-26 are not opened.
 - One regime specialist already works: the crash rebound (`crash-hold-1227-spec.md`), live as a trial message.
@@ -30,3 +30,29 @@ The regime does not change when later prices change; the training days end befor
 ### 2026-12-27 - amended before the first real result
 The first run, on a fair history, stopped: 2018 has no day with 20 coins above 1 M USDT, and stops of the whole exchange cut every coin at once, so a third of the days of 2020-21 had no 30-day turnover and the regime was unknown for most of the training days.
 A break of at most 3 days no longer starts a new series (the jump over a break gets a random sign in a fair history), and the stretches between two close stops, which the map left out, are read from the archive. Test years 2020-23 instead of 2019-23, positive in at least 3 of 4. Nothing real was looked at.
+### 2026-12-27 - result (code e3a7078, `REGIME_CASCADE.json`): SINGLE_MODEL
+1 454 test days 2020-23, up to 274 coins a day. % over 7 days, 80% intervals.
+
+| | advantage over the coins of the day | 2020 / 21 / 22 / 23 | above fair histories |
+|---|---|---|---|
+| cascade, a model for each regime | +0.61 [+0.33, +0.89] | -0.02 +1.39 +0.86 +0.18 | 50 of 50 |
+| single model without regimes | +0.54 [+0.32, +0.78] | +0.21 +1.13 +0.67 +0.15 | 50 of 50 |
+| cascade minus single | +0.06 [-0.15, +0.28], p 0.66 | -0.23 +0.27 +0.19 +0.03 | 88% of the shifted calendars |
+
+- **A holds, B fails (0.66 against 0.80).** The regime does not change which coins to take: the strengths of a regime hardly repeat, rank correlation of 2019-20 with 2021-23 is 0.09 (84% of the fair histories are below).
+  The best cell of a regime then failed in three of four: calm fall +2.53 -> -0.03, stormy fall +1.67 -> -0.39, calm rise +1.97 -> -0.75, stormy rise +2.31 -> +1.65 (coins at their 90-day high).
+- **The classifier would have to know the sign of the market, and these regimes do not:** the next 7 days of all coins after a stormy rise +11.5% in 2021 and -6.0% in 2022, after a calm fall +6.7% in 2020 and -8.7% in 2021. A yes/no classifier breaks even at 42% right calls only because the coins rose on average (57% of the weeks); in 2022 every regime lost.
+- Net of the cascade +2.18 a week [+0.68, +3.80] is mostly the market (all coins +1.57), 2022 -1.65.
+
+**The single model, exploratory, the same days, 20 fair histories:**
+
+| purchase | advantage | years | above fair | without the 5 best coins |
+|---|---|---|---|---|
+| all coins, best fifth | +0.54 [+0.32, +0.78] | +0.21 +1.13 +0.67 +0.15 | 20 of 20 | +0.44 |
+| all coins, best 5 | +0.67 [+0.18, +1.19] | +0.36 +2.29 +0.38 -0.37 | 20 of 20 | +0.12 |
+| the bot's 93 coins, best 10 | +0.49 [+0.18, +0.81] | +0.29 +0.81 +0.73 +0.06 | 20 of 20 | +0.14 |
+| the bot's 93 coins, best 3 | +0.38 [-0.23, +1.04] | -0.61 +1.83 +0.45 -0.52 | 18 of 20 | -0.40 |
+
+- It works by avoiding the edges: largest weights against bursts of turnover, extreme one-day moves and the extremes of volatility. It helps a basket of ten and more coins, not a single signal.
+- **Weakness:** small, fading (2023 +0.06..+0.18), and compared with coins that are also bought and sold every week; against a basket simply held, 0.30% of cost a week remains to be covered.
+- **Next (operator's decision):** one look at 2024-25 for the single model, the best 10 of the bot's 93 coins, conditions fixed before the opening. Regimes are not re-tested on these features and years.
