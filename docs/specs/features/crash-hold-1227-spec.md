@@ -33,3 +33,4 @@ A cell counts if its t is above the largest t of the 24 in at least 80% of 2 000
 Bars counted from the purchase open exactly at it and lose nothing; the 24 h result is open to open with costs; nothing after the purchase changes the features; the family check finds a planted cell and not noise; the decision needs every condition.
 
 ## 7. Log
+### 2026-12-27 - first start failed at reading the panel (the stores are in the main checkout); path fixed, nothing was computed

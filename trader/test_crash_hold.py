@@ -8,7 +8,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crash_hold as C            # noqa: E402
 
-M15 = 900_000
+M15 = 900_000                    # one 15m bar, ms
 
 
 def raw(days=200, seed=1):

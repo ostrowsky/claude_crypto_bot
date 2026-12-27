@@ -101,6 +101,9 @@ def verdict(r: dict) -> str:
 # ------------------------------------------------------------------ the study
 def moments() -> tuple:
     """[(kind, event number, purchase ms, coins)] and the crash bars; ordinary moments of the same month."""
+    import experiment_p6_newdata as E
+    import trader_config as TC
+    TC.RUNTIME = E.DATA                                            # the stores live in the main checkout; read only
     import cap
     import experiment_cap as X
     c, out = X.candidates()[X.RULE_2026], []
