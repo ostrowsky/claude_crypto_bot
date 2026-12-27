@@ -342,6 +342,16 @@ def log_crash_alert(bar_ts: int, price_bar_ts: int, share: float, n: int) -> Non
             "share": round(float(share), 4), "n": int(n)})
 
 
+def log_trend_signal(e: dict) -> None:
+    """Trial purchase / sale message of a multi-day trend (trend_signals.py). Spec: trend-signals-1227-spec.md."""
+    _write({"event": "trend_signal_" + e["kind"], "sym": e["coin"], "tf": "4h", **{k: v for k, v in e.items() if k not in ("kind", "coin")}})
+
+
+def log_impulse_15m_shadow(sym: str, bar_ts: int, price: float) -> None:
+    """IMPULSE_15M_ENABLED is False; this candidate passed the gates and would have reached the portfolio check."""
+    _write({"event": "impulse_15m_shadow", "sym": sym, "tf": "15m", "bar_ts": int(bar_ts), "price": float(price)})
+
+
 def log_crash_alert_result(bar_ts: int, exit_ms: int, mean_pct: float, won_pct: float, n: int) -> None:
     """Result of an equal purchase of all coins 24 h after the message, costs included."""
     _write({"event": "crash_alert_result", "sym": "MARKET", "tf": "15m", "bar_ts": int(bar_ts), "exit_ms": int(exit_ms),

@@ -1,0 +1,493 @@
+"""Trial signals of multi-day trends: purchase, sale and weekly learning (trend-signals-1227-spec.md).
+
+  pyembed/python.exe -X utf8 files/trend_signals.py step     after every closed 4h bar (the bot starts it as its own process)
+                                                    learn    new models, each replaces the present one only if it is not worse, and the choice between them
+                                                    status   what is open and which model works
+Public candles only, no key, no order. State, candles and models live in .runtime/trend/. The bot sends the messages.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import config                     # noqa: E402
+import trend_core as C            # noqa: E402
+
+FOLDER = HERE.parent / ".runtime" / "trend"
+DAY, FIRST = 86_400_000, 1_509_494_400_000            # 2017-11-01, as in the research
+TAIL, PER_DAY_CAP, PURGE, LOOK, MIN_TRADES, LEARN_DAYS = 2600, 2, 120, 365, 5, 7
+ARMS = ("MONEY", "START")
+LATE_MS = 45 * 60_000
+KEYS = ("t", "o", "h", "l", "c", "q")
+
+
+# ------------------------------------------------------------------ files
+def save_json(f: Path, x) -> None:
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(x, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, f)
+
+
+def load_json(f: Path, default):
+    if not f.exists():
+        return default
+    return json.loads(f.read_text(encoding="utf-8"))                # a broken file must stop the step, not reset the positions
+
+
+def journal(row: dict) -> None:
+    with open(FOLDER / "journal.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"at": int(time.time() * 1000), **row}, ensure_ascii=False) + "\n")
+
+
+# ------------------------------------------------------------------ candles
+def _get(sym: str, start: int) -> list:
+    url = f"{config.BINANCE_REST}/api/v3/klines?symbol={sym}&interval=4h&limit=1000&startTime={start}"
+    for k in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                return json.loads(r.read())
+        except Exception:
+            if k == 2:
+                raise
+            time.sleep(2 * (k + 1))
+    return []
+
+
+def merge(old, rows: list, now: int) -> tuple:
+    """(closed bars, open of the bar that is not closed yet or None)."""
+    done = [r for r in rows if int(r[6]) < now]
+    live = [r for r in rows if int(r[6]) >= now]
+    new = {k: np.array([float(r[i]) for r in done]) for k, i in (("o", 1), ("h", 2), ("l", 3), ("c", 4), ("q", 7))}
+    new["t"] = np.array([int(r[0]) for r in done], np.int64)
+    if old is not None and len(old["t"]):
+        k = new["t"] > old["t"][-1]
+        new = {x: np.concatenate([old[x], new[x][k]]) for x in KEYS}
+    return new, (int(live[0][0]), float(live[0][1])) if live else None
+
+
+def refresh(sym: str, now: int):
+    f = FOLDER / "bars" / f"{sym}.npz"
+    old = None
+    if f.exists():
+        with np.load(f) as z:
+            old = {k: z[k] for k in KEYS}
+    live = None
+    while True:
+        start = int(old["t"][-1]) + C.BAR_MS if old is not None and len(old["t"]) else FIRST
+        rows = _get(sym, start)
+        n = 0 if old is None else len(old["t"])
+        old, live = merge(old, rows, now)
+        if len(rows) < 1000 or len(old["t"]) == n:
+            break
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_suffix(".tmp.npz")
+    np.savez(tmp, **old)
+    os.replace(tmp, f)
+    return sym, old, live
+
+
+def refresh_all(coins: list, now: int) -> dict:
+    def one(s):
+        try:
+            return refresh(s, now)
+        except Exception as e:
+            print(f"{s}: {e}", file=sys.stderr)
+            return s, None, None
+    with ThreadPoolExecutor(6) as p:
+        return {s: (b, live) for s, b, live in p.map(one, coins) if b is not None and len(b["t"])}
+
+
+# ------------------------------------------------------------------ scores
+def table(bars: dict, coins: list, days: int) -> tuple:
+    """(first bar ms, features bars x coins x 26, prepared series by coin). The table starts at 00 UTC and ends at the last closed bar."""
+    last = max(int(b["t"][-1]) for b, _ in bars.values())
+    t0 = (last // DAY - days) * DAY
+    n = (last - t0) // C.BAR_MS + 1
+    X, S = np.full((n, len(coins), len(C.OWN)), np.nan, np.float32), {}
+    for i, sym in enumerate(coins):
+        if sym not in bars:
+            continue
+        g = C.mend(bars[sym][0])[-1]
+        g = {k: v[-TAIL:] for k, v in g.items()}
+        if len(g["t"]) < 100 * C.BPD:
+            continue
+        s = S[sym] = C.prepare(g)
+        x = C.features(s)
+        ok = np.isfinite(s["sd"]) & (np.asarray(s["low"]) >= 0)
+        k = ((g["t"] - t0) // C.BAR_MS).astype(int)
+        w = (k >= 0) & (k < n)
+        X[k[w], i] = np.where(ok[w][:, None], x[w], np.nan)
+    return t0, C.market(X, coins.index("BTCUSDT")), S
+
+
+def score(model, X: np.ndarray) -> np.ndarray:
+    have = np.isfinite(X[:, :, C.OWN.index("pos")])
+    out = np.full(have.shape, np.nan)
+    out[have] = model.predict_proba(X[have])[:, 1] if hasattr(model, "predict_proba") else model.predict(X[have])
+    return out
+
+
+def choose(row: np.ndarray, floor: float, held: set, used: int) -> list:
+    """Columns bought at this bar: best first, not held, at or above the floor, at most PER_DAY_CAP a day."""
+    out = []
+    if np.isfinite(floor):
+        for c in np.argsort(-np.where(np.isfinite(row), row, -np.inf), kind="stable"):
+            if not row[c] >= floor or used + len(out) >= PER_DAY_CAP:
+                break
+            if int(c) not in held:
+                out.append(int(c))
+    return out
+
+
+def sale(bars: dict, live, buy_ms: int, price: float):
+    """Exit B of a purchase at the open of the bar buy_ms: {"ms", "price", "why"} or None while it is held."""
+    g = C.mend(bars)[-1]
+    if g["t"][0] > buy_ms:
+        return {"ms": int(g["t"][0]), "price": float(g["o"][0]), "why": "gap"}
+    if live and live[0] > g["t"][-1]:                              # the sale after the last closed bar is at the open of the live one
+        g = {k: np.r_[v, live[0] if k == "t" else 0. if k == "q" else live[1]] for k, v in g.items()}
+        g["t"] = g["t"].astype(np.int64)
+    g = {k: v[-TAIL:] for k, v in g.items()}
+    e = int(np.searchsorted(g["t"], buy_ms))
+    if e >= len(g["t"]) or e < 1:
+        return None
+    g["o"] = g["o"].copy()
+    g["o"][e] = price
+    r = C.exit_b(C.prepare(g), e)
+    return {"ms": int(g["t"][r["x"]]), "price": float(g["o"][r["x"]]), "why": r["why"]} if r["x"] > 0 else None
+
+
+# ------------------------------------------------------------------ one step
+def advance(st: dict, bars: dict, coins: list, scores, t0: int, floor, model_id: str, late: bool = False) -> list:
+    """Sales first, then purchases of the last closed bar. Changes st, returns the new messages.
+    late: the open of the new bar is no longer the price (the bot was off), so nothing is bought."""
+    last, new = t0 + (len(scores) - 1) * C.BAR_MS, []
+    for sym in sorted(st.setdefault("open", {})):
+        p = st["open"][sym]
+        if sym not in bars:
+            continue
+        x = sale(*bars[sym], p["ms"], p["price"])
+        if x is None and last - int(bars[sym][0]["t"][-1]) > 2 * DAY:
+            x = {"ms": last, "price": float(bars[sym][0]["c"][-1]), "why": "stopped trading"}
+        if x:
+            net = 100 * (x["price"] / p["price"] * C.KEEP - 1)
+            new.append({"kind": "sell", "id": f"sell {sym} {x['ms']}", "coin": sym, "buy_ms": p["ms"], "buy": p["price"], "ms": x["ms"], "price": x["price"], "why": x["why"],
+                        "net": round(net, 3), "days": round((x["ms"] - p["ms"]) / DAY, 1), "market": round(basket(bars, coins, p["ms"], x["ms"]), 3), "model": p.get("model")})
+            del st["open"][sym]
+    if last > st.get("last_bar", 0):
+        day = str(last // DAY)
+        used = st.get("used", {}).get(day, 0)
+        held = {coins.index(s) for s in st["open"] if s in coins}
+        for c in [] if late else choose(scores[-1], floor, held, used):
+            sym = coins[c]
+            live = bars[sym][1]
+            if not live or live[0] != last + C.BAR_MS or int(bars[sym][0]["t"][-1]) != last:
+                continue                                           # the bar of the purchase has gone or this coin is behind
+            st["open"][sym] = {"ms": live[0], "price": live[1], "model": model_id}
+            used += 1
+            new.append({"kind": "buy", "id": f"buy {sym} {live[0]}", "coin": sym, "ms": live[0], "price": live[1], "score": round(float(scores[-1, c]), 4), "floor": round(float(floor), 4), "model": model_id, "year": st.get("year")})
+        st["used"], st["last_bar"] = {day: used}, last
+    st["pending"] = (st.get("pending", []) + new)[-50:]
+    return new
+
+
+def basket(bars: dict, coins: list, a: int, b: int) -> float:
+    """Net % of an equal purchase of all coins at the open of bar a, sold at the open of bar b."""
+    v = []
+    for s in coins:
+        if s in bars:
+            q, live = bars[s]
+            o = {int(x): float(y) for x, y in zip(q["t"][-TAIL:], q["o"][-TAIL:])}
+            if live:
+                o[live[0]] = live[1]
+            if a in o and b in o:
+                v.append(100 * (o[b] / o[a] * C.KEEP - 1))
+    return float(np.mean(v)) if v else float("nan")
+
+
+def step(now=None) -> list:
+    now = int(time.time() * 1000) if now is None else now
+    meta = load_json(FOLDER / "model.json", None)
+    if meta is None:
+        raise SystemExit("no model yet: run learn first")
+    coins = list(config.load_watchlist())
+    bars = refresh_all(coins, now)
+    last = now // C.BAR_MS * C.BAR_MS - C.BAR_MS
+    fresh = sum(int(b["t"][-1]) == last for b, _ in bars.values())
+    if fresh < .8 * len(coins) or "BTCUSDT" not in bars or int(bars["BTCUSDT"][0]["t"][-1]) != last:
+        raise SystemExit(f"candles of only {fresh} of {len(coins)} coins, nothing decided")
+    t0, X, _ = table(bars, coins, C.FLOOR_DAYS)
+    S = score(read_model(meta["arm"], meta["files"][meta["arm"]]), X)
+    pad = np.full((-len(S) % C.BPD, S.shape[1]), np.nan)
+    st = load_json(FOLDER / "state.json", {})
+    st["year"] = meta["last_year"].get(meta["arm"])
+    new = advance(st, bars, coins, S, t0, C.floors(np.vstack([S, pad]))[-1], meta["files"][meta["arm"]], now % C.BAR_MS > LATE_MS)
+    save_json(FOLDER / "state.json", st)
+    journal({"event": "step", "bar": last, "coins": fresh, "arm": meta["arm"], "best": [[coins[c], round(float(S[-1, c]), 4)] for c in np.argsort(-np.nan_to_num(S[-1], nan=-1e9))[:10]], "open": sorted(st["open"]), "new": new})
+    return new
+
+
+# ------------------------------------------------------------------ learning
+def build(bars: dict, coins: list) -> dict:
+    """The whole history: features, whether a purchase after the bar was an early one, its result by exit B and the bar of the sale."""
+    last = max(int(b["t"][-1]) for b, _ in bars.values())
+    n = (last - FIRST) // C.BAR_MS + 1
+    X = np.full((n, len(coins), len(C.OWN)), np.nan, np.float32)
+    Y, money = np.full((n, len(coins)), np.nan, np.float32), np.full((n, len(coins)), np.nan, np.float32)
+    stop = np.full((n, len(coins)), -1, np.int32)
+    recent = last - (LOOK + C.FLOOR_DAYS + 5) * DAY
+    for i, sym in enumerate(coins):
+        if sym not in bars:
+            continue
+        for g in C.mend(bars[sym][0]):
+            if len(g["t"]) < 100 * C.BPD:
+                continue
+            s = C.prepare(g)
+            lab, i0 = C.labels(s), int((g["t"][0] - FIRST) // C.BAR_MS)
+            ok = np.isfinite(s["sd"]) & (np.asarray(s["low"]) >= 0)
+            X[i0:i0 + len(ok), i] = np.where(ok[:, None], C.features(s), np.nan)
+            for j in np.flatnonzero(ok[:-1]).tolist():
+                if g["t"][j] < recent and (i0 + j) % 3:
+                    continue                                       # not used for training and too old for the comparison
+                Y[i0 + j, i] = C.is_early(s, lab, j + 1)
+                r = C.exit_b(s, j + 1)
+                money[i0 + j, i] = 100 * (r["net"] if r["x"] > 0 else r["last"])
+                stop[i0 + j, i] = i0 + r["x"] if r["x"] > 0 else -1
+    return {"X": C.market(X, coins.index("BTCUSDT")), "Y": Y, "money": money, "stop": stop, "t": FIRST + np.arange(n, dtype=np.int64) * C.BAR_MS}
+
+
+def minus_all(V: np.ndarray) -> np.ndarray:
+    have = np.isfinite(V)
+    return V - (np.where(have, V, 0).sum(1) / np.maximum(have.sum(1), 1))[:, None]
+
+
+def fit(D: dict, arm: str, cut: int):
+    from catboost import CatBoostClassifier, CatBoostRegressor
+    Y = D["Y"] if arm == "START" else minus_all(np.clip(D["money"], -30, 30))
+    k = np.isfinite(Y) & ((D["t"] < cut) & (np.arange(len(D["t"])) % 3 == 0))[:, None]
+    m = (CatBoostClassifier if arm == "START" else CatBoostRegressor)(iterations=300, depth=4, learning_rate=.05, random_seed=42, verbose=0, allow_writing_files=False, thread_count=3)
+    return m.fit(D["X"][k], Y[k].astype(int) if arm == "START" else Y[k])
+
+
+def pick(S: np.ndarray, floor: np.ndarray, stop: np.ndarray) -> list:
+    """(bar, coin) of the signals: at most PER_DAY_CAP a day, not while the coin is held (stop = bar of the sale, -1 = still open)."""
+    free, used, out = np.zeros(S.shape[1], int), 0, []
+    for j in range(len(S)):
+        used = 0 if j % C.BPD == 0 else used
+        for c in choose(S[j], floor[j // C.BPD] if j // C.BPD < len(floor) else np.nan, set(np.flatnonzero(free > j).tolist()), used):
+            out.append((j, c))
+            free[c] = stop[j, c] if stop[j, c] >= 0 else len(S) + 1
+            used += 1
+    return out
+
+
+def last_year(D: dict, arm: str) -> dict:
+    """The arm on the last LOOK days, in two halves, each by a model that ended PURGE days before its half. Closed trades only."""
+    n, half, v = len(D["t"]), LOOK // 2 * C.BPD, []
+    end = n // C.BPD * C.BPD
+    for a in (end - 2 * half, end - half):
+        m, z = fit(D, arm, int(D["t"][a]) - PURGE * DAY), a - C.FLOOR_DAYS * C.BPD
+        q = np.where(D["stop"][z:a + half] >= 0, D["stop"][z:a + half] - z, -1)
+        S = score(m, D["X"][z:a + half])
+        fl = C.floors(S)
+        v += [(j + z, c) for j, c in pick(S, fl, q) if D["stop"][j + z, c] >= 0]
+    if not v:
+        return {"n": 0, "gap": None, "net": None, "early": None}
+    j, c = np.array(v).T
+    G, e = minus_all(D["money"]), D["Y"][j, c]
+    return {"n": len(j), "gap": round(float(G[j, c].mean()), 3), "net": round(float(D["money"][j, c].mean()), 3), "won": round(float((D["money"][j, c] > 0).mean()), 3),
+            "early": round(float(np.nanmean(e)), 3) if np.isfinite(e).any() else None}
+
+
+def best_arm(table: dict, present=None):
+    """The arm whose closed trades of the last year were furthest ahead of all coins; too few trades: the present one stays."""
+    ok = {a: r["gap"] for a, r in table.items() if r["n"] >= MIN_TRADES}
+    if len(ok) < len(ARMS) and present:
+        return present
+    return max(ok, key=ok.get) if ok else "MONEY"
+
+
+def quality(S: np.ndarray, V: np.ndarray, top: int = 5) -> np.ndarray:
+    """For every bar: the mean of V over the `top` coins with the best score minus the mean over all coins."""
+    out = np.full(len(S), np.nan)
+    ok = np.isfinite(S) & np.isfinite(V)
+    for j in np.flatnonzero(ok.sum(1) >= 20):
+        c = np.flatnonzero(ok[j])
+        out[j] = V[j, c[np.argsort(-S[j, c], kind="stable")[:top]]].mean() - V[j, c].mean()
+    return out
+
+
+def judge(old: np.ndarray, new: np.ndarray, block: np.ndarray) -> dict:
+    """Difference new - old, weeks drawn at random. Worse = even the upper 80% bound is below zero."""
+    d = new - old
+    k = np.isfinite(d)
+    _, i = np.unique(block[k], return_inverse=True)
+    n = int(i.max()) + 1
+    s, c = np.bincount(i, d[k], n), np.bincount(i, minlength=n)
+    z = np.random.default_rng(1227).integers(0, n, (4000, n))
+    q = np.percentile(s[z].sum(1) / c[z].sum(1), [10, 90])
+    return {"gap": float(d[k].mean()), "gap_80": [float(v) for v in q], "worse": bool(q[1] < 0)}
+
+
+def read_model(arm: str, file: str):
+    from catboost import CatBoostClassifier, CatBoostRegressor
+    m = CatBoostClassifier() if arm == "START" else CatBoostRegressor()
+    m.load_model(str(FOLDER / file))
+    return m
+
+
+def learn(now=None) -> dict:
+    """A new model for each arm (takes over unless it is worse), then the choice of the arm by the closed trades of the last year."""
+    now = int(time.time() * 1000) if now is None else now
+    coins = list(config.load_watchlist())
+    D = build(refresh_all(coins, now), coins)
+    k, name = D["t"] >= now - PURGE * DAY, time.strftime("%Y-%m-%d-%H%M", time.gmtime(now / 1000))
+    week, old = D["t"][k] // (7 * DAY), load_json(FOLDER / "model.json", {"files": {}})
+    out = {"id": name, "at": now, "trained_to": now - PURGE * DAY, "files": {}, "against": {}, "last_year": {}}
+    for arm in ARMS:
+        m, f = fit(D, arm, now - PURGE * DAY), f"{arm}-{name}.cbm"
+        m.save_model(str(FOLDER / f))
+        before = old["files"].get(arm)
+        if before:
+            a, b = score(read_model(arm, before), D["X"][k]), score(m, D["X"][k])
+            V = {"money": D["money"][k], **({"early": 100 * D["Y"][k]} if arm == "START" else {})}
+            out["against"][arm] = {"file": f, **{q: judge(quality(a, v), quality(b, v), week) for q, v in V.items()}}
+            if any(out["against"][arm][q]["worse"] for q in V):
+                f = before
+        out["files"][arm] = f
+        out["last_year"][arm] = last_year(D, arm)
+    out["arm"] = best_arm(out["last_year"], old.get("arm"))
+    save_json(FOLDER / "model.json", out)
+    save_json(FOLDER / "learned.json", {"at": now})
+    journal({"event": "learn", **out})
+    return out
+
+
+def learn_due(now: int) -> bool:
+    return now - load_json(FOLDER / "learned.json", {"at": 0})["at"] >= LEARN_DAYS * DAY
+
+
+# ------------------------------------------------------------------ messages (used by the bot)
+WHY = {"trail": "цена опустилась ниже скользящего стопа", "zone": "цена вошла в верхнюю часть движения, фиксируем",
+       "gap": "перерыв в торгах", "stopped trading": "торги монетой остановлены"}
+
+
+def _past(y) -> str:
+    return f"За последний год по этому правилу {y['n']} закрытых сделок, в среднем {y['net']:+.1f}% после комиссий ({y['gap']:+.1f} п. к среднему по списку).\n" if y and y.get("n") else ""
+
+
+def _price(x: float) -> str:
+    return f"{x:.8f}".rstrip("0").rstrip(".") if x < 1 else f"{x:.6g}"
+
+
+def text(e: dict) -> str:
+    when = time.strftime("%d.%m %H:%M", time.gmtime(e["ms"] / 1000))
+    if e["kind"] == "buy":
+        return (f"🧭 *ПРОБНЫЙ сигнал: многодневный тренд — {e['coin']}*\n"
+                f"Цена {_price(e['price'])}, {when} UTC.\n"
+                "Держать до сообщения о продаже: обычно несколько дней, иногда недели.\n"
+                f"{_past(e.get('year'))}"
+                "Прибыль дают редкие большие движения: обычная сделка — минус около 3%, в плюсе примерно 4 из 10.")
+    return (f"🏁 *ПРОБНЫЙ сигнал: тренд закончился — {e['coin']}*\n"
+            f"Продажа по {_price(e['price'])}, {when} UTC. Причина: {WHY.get(e['why'], e['why'])}.\n"
+            f"Итог *{e['net']:+.1f}%* после комиссий за {e['days']:.1f} дн.; все монеты списка за то же время {e['market']:+.1f}%.")
+
+
+def ordinary_note() -> str:
+    """Line under the ordinary purchase messages while the trend signals are on."""
+    return ("\n\nℹ️ _Наблюдение: монета активна сейчас. Это не вход в многодневный тренд — такие сигналы в 2026 году давали в среднем −0.4% на сделку._"
+            if enabled() else "")
+
+
+def enabled() -> bool:
+    return bool(getattr(config, "TREND_SIGNALS_ENABLED", False))
+
+
+async def run_once(send, now_ms=None) -> None:
+    """Started by the bot in the background once per 4h bar: a separate process computes, the bot sends what is not sent yet."""
+    import asyncio
+    import logging
+    log = logging.getLogger(__name__)
+    if not enabled():
+        return
+    now = int(time.time() * 1000) if now_ms is None else now_ms
+
+    async def child(name: str, limit: int) -> int:
+        p = await asyncio.create_subprocess_exec(sys.executable, "-X", "utf8", str(HERE / "trend_signals.py"), name, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE,
+                                                 creationflags=0x08004000 if os.name == "nt" else 0)       # no window, low priority
+        try:
+            _, err = await asyncio.wait_for(p.communicate(), limit)
+        except asyncio.TimeoutError:
+            p.kill()
+            await p.wait()
+            log.warning("trend_signals %s: stopped after %d s", name, limit)
+            return -1
+        if p.returncode:
+            log.warning("trend_signals %s: %s", name, (err or b"").decode("utf-8", "replace")[-400:])
+        return p.returncode
+    if (FOLDER / "model.json").exists():
+        await child("step", 900)
+    await deliver(send)
+    if learn_due(now):
+        await child("learn", 5400)
+
+
+async def deliver(send) -> int:
+    """Every message once; a failed one waits for the next bar."""
+    import logging
+    sent = load_json(FOLDER / "sent.json", [])
+    n = 0
+    for e in load_json(FOLDER / "state.json", {}).get("pending", []):
+        if e["id"] in sent:
+            continue
+        try:
+            await send(text(e))
+        except Exception as x:
+            logging.getLogger(__name__).warning("trend_signals: send failed: %s", x)
+            break
+        n += 1
+        sent = (sent + [e["id"]])[-200:]
+        save_json(FOLDER / "sent.json", sent)
+        try:
+            import botlog
+            botlog.log_trend_signal(e)
+        except Exception as x:
+            logging.getLogger(__name__).warning("trend_signals: botlog failed: %s", x)
+    return n
+
+
+def main(argv=None) -> int:
+    a = sys.argv[1:] if argv is None else argv
+    if a not in (["step"], ["learn"], ["status"]):
+        print(__doc__)
+        return 0
+    os.chdir(HERE)                                                 # config looks for watchlist.json in the working folder
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    if a == ["status"]:
+        print(json.dumps({"model": load_json(FOLDER / "model.json", None), "state": load_json(FOLDER / "state.json", {})}, indent=1, ensure_ascii=False))
+        return 0
+    lock = FOLDER / "lock"
+    if lock.exists() and time.time() - lock.stat().st_mtime < 2 * 3600:
+        raise SystemExit("another run is working")
+    lock.write_text(str(os.getpid()))
+    try:
+        print(json.dumps(step() if a == ["step"] else learn(), indent=1))
+    finally:
+        lock.unlink(missing_ok=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

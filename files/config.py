@@ -312,6 +312,11 @@ RL_PARAMS_APPLY_ON_STARTUP: bool = False
 BREAKOUT_MODE_ENABLED:    bool = False   # 15.04.2026: disabled — 33% win, -0.053% avg PnL
 RETEST_MODE_ENABLED:      bool = False   # 15.04.2026: disabled — 37% win, -0.139% avg PnL
 STRONG_TREND_MODE_ENABLED: bool = False  # 15.04.2026: disabled — 26% win, -0.851% avg PnL
+# 2026-12-27 OFF (operator: a better configuration from today): `impulse` on 15m, 530 signals of 2026,
+# -2.59 / -1.69 pp a trade against ordinary coins of the same bar in both halves, 5.3% early trends
+# against 10.2%; cost: 16 of 154 early day leaders. Still recorded as `impulse_15m_shadow`.
+# trend-signals-1227-spec.md. Rollback: True + restart.
+IMPULSE_15M_ENABLED: bool = False
 EXIT_RL_ENABLED: bool = True              # RL-based exit recommendations
 EXIT_RL_THRESHOLD: float = 0.3            # Q-advantage needed to trigger exit
 EXIT_RL_TIGHTEN_THRESHOLD: float = 0.15   # Q-advantage for tightening stop
@@ -1418,6 +1423,11 @@ CRASH_ALERT_ENABLED: bool = True
 CRASH_ALERT_DROP_LOG: float = 0.10
 CRASH_ALERT_SHARE: float = 0.50
 CRASH_ALERT_MIN_COINS: int = 50
+# TRIAL signals of multi-day trends (operator, 2026-12-27; trend_signals.py): a model ranks the watchlist at
+# every closed 4h bar, purchase and sale messages, weekly learning with a guard. Opens no position of the bot.
+# No proven advantage over other coins of the same moment (2026: -0.17 pp). trend-signals-1227-spec.md.
+# Rollback: False + restart.
+TREND_SIGNALS_ENABLED: bool = True
 # Leader exit mode (X-7b, operator 2026-09-27; leader_exit.py). A 15m position
 # whose coin is top-3 of the day by return since the UTC open at >= +5% is held on
 # a wide trail (stop reset to close - max(k*ATR, floor*close), then ratchet); every

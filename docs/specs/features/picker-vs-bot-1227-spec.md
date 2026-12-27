@@ -19,3 +19,20 @@ Also: 3 divided by the coin-days in position (growth caught for a day in the mar
 
 ## 4. Tests (`trader/test_picker_vs_bot.py`)
 Overlapping holds of a coin are counted once; growth for a day in the market equals the hand value; the decision needs every condition.
+
+
+## 5. Log
+### 2026-12-27, code d739779, `PICKER_VS_BOT.json`: KEEP by section 3
+| | bot | picker | bot without impulse 15m | two random coins at the picker's bars |
+|---|---|---|---|---|
+| signals (a day) | 7 072 (24.1) | 103 (0.35) | 6 542 (22.3) | |
+| net a trade, % | -0.44 | **+1.42** | -0.42 | +1.45 |
+| early purchase, % | 9.8 | **26.5** | 10.2 | 14.4 |
+| growth caught, % | 5.84 | 2.86 | 5.95 | |
+| growth for 100 coin-days in position | 0.57 | 0.38 | 0.62 | |
+| day leaders bought, % | 10.6 | 1.0 | 10.9 | |
+| book of 20: result, deepest fall | x0.217, -78.6% | **x1.07, -4.6%** | x0.263, -74% | all coins x0.72 |
+
+Net is better in 91% of draws (+0.13..+3.25 pp), early share in 99.97% (+10.5..+21.8 pp). The third condition failed (0.67 of the bot's growth for a day in the market), so the rule says KEEP.
+The picker's net equals random coins at the same moments: no proven selection; the gain over the bot comes from the moments and the patient exit.
+**Operator, the same day:** replace the configuration by a better one even if it is not ideal. Done in `trend-signals-1227-spec.md`: the picker is added as trial signals, impulse 15m is off, the ordinary signals stay and are named observation.

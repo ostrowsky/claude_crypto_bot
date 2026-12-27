@@ -380,6 +380,53 @@
     "otherwise": "inconclusive; the strict judgement stays with CAP-SHADOW"
    },
    "rollback": "CRASH_ALERT_ENABLED = False + restart"
+  },
+  {
+   "id": "TREND-SIGNALS",
+   "title": "trial signals of multi-day trends, net and against all coins",
+   "kind": "computed",
+   "fn": "readout_trend_signals",
+   "flag": "TREND_SIGNALS_ENABLED",
+   "switched_on_utc": "2026-12-27T20:00:00Z",
+   "window_from": "2026-12-27",
+   "due": "2027-06-27",
+   "min_days": 150,
+   "min_trades": 40,
+   "spec": "docs/specs/features/trend-signals-1227-spec.md",
+   "expected": {
+    "signals_a_day": 0.35,
+    "net": "+0.99 (2026), +0.84 (2024-25)",
+    "against_same_bar": "-0.17 [-0.89, +0.63] (2026), +0.86 [-0.08, 1.84] (2024-25)"
+   },
+   "criteria": {
+    "keep": "lower 80% bound of net minus all coins > 0 and mean net > 0",
+    "rollback": "upper 80% bound < 0, or mean net below net_floor",
+    "net_floor": -1.5,
+    "otherwise": "inconclusive"
+   },
+   "rollback": "TREND_SIGNALS_ENABLED = False + restart"
+  },
+  {
+   "id": "IMPULSE-15M-OFF",
+   "title": "impulse 15m switched off: what it would have done",
+   "kind": "computed",
+   "fn": "readout_impulse_15m",
+   "flag": "IMPULSE_15M_ENABLED",
+   "switched_on_utc": "2026-12-27T20:00:00Z",
+   "window_from": "2026-12-27",
+   "due": "2027-03-27",
+   "min_days": 60,
+   "min_trades": 60,
+   "spec": "docs/specs/features/trend-signals-1227-spec.md",
+   "expected": {
+    "gap": "below zero (-2.59 / -1.69 pp with exit B in the halves of 2026)"
+   },
+   "criteria": {
+    "keep": "upper 80% bound of the 24 h return minus all coins < 0: stays off",
+    "rollback": "lower 80% bound > 0",
+    "otherwise": "inconclusive"
+   },
+   "rollback": "IMPULSE_15M_ENABLED = True + restart"
   }
  ]
 }

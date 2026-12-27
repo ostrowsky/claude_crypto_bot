@@ -1,0 +1,85 @@
+# TREND_LEARNING: output and code of the exploratory runs of 2026-12-27 (trend-signals-1227-spec.md, section 4)
+## Output, retraining and choice of the arm
+START half-yearly          n 1060 net 1.50 money -0.21 [-0.77  0.35] p 0.31 early 23.6 (+10.2) {2020: -1.34, 2021: -0.54, 2022: 1.32, 2023: 0.03, 2024: -0.71, 2025: 1.11, 2026: -0.85}
+MONEY half-yearly          n 1096 net 4.52 money +1.72 [1.13 2.32] p 1.00 early 8.5 (-2.1) {2020: 3.22, 2021: 0.04, 2022: 1.43, 2023: 2.52, 2024: 0.83, 2025: 3.04, 2026: 0.37}
+learner, last 90 days      n 926 net 3.22 money +0.36 [-0.24  0.98] p 0.78 early 14.5 (+2.6) {2020: -0.92, 2021: -2.76, 2022: -0.09, 2023: 1.64, 2024: 0.82, 2025: 2.45, 2026: 0.16}
+learner, last 180 days     n 977 net 3.15 money +0.91 [0.26 1.57] p 0.96 early 11.8 (+0.1) {2020: 5.6, 2021: -3.09, 2022: 0.63, 2023: 1.48, 2024: 0.24, 2025: 3.04, 2026: -0.29}
+learner, last 365 days     n 990 net 4.40 money +1.72 [1.1  2.37] p 1.00 early 9.2 (-1.3) {2020: 5.6, 2021: 0.04, 2022: 1.19, 2023: 2.44, 2024: 0.83, 2025: 3.04, 2026: 0.37}
+
+## Output, money arm on the real and on five fair histories, a new model every year
+look2026 MONEY {'n': 1181, 'net': 3.66, 'med': -3.33, 'won': 0.4, 'vs all': (1.29, [0.74, 1.86]), 'vs same vol': (1.22, [0.63, 1.83]), 'no 1% best': (0.35, 0.24), '2020-23': (1.82, 1.72), '2024-26': (0.42, 0.41), 'years vol': {2020: (203, 7.64, 2.86, 2.62), 2021: (140, 10.53, 0.42, -0.3), 2022: (169, -0.7, 1.73, 1.67), 2023: (221, 4.33, 1.81, 2.21), 2024: (167, 1.17, 0.0, 0.15), 2025: (115, 1.78, 2.67, 2.83), 2026: (166, 0.33, -0.73, -1.01)}, 'early': 8.1, 'days': 7.6, 'sd': 0.051, '24-26 80%': [[-0.31, 1.17], [-0.35, 1.2]]} [(28.0, 'sd'), (14.6, 'd99'), (9.1, 'btc30'), (6.8, 'pos'), (6.5, 'age'), (6.2, 'r30')]
+look2026_fair0 MONEY {'n': 1370, 'net': -1.06, 'med': -6.04, 'won': 0.31, 'vs all': (-0.12, [-0.58, 0.33]), 'vs same vol': (-0.1, [-0.61, 0.41]), 'no 1% best': (-0.83, -0.8), '2020-23': (0.09, -0.06), '2024-26': (-0.38, -0.14), 'years vol': {2020: (227, -1.75, 0.23, 0.06), 2021: (154, -3.31, -1.4, -2.01), 2022: (159, 1.8, 1.78, 2.07), 2023: (202, -0.43, -0.25, -0.38), 2024: (230, -0.58, -0.64, 0.28), 2025: (181, -2.25, -0.28, -0.46), 2026: (217, -0.93, -0.19, -0.33)}, 'early': 8.8, 'days': 7.2, 'sd': 0.058, '24-26 80%': [[-0.92, 0.15], [-0.69, 0.4]]} [(26.6, 'sd'), (12.1, 'd99'), (9.2, 'dd60'), (6.5, 'r30'), (6.3, 'btc30'), (4.7, 'pos')]
+look2026_fair1 MONEY {'n': 1243, 'net': -0.28, 'med': -5.61, 'won': 0.34, 'vs all': (-0.23, [-0.79, 0.3]), 'vs same vol': (-0.3, [-0.89, 0.27]), 'no 1% best': (-0.9, -0.99), '2020-23': (-0.06, -0.18), '2024-26': (-0.44, -0.44), 'years vol': {2020: (160, 0.32, 0.25, 0.52), 2021: (150, -3.7, -0.56, -2.19), 2022: (183, -0.9, -0.99, -0.79), 2023: (193, 0.07, 0.95, 1.37), 2024: (188, 3.8, -1.51, -1.3), 2025: (191, -4.3, -0.14, -0.41), 2026: (178, 2.35, 0.36, 0.43)}, 'early': 6.0, 'days': 7.0, 'sd': 0.056, '24-26 80%': [[-1.11, 0.2], [-1.1, 0.2]]} [(25.5, 'sd'), (13.4, 'd99'), (8.5, 'atr'), (8.0, 'age'), (7.1, 'btc30'), (5.9, 'dd60')]
+look2026_fair2 MONEY {'n': 1406, 'net': 0.06, 'med': -5.69, 'won': 0.33, 'vs all': (0.06, [-0.42, 0.54]), 'vs same vol': (0.26, [-0.26, 0.79]), 'no 1% best': (-0.63, -0.44), '2020-23': (0.17, 0.38), '2024-26': (-0.08, 0.12), 'years vol': {2020: (230, 2.18, 0.29, 0.9), 2021: (149, 0.04, 0.94, 1.77), 2022: (181, 4.76, -0.97, -1.24), 2023: (210, -3.17, 0.49, 0.22), 2024: (205, -2.2, -1.4, -1.72), 2025: (188, 2.63, 1.05, 1.25), 2026: (243, -2.71, 0.15, 0.79)}, 'early': 6.8, 'days': 7.3, 'sd': 0.058, '24-26 80%': [[-0.63, 0.48], [-0.47, 0.73]]} [(28.6, 'sd'), (11.2, 'd99'), (7.2, 'r30'), (6.5, 'pos'), (6.5, 'dd60'), (5.6, 'v3')]
+look2026_fair3 MONEY {'n': 1383, 'net': -1.5, 'med': -5.31, 'won': 0.28, 'vs all': (-0.04, [-0.49, 0.42]), 'vs same vol': (-0.04, [-0.55, 0.47]), 'no 1% best': (-0.64, -0.67), '2020-23': (0.05, 0.1), '2024-26': (-0.16, -0.26), 'years vol': {2020: (182, -1.85, 1.58, 1.31), 2021: (188, -5.42, -2.65, -2.48), 2022: (255, -2.09, 0.89, 1.02), 2023: (187, -0.74, 0.11, 0.28), 2024: (197, -2.86, -1.07, -0.96), 2025: (202, 3.52, 0.23, 0.12), 2026: (172, -1.16, 0.43, 0.11)}, 'early': 4.9, 'days': 6.6, 'sd': 0.059, '24-26 80%': [[-0.72, 0.41], [-0.86, 0.36]]} [(26.8, 'sd'), (9.0, 'd99'), (8.0, 'dd60'), (7.0, 'atr'), (6.1, 'btc30'), (5.3, 'v3')]
+look2026_fair4 MONEY {'n': 1378, 'net': -2.2, 'med': -5.74, 'won': 0.27, 'vs all': (-0.58, [-0.99, -0.17]), 'vs same vol': (-0.8, [-1.26, -0.35]), 'no 1% best': (-1.15, -1.37), '2020-23': (-1.03, -1.26), '2024-26': (-0.0, -0.2), 'years vol': {2020: (208, -4.54, -0.97, -1.36), 2021: (174, -5.23, -1.31, -1.68), 2022: (189, -4.21, -1.33, -1.16), 2023: (208, 0.61, -0.59, -0.92), 2024: (164, -1.37, 0.38, 0.15), 2025: (245, -0.52, 0.18, 0.1), 2026: (190, -0.8, -0.57, -0.89)}, 'early': 5.2, 'days': 7.0, 'sd': 0.058, '24-26 80%': [[-0.45, 0.43], [-0.7, 0.27]]} [(23.9, 'sd'), (9.1, 'btc30'), (8.6, 'd99'), (7.0, 'age'), (6.6, 'v3'), (5.5, 'atr')]
+
+## Code 1 (run from trader/)
+import sys;sys.path.insert(0,'.')
+import numpy as np, trend_picker as T
+from catboost import CatBoostClassifier, CatBoostRegressor
+P=T.P; D=T.load("look2026"); n=len(D["net"]); t=T.ms(T.START)+np.arange(n,dtype=np.int64)*P.BAR_MS
+v=np.clip(D["net"],-30,30); have=np.isfinite(v); mon=v-(np.where(have,v,0).sum(1)/np.maximum(have.sum(1),1))[:,None]
+Y={"START":D["early"],"MONEY":mon}
+bar=lambda d:int((T.ms(d)-T.ms(T.START))//P.BAR_MS)
+def model(arm,cut,since=None):
+    k=np.isfinite(Y[arm])&((t<cut)&(t>=(since or 0))&(np.arange(n)%3==0))[:,None]
+    m=(CatBoostClassifier if arm=="START" else CatBoostRegressor)(iterations=300,depth=4,learning_rate=.05,random_seed=42,verbose=0,allow_writing_files=False,thread_count=6)
+    return m.fit(D["X"][k],Y[arm][k].astype(int) if arm=="START" else Y[arm][k])
+def sc(m,arm,a,b):
+    g=have[a:b]; S=np.full(g.shape,np.nan); S[g]=m.predict_proba(D["X"][a:b][g])[:,1] if arm=="START" else m.predict(D["X"][a:b][g]); return S
+END=bar("2026-12-18")
+def run(arm,step,window=None):
+    out=[]; q=np.arange(np.datetime64("2020-01"),np.datetime64("2027-01"),step)
+    for x in q:
+        a,b=bar(str(x)+"-01"),min(bar(str(x+step)+"-01"),END); A=a-90*6
+        cut=T.ms(str(x)+"-01")-120*T.DAY
+        S=sc(model(arm,cut,cut-window*T.DAY if window else None),arm,A,b)
+        stop=np.where(D["stop"][A:b]>=0,D["stop"][A:b]-A,-1)
+        out+=[(j+A,c) for j,c in T.pick(S,T.floors(S),stop)]
+    return out
+def show(name,pk):
+    j,c=np.array(pk).T; mo=t[j].astype("datetime64[ms]").astype("datetime64[M]").astype(int); y=mo//12+1970
+    d=T.against(D["net"],pk); e=T.against(D["early"],pk)*100; net=D["net"][j,c]; z=T.draws(d,mo)
+    print(f"{name:26s} n {len(j)} net {net.mean():.2f} money {np.nanmean(d):+.2f} {np.percentile(z,[10,90]).round(2)} p {(z>0).mean():.2f} early {100*np.nanmean(D['early'][j,c]):.1f} ({np.nanmean(e):+.1f})",{int(u):round(float(np.nanmean(d[y==u])),2) for u in np.unique(y)},flush=True)
+    return j,c,d,mo
+R={}
+for arm in("START","MONEY"):
+    R[arm,"quarterly"]=show(arm+" half-yearly",run(arm,6))
+for arm in():
+    for name,step,w in(("yearly",12,None),("quarterly",3,None),("monthly",1,None),("quarterly 2y window",3,730)):
+        R[arm,name]=show(arm+" "+name,run(arm,step,w))
+# a learner that follows the arm with the best resolved advantage of the last 180 days (full information, no exploration needed)
+for look in(90,180,365):
+    A=[R["START","quarterly"],R["MONEY","quarterly"]]; pk=[]
+    for m in range((2020-1970)*12+6,(2026-1970)*12+12):
+        s=T.ms(str(np.datetime64(m,"M"))+"-01"); b=int((s-T.ms(T.START))//P.BAR_MS); v=[]
+        for j,c,d,mo in A:
+            k=(t[j]>=s-look*T.DAY)&(D["stop"][j,c]<b); v.append(np.nanmean(d[k]) if k.sum()>=5 else -99)
+        j,c,d,mo=A[int(np.argmax(v))]; pk+=[(int(x),int(y)) for x,y in zip(j[mo==m],c[mo==m])]
+    show(f"learner, last {look} days",pk)
+
+## Code 2
+import sys;sys.path.insert(0,'.')
+import numpy as np, trend_picker as T
+P=T.P; Y0=range(2020,2027)
+def run(w,arm):
+    D=T.load(w); n=len(D["net"]); t=T.ms(T.START)+np.arange(n,dtype=np.int64)*P.BAR_MS; pk=[]
+    for y,a,S,imp in T.scores(D,arm,Y0):
+        stop=np.where(D["stop"][a:a+len(S)]>=0,D["stop"][a:a+len(S)]-a,-1)
+        pk+=[(j+a,c) for j,c in T.pick(S,T.floors(S),stop)]
+    j,c=np.array(pk).T; mo=t[j].astype("datetime64[ms]").astype("datetime64[M]").astype(int); yr=mo//12+1970
+    net=D["net"][j,c]; d=T.against(D["net"],pk); sd=D["X"][:,:,T.OWN.index("sd")]; v=np.full(len(j),np.nan)
+    for k,(a,b) in enumerate(pk):
+        q=np.flatnonzero(np.isfinite(D["net"][a])&np.isfinite(sd[a])&(np.arange(sd.shape[1])!=b)); q=q[np.argsort(np.abs(sd[a,q]-sd[a,b]))[:10]]; v[k]=net[k]-D["net"][a,q].mean()
+    o=np.sort(d)[::-1]; u=np.sort(v)[::-1]
+    f=lambda x:(round(float(np.nanmean(x)),2),np.percentile(T.draws(x,mo),[10,90]).round(2).tolist())
+    r={"n":len(j),"net":round(float(net.mean()),2),"med":round(float(np.median(net)),2),"won":round(float((net>0).mean()),2),"vs all":f(d),"vs same vol":f(v),"no 1% best":(round(float(o[len(o)//100+1:].mean()),2),round(float(u[len(u)//100+1:].mean()),2)),
+     "2020-23":(round(float(d[yr<2024].mean()),2),round(float(v[yr<2024].mean()),2)),"2024-26":(f(d[yr>=2024]) if 0 else round(float(d[yr>=2024].mean()),2),round(float(v[yr>=2024].mean()),2)),
+     "years vol":{int(y):(int((yr==y).sum()),round(float(net[yr==y].mean()),2),round(float(d[yr==y].mean()),2),round(float(v[yr==y].mean()),2)) for y in np.unique(yr)},
+     "early":round(100*float(np.nanmean(D["early"][j,c])),1),"days":round(float((D["stop"][j,c]-j-1).mean()/6),1),"sd":round(float(np.nanmean(sd[j,c])),3)}
+    k=yr>=2024; r["24-26 80%"]=[np.percentile(T.draws(x[k],mo[k]),[10,90]).round(2).tolist() for x in(d,v)]
+    print(w,arm,r,imp,flush=True)
+    if w=="look2026": np.save(sys.argv[1],np.c_[j,c])
+if __name__=="__main__":
+    for w in ["look2026"]+[f"look2026_fair{i}" for i in range(5)]: run(w,"MONEY")

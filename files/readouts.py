@@ -281,6 +281,61 @@ def readout_crash_alert(r: dict, ctx: dict) -> dict:
     return out
 
 
+def _mean80(v: list, groups: list) -> list:
+    """80% interval of the mean, whole groups (weeks) drawn at random."""
+    import random
+    rnd, by = random.Random(1227), collections.defaultdict(list)
+    for x, g in zip(v, groups):
+        by[g].append(x)
+    by = list(by.values())
+    z = []
+    for _ in range(4000):
+        q = [x for g in rnd.choices(by, k=len(by)) for x in g]
+        z.append(sum(q) / len(q))
+    z.sort()
+    return [round(z[400], 3), round(z[3599], 3)]
+
+
+def readout_trend_signals(r: dict, ctx: dict) -> dict:
+    """Finished trial trend signals: net a trade and net minus an equal purchase of all coins (trend-signals-1227-spec.md)."""
+    ev = scan_events(r["window_from"], {"trend_signal_sell"})
+    k = [e for e in ev if e.get("market") is not None and e["market"] == e["market"]]
+    out = {"days": len(ctx["days"]), "sold": len(ev), "_n_trades": len(k), "_verdict": "INCONCLUSIVE"}
+    if len(k) >= 2:
+        net, gap, week = [e["net"] for e in k], [e["net"] - e["market"] for e in k], [e["buy_ms"] // (7 * 86_400_000) for e in k]
+        out.update(net=round(sum(net) / len(net), 3), won=sum(x > 0 for x in net), gap=round(sum(gap) / len(gap), 3), gap80=_mean80(gap, week))
+        out["_verdict"] = ("KEEP" if out["gap80"][0] > 0 and out["net"] > 0 else
+                           "ROLLBACK_SUGGESTED" if out["gap80"][1] < 0 or out["net"] < r["criteria"]["net_floor"] else "INCONCLUSIVE")
+    return out
+
+
+def readout_impulse_15m(r: dict, ctx: dict) -> dict:
+    """What the switched-off impulse 15m would have done: 24 h from the next 4h open against all coins of the list."""
+    import numpy as np
+    import trend_signals as TS
+    H4, seen, k = 4 * 3_600_000, {}, []
+    for e in scan_events(r["window_from"], {"impulse_15m_shadow"}):
+        if e["bar_ts"] - seen.get(e["sym"], 0) >= 86_400_000:          # one trade a day and coin, as with an open position
+            seen[e["sym"]] = e["bar_ts"]
+            k.append((e["sym"], (e["bar_ts"] + 900_000 + H4 - 1) // H4 * H4))
+    px = {}
+    for f in (TS.FOLDER / "bars").glob("*USDT.npz"):
+        with np.load(f) as z:
+            px[f.stem] = dict(zip(z["t"][-3000:].tolist(), z["o"][-3000:].tolist()))
+    ret = lambda s, t: 100 * (px[s][t + 6 * H4] / px[s][t] - 1) if t in px.get(s, {}) and t + 6 * H4 in px[s] else None
+    gap, week = [], []
+    for s, t in k:
+        a, rest = ret(s, t), [x for x in (ret(c, t) for c in px) if x is not None]
+        if a is not None and len(rest) >= 20:
+            gap.append(a - sum(rest) / len(rest))
+            week.append(t // (7 * 86_400_000))
+    out = {"days": len(ctx["days"]), "candidates": len(k), "_n_trades": len(gap), "_verdict": "INCONCLUSIVE"}
+    if len(gap) >= 2:
+        out.update(gap=round(sum(gap) / len(gap), 3), gap80=_mean80(gap, week))
+        out["_verdict"] = "KEEP" if out["gap80"][1] < 0 else "ROLLBACK_SUGGESTED" if out["gap80"][0] > 0 else "INCONCLUSIVE"
+    return out
+
+
 def readout_delegated(r: dict, ctx: dict) -> dict:
     out = {"days": len(ctx["days"]), "scheduled_task": r.get("scheduled_task")}
     if r["id"] == "LEADER-POSITIONING":
@@ -1208,6 +1263,8 @@ def readout_leader_floor(r: dict, ctx: dict) -> dict:
 
 FNS = {"readout_corr_cap3": readout_corr_cap3,
        "readout_crash_alert": readout_crash_alert,
+       "readout_trend_signals": readout_trend_signals,
+       "readout_impulse_15m": readout_impulse_15m,
        "readout_leader_floor": readout_leader_floor,
        "readout_weak_exit_shadow": readout_weak_exit_shadow,
        "readout_leader_positioning_oi": readout_leader_positioning_oi,

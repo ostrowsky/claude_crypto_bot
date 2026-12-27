@@ -40,6 +40,7 @@ import botlog
 import poll_heartbeat
 import leader_alert
 import crash_alert
+import trend_signals
 import leader_exit
 import critic_dataset
 import ml_dataset
@@ -5469,6 +5470,12 @@ async def _poll_coin(
                     botlog.log_corr_cap_relaxed(sym, tf, float(c[i]), int(_cg_result.cluster_size),
                                                 float(_cg_result.max_rho), str(_cg_result.peer_sym))
 
+            if preview_mode == "impulse" and tf == "15m" and not getattr(config, "IMPULSE_15M_ENABLED", True):
+                # OFF by operator 2026-12-27 (trend-signals-1227-spec.md); before the
+                # portfolio check, so that it never pushes another position out
+                botlog.log_impulse_15m_shadow(sym, int(data["t"][i]), float(c[i]))
+                return
+
             port_ok, port_reason = _check_portfolio_limits(
                 sym,
                 state,
@@ -6028,6 +6035,7 @@ async def _poll_coin(
                 f"⚙️ Стоп: ATR×`{trail_k}`  |  Лимит: `{max_hold}` баров"
                 f"{catchup_note}{_enh_note}\n\n"
                 f"🎯 Буду проверять прогноз: {pos.prediction_summary()}"
+                f"{trend_signals.ordinary_note()}"
             )
             # ФИКС: если send() бросит исключение (Telegram недоступен, rate-limit и т.п.),
             # позиция уже сохранена. Флаг buy_notified=False гарантирует, что
@@ -6991,6 +6999,23 @@ async def monitoring_loop(state: MonitorState, send: SendFn) -> None:
                             except Exception as _ca_err:
                                 log.warning("crash alert failed: %s", _ca_err)
                         state.__dict__["crash_alert_task"] = asyncio.create_task(_run_crash_alert())
+
+                # ── Trial signals of multi-day trends (2026-12-27) ──────────
+                # Once per closed 4h bar, a minute after it, in a separate
+                # process. Opens no position. trend-signals-1227-spec.md
+                if trend_signals.enabled():
+                    _ts_bar = (int(time.time() * 1000) - 60_000) // (4 * 3600 * 1000)
+                    _ts_task = state.__dict__.get("trend_signals_task")
+                    if (state.__dict__.get("trend_signals_bar") != _ts_bar
+                            and (_ts_task is None or _ts_task.done())):
+                        state.__dict__["trend_signals_bar"] = _ts_bar
+
+                        async def _run_trend_signals() -> None:
+                            try:
+                                await trend_signals.run_once(send)
+                            except Exception as _ts_err:
+                                log.warning("trend signals failed: %s", _ts_err)
+                        state.__dict__["trend_signals_task"] = asyncio.create_task(_run_trend_signals())
 
                 # Heartbeat каждые ~10 минут (600с / POLL_SEC итераций)
                 _heartbeat_counter += 1
