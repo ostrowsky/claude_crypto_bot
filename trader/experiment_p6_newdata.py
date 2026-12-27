@@ -39,8 +39,8 @@ def own_pairs() -> list:
     return sorted(s for s in names if ordinary(s, bases))
 
 
-def own_bars(sym: str) -> dict:
-    """4h bars of both 15m stores; q = close x base volume, an approximation of the quote turnover."""
+def raw15(sym: str) -> dict:
+    """15m bars of both stores, t o h l c v; empty dict without data."""
     parts = []
     for d in STORES:
         f = DATA / d / f"{sym}_15m.npz"
@@ -51,8 +51,15 @@ def own_bars(sym: str) -> dict:
             if k.any():
                 parts.append({a: v[k] for a, v in x.items()})
     if not parts:
+        return {}
+    return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
+
+
+def own_bars(sym: str) -> dict:
+    """4h bars of both 15m stores; q = close x base volume, an approximation of the quote turnover."""
+    x = raw15(sym)
+    if not x:
         return {"t": np.zeros(0, np.int64)}
-    x = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
     return P.to_4h(x["t"], x["o"], x["h"], x["l"], x["c"], x["c"] * x["v"])
 
 
