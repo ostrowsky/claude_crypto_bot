@@ -86,10 +86,10 @@ def study() -> dict:
     return r
 
 
-def measure(S: list, rises: int, gone, g, last: str = PX.LAST) -> dict:
+def measure(S: list, rises: int, gone, g, last: str = PX.LAST, first: str = PX.FROM) -> dict:
     """Quality and reach of the signals that are kept against those that are removed; g = groups 1..5 for the table."""
     watch = set(PX.Y.coins())
-    L = leaders(store(PX.FROM, last), watch)
+    L = leaders(store(first, last), watch)
     day = [str(np.datetime64(int(s["t"]), "ms"))[:10] for s in S]
     lead = np.array([f"{d} {s['coin']}" if (d, s["coin"]) in L else "" for d, s in zip(day, S)], object)
     early_lead = np.array([x if x and s["price"] <= 1.025 * L[(d, s["coin"])] else "" for x, d, s in zip(lead, day, S)], object)
@@ -107,7 +107,7 @@ def measure(S: list, rises: int, gone, g, last: str = PX.LAST) -> dict:
 
     r = {"signals": len(S), "removed": int(gone.sum()), "months": n, "money_exit_b": gap(money, gone, month), "net_bot_exit": gap(net, gone, month), "early_trend_pct": gap(100 * early, gone, month), "leader_pct": gap(100. * (lead != ""), gone, month), "early_leader_pct": gap(100. * (early_lead != ""), gone, month),
          "trends_total": rises, "leaders_total": len(L), "trends_early": lost(trend), "leaders_any": lost(lead), "leaders_early": lost(early_lead),
-         "by_fifth": {k: {"signals": int((g == k).sum()), "early_trend": round(100 * float(np.nanmean(early[g == k])), 1), "leader": round(100 * float((lead[g == k] != "").mean()), 1), "early_leader": round(100 * float((early_lead[g == k] != "").mean()), 1)} for k in range(1, 6)}}
+         "by_fifth": {k: {"signals": int((g == k).sum()), "early_trend": round(100 * float(np.nanmean(early[g == k])), 1), "leader": round(100 * float((lead[g == k] != "").mean()), 1), "early_leader": round(100 * float((early_lead[g == k] != "").mean()), 1)} for k in range(1, 6) if (g == k).any()}}
     r |= {"p_money": r["money_exit_b"]["p"], "early_kept": r["early_trend_pct"]["kept"], "early_all": 100 * float(np.nanmean(early)), "leaders_lost": r["leaders_early"]["lost"], "leaders_lost_random": r["leaders_early"]["lost_random_10_50_90"][1]}
     return r
 

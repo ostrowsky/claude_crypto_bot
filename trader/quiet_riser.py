@@ -165,7 +165,7 @@ def signals() -> tuple:
     T, Y = X.T, X.Y
     ms = lambda d: int(d.timestamp() * 1000)                       # noqa: E731
     tr, _ = R.load_events(X.FROM, path=E.DATA.parents[1] / "files" / "bot_events.jsonl")
-    N = [(x["sym"], ms(x["ts"]), x["price"], ms(x["exit_ts"]), x["exit_price"]) for x in tr if x["price"] and x["exit_price"] and ms(x["ts"]) < T.ms(X.LAST)]
+    N = [(x["sym"], ms(x["ts"]), x["price"], ms(x["exit_ts"]), x["exit_price"], f"{x['mode']} {x['tf']}") for x in tr if x["price"] and x["exit_price"] and ms(x["ts"]) < T.ms(X.LAST)]
     up = lambda t: -(-t // P.BAR_MS) * P.BAR_MS                    # noqa: E731
     want, watch = sorted({up(x[1]) for x in N}), Y.coins()
     with Pool(5) as p:
@@ -175,7 +175,7 @@ def signals() -> tuple:
     for t in want:
         v = [Z[s][3][t] for s in watch if s in Z and t in Z[s][3]]
         mean[t] = np.mean([100 * (q[1] / q[2] * P.KEEP - 1) for q in v]) if len(v) >= MIN_COINS else np.nan
-    for s, t, a, _, b in N:
+    for s, t, a, _, b, kind in N:
         f = t // P.BAR_MS * P.BAR_MS
         ret = {c: O[c][f] / O[c][f - DAY] - 1 for c in set(watch) | {s} if c in O and f in O[c] and f - DAY in O[c]}
         if s not in ret or len(ret) < MIN_COINS or up(t) not in Z[s][3]:
@@ -183,7 +183,7 @@ def signals() -> tuple:
         g = 1 + min(4, int(5 * sum(v < ret[s] for c, v in ret.items() if c != s) / len(ret)))
         q = Z[s][3][up(t)]
         rise = next((f"{s} {x}" for x, y in Z[s][4] if x <= up(t) <= y), "") if q[3] == 1 else ""
-        rows.append({"coin": s, "t": t, "price": a, "fifth": g, "net": 100 * (b / a * P.KEEP - 1), "money": 100 * (q[1] / q[2] * P.KEEP - 1) - mean[up(t)], "early": q[3], "rise": rise})
+        rows.append({"coin": s, "t": t, "price": a, "fifth": g, "net": 100 * (b / a * P.KEEP - 1), "money": 100 * (q[1] / q[2] * P.KEEP - 1) - mean[up(t)], "early": q[3], "rise": rise, "kind": kind})
     return rows, sum(len(Z[s][4]) for s in watch if s in Z)
 
 
