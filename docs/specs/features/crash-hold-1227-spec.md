@@ -1,6 +1,6 @@
 # Buying after a market-wide crash and holding to the end of the rise (2026-12-27)
 
-- **Status:** done 2026-12-27: HOLD_WORTH by the written rule, but the gain of holding is all 2021; the 24 h rule with the most fallen third is the better candidate. 2024-25 not opened for it. Offline research in `trader/crash_hold.py`; no order, nothing in the bot or in CAP-SHADOW changes. **Operator, 2026-12-27:** «Да, проверить» (hold to the end of the trend after a crash, and which coins recover better).
+- **Status:** done 2026-12-27: HOLD_WORTH by the written rule, but the gain of holding is all 2021; the 24 h rule with the most fallen third is the better candidate. The look at 2024-25 (section 8): SIGNAL passed, THIRD passed only by one event. Offline research in `trader/crash_hold.py`; no order, nothing in the bot or in CAP-SHADOW changes. **Operator, 2026-12-27:** «Да, проверить» (hold to the end of the trend after a crash, and which coins recover better).
 - **Level:** trial, 80%; no limit on the number of signals, one crash = one event. **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13.
 - **Disclosed:** the crash rule was picked among 8 on 2018-22 and seen on 2023-25 and 2026, always with a fixed 24 h or 72 h hold: 24 h +3.57% an event, **72 h only +2.05%, and -5.41% in 2022**. So a longer hold starts with evidence against it. A pass here is a reason for the next check, not a proof.
 - Before writing this only the number of crashes on aligned 4h closes was counted (8 in 2020-23), no outcome; that is why the frozen 15m rule is used.
@@ -63,3 +63,30 @@ The most fallen third with the 24 h exit: net **+5.09% [+3.25, +6.93], 75% of th
 - **THIRD passes** if the third minus the whole basket is > 0 in 80% of draws. If only SIGNAL passes, the basket is taken, not the third.
 - Fewer than 8 events -> TOO_FEW. Beside it, without any decision: exit B, every event.
 - **Power:** about 14 events in fewer months, so a pass is a permission for trial messages, not a proof; live money is a different gate.
+
+### 2026-12-27 - result of the look (`CRASH_HOLD_LOOK.json`, code c501550): SIGNAL passed, THIRD passed on paper only
+14 events in 11 months (2024: 11, 2025: 3). % of an event after costs, 80% intervals.
+
+| | mean | 80% interval | p | median | won |
+|---|---|---|---|---|---|
+| most fallen third, 24 h | +8.60 | [+2.89, +15.14] | 0.998 | +1.5 | 64% |
+| whole basket, 24 h | +6.45 | [+3.02, +10.40] | 1.00 | +2.4 | 64% |
+| the third minus later purchases of the same coins (+0.09) | +8.51 | [+2.71, +15.03] | 0.996 | | |
+| the third minus the basket | +2.15 | [-0.28, +4.99] | 0.81 | | 7 of 14 |
+| basket with exit B (no decision) | +7.61 | [+2.55, +13.39] | 0.98 | | |
+
+- Without the best event (2025-10-10: the third +72%, the basket +42%): the third +3.69, the basket +3.70. Cost of 1.0% instead of 0.30%: +7.83. **All conditions of SIGNAL hold.**
+- **The third beats the basket only because of 2025-10-10; without it the difference is -0.01 pp.** THIRD passes its written rule, but the choice of coins is not supported. The simpler whole basket is taken.
+- **Practical checks (exploratory, after the look), whole basket of the bot's 93 coins, 24 h after the purchase:**
+
+| purchase after the message | 2020-23, 55 events | 2024-25, 14 events | 2024-25 without the best |
+|---|---|---|---|
+| at once | +3.47 [+2.15, +4.78] | +5.84 [+2.71, +9.51] | +3.37 |
+| 15 min | +2.82 | +3.52 [+2.17, +4.85] | +2.64 |
+| 60 min | +2.39 [+1.37, +3.36] | +3.34 [+1.66, +5.12] | +2.39 |
+| 120 min | +2.02 | +2.20 | +1.40 (p 0.76) |
+
+- On the way the basket falls 8-9% below the purchase on average (mean of the coins' lowest prices); the worst events ended at -22% (2020-23) and -4..-11% (2024-25).
+- **Limits:** the basket for 2023-25 was known before, so only the control, the 93 coins and the delay are new; 14 events; a rebound of a day, not a multi-day trend; at a price of panic real fills are worse. The strict money level is a different gate: CAP-SHADOW goes on.
+- The live record had two defects, repaired the same day (`cap-shadow-1104-spec.md`): its first live event of 2026-12-04 is +0.13%, not -50%.
+- **Next (operator's decision):** a message of the bot marked "trial" at a market-wide crash.

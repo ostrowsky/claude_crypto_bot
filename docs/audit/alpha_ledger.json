@@ -1,7 +1,7 @@
 {
  "spec": "protocol-fixes-1105-spec.md P6",
  "rule": "Every look at a held-out window (2026-01-01.. for the trader; 2018-2022 for BH19; the July-October 2026 half of the bot's entries) is listed here with its alpha before or with its result. A test (trader/test_protocol_fixes.py) checks that every trader/runtime/experiments/*_OPENED* marker is listed. Program-wide reading: with N looks, a single accept is credible at alpha 0.05/N.",
- "updated": "2026-12-25",
+ "updated": "2026-12-27",
  "looks": [
   {
    "id": "E1-P1",
@@ -370,6 +370,14 @@
    "alpha": 0.2,
    "marker": "OUTSIDE_FRESH.json",
    "outcome": "NOT_CONFIRMED, money +0.15 pp [-0.89, 1.20], early -3.7 pp"
+  },
+  {
+   "id": "CRASH-REBOUND",
+   "window": "spot top-100 2024-01-01..2025-12-31 (the basket was seen on 2023-25 before; the most fallen third is new)",
+   "date": "2026-12-27",
+   "alpha": 0.2,
+   "marker": "CRASH_HOLD_LOOK.json",
+   "outcome": "TRIAL level passed: third +8.60% [2.89, 15.14], basket +6.45% [3.02, 10.40], 14 events; third minus basket carried by one event"
   }
  ]
 }
