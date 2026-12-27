@@ -1,0 +1,145 @@
+{
+ "spec": "bot-signals-patient-exit-1227-spec.md",
+ "result": {
+  "signals": 7072,
+  "usable": 7072,
+  "patient_trades": 2140,
+  "net": -1.657243194847853,
+  "net_80": [
+   -3.648,
+   0.331
+  ],
+  "p_net": 0.13735,
+  "median": -5.725874866413538,
+  "won": 26.355140186915886,
+  "net_without_best_2pct": -2.7999775411047523,
+  "days_held": 7.03880339758567,
+  "open_at_the_end": 38,
+  "current_same_trades": -0.4021367666593163,
+  "current_all_trades": -0.4396863899766831,
+  "patient_minus_current": -1.2551064281885365,
+  "patient_minus_current_80": [
+   -3.237,
+   0.706
+  ],
+  "at_open": -1.6794252328130688,
+  "ordinary": -1.1844853225478125,
+  "money": -0.4949399102652558,
+  "money_80": [
+   -0.726,
+   -0.28
+  ],
+  "p_money": 0.00115,
+  "months": {
+   "3": {
+    "trades": 233,
+    "net": -1.47,
+    "current": -0.63,
+    "money": -0.24
+   },
+   "4": {
+    "trades": 191,
+    "net": 3.74,
+    "current": -0.03,
+    "money": -1.82
+   },
+   "5": {
+    "trades": 251,
+    "net": -3.83,
+    "current": -0.18,
+    "money": -0.24
+   },
+   "6": {
+    "trades": 223,
+    "net": -3.04,
+    "current": -0.6,
+    "money": -0.38
+   },
+   "7": {
+    "trades": 141,
+    "net": -3.5,
+    "current": -0.63,
+    "money": -1.17
+   },
+   "8": {
+    "trades": 237,
+    "net": 1.77,
+    "current": -0.44,
+    "money": -0.77
+   },
+   "9": {
+    "trades": 261,
+    "net": 6.35,
+    "current": -0.41,
+    "money": 0.17
+   },
+   "10": {
+    "trades": 221,
+    "net": -7.22,
+    "current": -0.47,
+    "money": -0.51
+   },
+   "11": {
+    "trades": 234,
+    "net": -8.79,
+    "current": -0.41,
+    "money": -0.71
+   },
+   "12": {
+    "trades": 148,
+    "net": -1.42,
+    "current": -0.21,
+    "money": 0.48
+   }
+  },
+  "growth": 0.39962433835155803,
+  "growth_current": 0.21659433270425146,
+  "p_book": 0.85195,
+  "fall": 69.11704538476984,
+  "fall_current": 78.56654872891448,
+  "book_trades": 766,
+  "book_trades_current": 6997,
+  "invested": 0.871592430224814,
+  "invested_current": 0.16959322713549996,
+  "basket_patient_share": 0.7644788643810518,
+  "basket_current_share": 0.9652767055385683,
+  "basket_full": 0.7214721863851381,
+  "basket_fall_patient_share": 49.935500471806805,
+  "random_books_10_50_90": [
+   0.4683289492537996,
+   0.5336124664645927,
+   0.5999830428488044
+  ],
+  "random_fall_median": 57.93329475465677,
+  "rank_random": 0.0,
+  "rise_kept_pct": {
+   "current": 26.219849849561335,
+   "patient": 69.96253903405314
+  },
+  "rises": 553,
+  "early": 10.908193484698913,
+  "early_ordinary": 8.761852851688209,
+  "answers": {
+   "EXIT": false,
+   "SIGNAL": false
+  }
+ },
+ "provenance": {
+  "code": {
+   "head": "519c676bfd2f67c318a08b6b242793419e29bf61",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "5adbfcf3de189ee1",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-27T00:28:50.125073+00:00"
+ }
+}

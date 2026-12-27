@@ -53,6 +53,13 @@ class T(unittest.TestCase):
         self.assertEqual(X.kept(lg, 0, 5, [(6, 9)]), 0.)
         self.assertAlmostEqual(X.kept(lg, 0, 10, [(0, 5), (5, 10)]), 1.)
 
+    def test_rise_before_the_purchase_is_not_counted(self):
+        """A trade bought inside a bar must not get the part of that bar before the purchase."""
+        lg = np.log(np.linspace(1, 2, 11))
+        half = float(lg[3] + lg[4]) / 2
+        self.assertAlmostEqual(X.kept(lg, 0, 10, [(3, 4, half, float(lg[4]))]), float(lg[4] - half) / float(lg[10]))
+        self.assertAlmostEqual(X.kept(lg, 5, 10, [(3, 10, 0., float(lg[10]))]), 1.)
+
     def test_answers_need_every_condition(self):
         r = {"net": .1, "p_book": .8, "fall": 50., "fall_current": 41., "p_money": .8, "rank_random": .8}
         self.assertEqual(X.answers(r), {"EXIT": True, "SIGNAL": True})

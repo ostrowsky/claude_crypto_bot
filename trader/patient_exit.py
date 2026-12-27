@@ -68,8 +68,13 @@ def book(trades: list, grid, px: dict, slots: int = SLOTS):
 
 
 def kept(lg, a: int, b: int, holds: list) -> float:
-    """Share of the log gain of the rise a..b earned while in position; holds are (bar in, bar out) without overlap."""
-    s = sum(float(lg[min(y, b)] - lg[max(x, a)]) for x, y in holds if min(y, b) > max(x, a))
+    """Share of the log gain of the rise a..b earned while in position; holds are (bar in, bar out[, log price in, log price out])
+    without overlap; a purchase or a sale inside a..b counts at its own price."""
+    s = 0.
+    for x, y, *q in holds:
+        p, r = q or (lg[x], lg[y])
+        if y >= a and x <= b and (x, y) != (b, b):
+            s += float((r if y < b else lg[b]) - (p if x >= a else lg[a]))
     return s / float(lg[b] - lg[a])
 
 
@@ -188,7 +193,7 @@ def study() -> dict:
     for name, tl in (("current", [use[i] for i in one_a_coin([x[0] for x in use], [x[1] for x in use], [x[3] for x in use])]), ("patient", [pat[i] for i in K])):
         h, num, den = {}, 0., 0.
         for x in tl:
-            h.setdefault(x[0], []).append((ix(x[1]), ix(x[3])))
+            h.setdefault(x[0], []).append((ix(x[1]), ix(x[3]), np.log(x[2]), np.log(x[4])))
         for s in watch:
             if s not in Z:
                 continue

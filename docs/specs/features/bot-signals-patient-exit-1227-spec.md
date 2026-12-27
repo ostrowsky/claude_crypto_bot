@@ -29,3 +29,5 @@ Reported beside it: months, median, share of winners, without the best 2% of tra
 The first bar is never before the signal; later signals of a held coin are skipped; the book pays for each position once, keeps the money when prices stand still minus costs, never exceeds the slots; the kept share of a rise is 1 for a full hold and 0 outside; answers need every condition.
 
 ## 6. Log
+### 2026-12-27 — a reporting line was wrong, found after the first run
+The kept share of a rise gave a trade the whole 4h bar in which it was bought, with the jump before the purchase (26% for the bot). Reproduced by a test, fixed: a purchase or a sale counts at its own price. No condition of section 4 uses it.
