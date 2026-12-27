@@ -1603,6 +1603,13 @@ MONEY had been dropped on defective shuffled histories: 2020-26 +1.29 pp [+0.74,
 `IMPULSE_15M_ENABLED = False`: candidates go to `impulse_15m_shadow`. Ordinary purchase messages carry the line "observation". Readouts TREND-SIGNALS (2027-06-27), IMPULSE-15M-OFF (2027-03-27).
 Rollback: the two flags + restart. Spec: `docs/specs/features/trend-signals-1227-spec.md`.
 
+### Ordinary purchase and sale messages off (2026-12-27, operator)
+
+`ORDINARY_TRADE_MESSAGES_ENABLED = False` (`files/trade_messages.py`): messages of `_poll_coin` are not sent. Entries, exits, events and learning are unchanged,
+so entries in `bot_events.jsonl` and the North Star now describe the rules, not what the reader sees. A position whose purchase was sent still gets its sale (`announced`).
+Reason: -0.44% a trade in 2026-03..12, no better than ordinary coins; cost: no messages about day leaders from these signals (551, 154 early). Still sent: trend signals, crash, leader of the day, reports.
+Rollback: True + restart. Spec: `docs/specs/features/ordinary-messages-off-1227-spec.md`.
+
 ### Trial message at a market-wide crash (2026-12-27, operator)
 
 `files/crash_alert.py`, `CRASH_ALERT_ENABLED = True`: when at least half of the watchlist (>= 50 coins with data) lost 10% (log) in 4 h at a
@@ -1946,6 +1953,7 @@ MODE_RANGE_QUALITY_GUARD_ENABLED = False      # OFF by operator 2026-10-01; shad
 MODEL_HEALTH_ENABLED = True                   # morning-report model health: own-target AUC, input PSI, run manifests (2026-10-05, model-health-1005-spec.md)
 ML_PROMOTION_MATCHED_ADMISSION_ENABLED = False  # SHADOW: ML promotion + live floor at the incumbent's admitted share (2026-10-09, ml-admission-match-1009-spec.md)
 RSI_DIV_HOLD_SHADOW_ENABLED = True            # SHADOW: logs weak_exit_shadow when a 15m RSI-divergence exit has >= +0.5% (readout WEAK-HOLD-SHADOW 11-30, weak-exit-shadow-1020-spec.md)
+ORDINARY_TRADE_MESSAGES_ENABLED = False       # ordinary purchase / sale messages not sent, trades still logged (2026-12-27, ordinary-messages-off-1227-spec.md)
 TREND_SIGNALS_ARM = "START"                   # only this model sends trend signals; "" = choice by the last year (2026-12-27, trend-signals-1227-spec.md)
 TREND_SIGNALS_ENABLED = True                  # trial signals of multi-day trends with weekly learning, no position (2026-12-27, trend-signals-1227-spec.md)
 IMPULSE_15M_ENABLED = False                   # impulse on 15m off, logged as impulse_15m_shadow (2026-12-27, trend-signals-1227-spec.md)
