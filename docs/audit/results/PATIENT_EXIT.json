@@ -113,8 +113,8 @@
   "random_fall_median": 57.93329475465677,
   "rank_random": 0.0,
   "rise_kept_pct": {
-   "current": 26.219849849561335,
-   "patient": 69.96253903405314
+   "current": 5.837814674329137,
+   "patient": 63.944886157920315
   },
   "rises": 553,
   "early": 10.908193484698913,
@@ -126,7 +126,7 @@
  },
  "provenance": {
   "code": {
-   "head": "519c676bfd2f67c318a08b6b242793419e29bf61",
+   "head": "c4f2f7de96019574bc292ebb560779cbb1fb5a69",
    "dirty": false,
    "bot": {
     "files": {
@@ -140,6 +140,6 @@
     "dirty": false
    }
   },
-  "utc": "2026-12-27T00:28:50.125073+00:00"
+  "utc": "2026-12-27T00:30:07.327773+00:00"
  }
 }
