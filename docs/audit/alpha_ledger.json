@@ -378,6 +378,14 @@
    "alpha": 0.2,
    "marker": "CRASH_HOLD_LOOK.json",
    "outcome": "TRIAL level passed: third +8.60% [2.89, 15.14], basket +6.45% [3.02, 10.40], 14 events; third minus basket carried by one event"
+  },
+  {
+   "id": "COIN-MODEL",
+   "window": "the bot's 93 coins 2024-01-01..2025-12-31",
+   "date": "2026-12-27",
+   "alpha": 0.2,
+   "marker": "COIN_MODEL_LOOK.json",
+   "outcome": "NOT_PASSED: advantage +0.34 pp [0.07, 0.61] repeated, net -0.15% a week"
   }
  ]
 }

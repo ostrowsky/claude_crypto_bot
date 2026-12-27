@@ -1,6 +1,6 @@
 # A cascade "market regime -> its own model" (2026-12-27)
 
-- **Status:** done 2026-12-27: regimes do not help (B failed); the single model of coin choice is the candidate (A holds). 2024-25 not opened. Offline research in `trader/regime_cascade.py`; nothing in the bot changes. **Operator, 2026-12-27:** «ты можешь найти эффективные модели для различных режимов рынка? тогда каскад выглядел бы как классификатор текущего режима рынка и выбор подходящей для него модели».
+- **Status:** done 2026-12-27: regimes do not help (B failed); the single model chooses coins better than the average (A holds). Look at 2024-25: NOT_PASSED, the advantage repeated, the money did not (section 8). Offline research in `trader/regime_cascade.py`; nothing in the bot changes. **Operator, 2026-12-27:** «ты можешь найти эффективные модели для различных режимов рынка? тогда каскад выглядел бы как классификатор текущего режима рынка и выбор подходящей для него модели».
 - **Level:** trial, 80%. **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12.
 - **Known before, disclosed:** 2018-23 were used many times; the map of single features (`predictability-map-1227-spec.md`) found 5 weak places without regimes; WHEN to enter by breadth, volatility, spread and BTC (`market-open-1226-spec.md`) passed only thanks to 2021 and is not judged again. New here: whether the regime changes WHICH coins to take. 2024-26 are not opened.
 - One regime specialist already works: the crash rebound (`crash-hold-1227-spec.md`), live as a trial message.
@@ -64,3 +64,18 @@ A break of at most 3 days no longer starts a new series (the jump over a break g
 - TRIAL and PAYS -> a rating of the coins may be offered to the operator as a trial message. TRIAL without PAYS -> only as a note next to other signals. Not TRIAL -> closed for these features and years.
 - **Disclosed:** the choice "10 of the 93" was made on 2020-23, where it gave +0.49 and only +0.06 in 2023; at the size of 2023 the look will most likely fail. The list is today's, so its coins survived; the comparison is inside the same list. 2024-25 were used by other rules of this project (crash rebound, P6, trend picker), not by this model.
 - **Tests:** the look trains only before the judged year; nothing after its end is read; replaced share equals the hand value; a second look is refused.
+
+## 8. Result of the look (2026-12-27, code 5acb9eb, `COIN_MODEL_LOOK.json`): NOT_PASSED
+724 days, 87 coins of the list a day, best 10, 7 days, 80% intervals.
+
+| condition | value | |
+|---|---|---|
+| advantage over the day's coins | +0.34 pp [+0.07, +0.61], p 0.95 | holds |
+| above fair histories | 98% (typical fair history +0.02) | holds |
+| both years | 2024 +0.49, 2025 +0.19 | holds |
+| without the 5 best coins | +0.04 | holds, barely |
+| net after 0.30% | **-0.15% a week** [-1.61, +1.37]; 2024 +1.65, 2025 -1.98 | **fails** |
+
+- **The only failed condition is money.** All coins of the list gave -0.19% a week; an advantage of 0.34 does not cover that and the cost. The rule is not relaxed after the fact.
+- The ability to rank coins did repeat out of sample, about two thirds of its size on 2020-23, and is still shrinking. 59% of the coins are replaced every week; after the cost of the replaced ones +0.17 pp is left against a basket simply held.
+- It is a relative rating. It says which coins are less bad, not when to buy; days ahead of the average 51%. No message is offered. Closed as a purchase rule for these features and years.

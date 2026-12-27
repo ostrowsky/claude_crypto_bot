@@ -1,0 +1,103 @@
+{
+ "spec": "regime-cascade-1227-spec.md",
+ "days": 724,
+ "coins_a_day": 87.18508287292818,
+ "advantage": 0.3410469039911648,
+ "advantage_80": [
+  0.06950814076382583,
+  0.6146393415604614
+ ],
+ "p": 0.947,
+ "years": {
+  "2024": 0.48874821367553073,
+  "2025": 0.1900450063808912
+ },
+ "above_fair": 0.98,
+ "net": -0.1481502137607105,
+ "net_80": [
+  -1.613432774135748,
+  1.3698009262243482
+ ],
+ "net_years": {
+  "2024": 1.6468931452926232,
+  "2025": -1.9833062735750129
+ },
+ "all_coins": -0.18919711775187525,
+ "all_coins_years": {
+  "2024": 1.4581449316170927,
+  "2025": -1.873351279955904
+ },
+ "days_ahead": 0.5124309392265194,
+ "without_5_coins": 0.036079810092947806,
+ "best_coins": [
+  [
+   "UMAUSDT",
+   0.1259310730452075
+  ],
+  [
+   "CHZUSDT",
+   0.051663645945271966
+  ],
+  [
+   "ZRXUSDT",
+   0.04756355675203494
+  ],
+  [
+   "BNBUSDT",
+   0.045385026456931675
+  ],
+  [
+   "HBARUSDT",
+   0.034423791698770925
+  ]
+ ],
+ "worst_coins": [
+  [
+   "FLUXUSDT",
+   -0.025223268415442906
+  ],
+  [
+   "CELOUSDT",
+   -0.03282845057687171
+  ],
+  [
+   "ILVUSDT",
+   -0.03616106161589355
+  ],
+  [
+   "ZILUSDT",
+   -0.038338991432261625
+  ],
+  [
+   "EGLDUSDT",
+   -0.04798433264672847
+  ]
+ ],
+ "replaced": 0.5852161785216179,
+ "after_replacement": 0.16548205043467942,
+ "fair_10_50_90": [
+  -0.22713180375212397,
+  0.022806518273094763,
+  0.23332321376501106
+ ],
+ "TRIAL": false,
+ "PAYS": false,
+ "provenance": {
+  "code": {
+   "head": "5acb9eb4891fff7a4ce45ae3b997ff8c0458d80d",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "c16dec4c0a067eef",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-27T15:40:04.257983+00:00"
+ }
+}
