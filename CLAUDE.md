@@ -1583,6 +1583,12 @@ REFUTED: at 3/5/10 msg/day precision rises to 0.47/0.36/0.25 (vs 0.11) but early
 winner catches drop to 0-1 of 18 -- the precise scores already contain the answer
 (late). Spec: `docs/specs/features/valid-proposals-1001-spec.md`.
 
+### Trend models trained on every coin of the archive: no gain; START holds on unseen coins, MONEY does not (2026-12-27, `trend-wide-training-1227-spec.md`)
+
+Training on ~590 pairs incl. delisted instead of the bot's 93: START -0.19 pp a trade [-0.53, +0.14] (80%), MONEY -0.13 [-0.84, +0.60]: keep the present training. The present models on 493 coins outside the list, 2020-26, minus those coins at the same bar:
+START **+0.87 [+0.51, +1.24]**, delisted +0.79, still traded +0.93, 5 of 7 years, 2024-26 +0.30; it rests on rare large trades (-0.03 without the best 1%). MONEY **-0.34**, delisted -1.97, still traded +1.05, 2024-26 -2.05: its advantage on the 93 coins is largely survivorship.
+MONEY is no longer the best lead. CatBoost classifiers differ with the number of threads: fix it when comparing.
+
 ### Waiting 4-12 h and buying only if the price is higher: not adopted (2026-12-27, `docs/reports/2026-12-27-review-gpt-confirmation.md`)
 
 GPT's confirmation rule on our 93 coins, 2020-23, 8 h, minus all coins: P6 signals +0.45 pp [-0.07, +0.97], above 3 of 5 fair histories, the same at 4 and 12 h; ordinary coins -0.01; START signals: confirmed +0.88, refused +1.10.

@@ -1,0 +1,54 @@
+# Exploratory follow-up after the result (trend-wide-training-1227-spec.md, section 6)
+rows 10586 10586 X equal True early without net 0
+threads 4 [0.13350926 0.05733909 0.10424844]
+threads 4 [0.13350926 0.05733909 0.10424844]
+threads 6 [0.09433391 0.06311926 0.09624902]
+threads 6 [0.09433391 0.06311926 0.09624902]
+max diff 4/4 0.0 6/6 0.0 4/6 0.27885655806191334
+START outside n 4286 same vol 0.75 [0.43 1.08] p 1.00 {2020: -1.49, 2021: 1.94, 2022: 1.18, 2023: 0.33, 2024: 0.29, 2025: 0.77, 2026: 0.03} early minus all 6.6 p 1.000 bars 1328 coins 452 sum of the 10 best / all 0.41
+    delisted 1737 same vol 0.76 money p 0.96
+    traded 2549 same vol 0.74 money p 1.00
+START list n 2191 same vol 0.57 [0.24 0.9 ] p 0.99 {2020: 0.32, 2021: -0.08, 2022: 0.66, 2023: 0.43, 2024: 0.54, 2025: 0.67, 2026: 0.95} early minus all 7.9 p 1.000 bars 855 coins 93 sum of the 10 best / all 0.46
+MONEY outside n 3777 same vol -0.51 [-1.08  0.05] p 0.12 {2020: -0.38, 2021: -0.71, 2022: 1.02, 2023: 0.03, 2024: -1.44, 2025: -1.49, 2026: -2.08} early minus all -2.8 p 0.000 bars 2606 coins 451 sum of the 10 best / all -1.50
+    delisted 1739 same vol -1.98 money p 0.01
+    traded 2038 same vol 0.75 money p 0.98
+MONEY list n 1391 same vol 1.17 [0.58 1.76] p 0.99 {2020: 2.33, 2021: -0.73, 2022: 0.84, 2023: 1.64, 2024: 0.32, 2025: 4.28, 2026: 0.18} early minus all -2.1 p 0.009 bars 1162 coins 93 sum of the 10 best / all 0.61
+
+## Code
+import sys;sys.path.insert(0,'.')
+import numpy as np, trend_picker as T, trend_wide as W
+P=T.P
+# 1. why START has 2191 and not 2237 signals
+D,O,own=W.load(0); n=len(D["net"])
+t=T.ms(T.START)+np.arange(n,dtype=np.int64)*P.BAR_MS
+Y=D["early"]; k=np.isfinite(Y)&(T.train_mask(t,2020)&(np.arange(n)%3==0))[:,None]
+k2=W.train_rows(own["bar"],2020)&np.isfinite(own["early"])
+print("rows",k.sum(),k2.sum(),"X equal",np.array_equal(D["X"][k],own["X"][k2],equal_nan=True),"early without net",int((np.isfinite(D["early"])&~np.isfinite(D["net"])).sum()))
+from catboost import CatBoostClassifier
+g=np.flatnonzero(np.isfinite(D["net"][20*365*6//8:]).any(1))[-1]
+z=[]
+for th in (4,4,6,6):
+    m=CatBoostClassifier(iterations=300,depth=4,learning_rate=.05,random_seed=42,verbose=0,allow_writing_files=False,thread_count=th).fit(D["X"][k],Y[k].astype(int)); z.append(m.predict_proba(own["X"][-20000:])[:,1]); print("threads",th,z[-1][:3])
+print("max diff 4/4",abs(z[0]-z[1]).max(),"6/6",abs(z[2]-z[3]).max(),"4/6",abs(z[0]-z[2]).max())
+del D,O,own
+# 2. outside coins against coins of the same volatility, and early share against all coins of the bar
+for arm in T.ARMS:
+    keep={}
+    f=W.load
+    def g2(w):
+        r=f(w); keep["O"]=r[1]; return r
+    W.load=g2
+    D,s,_,(Z,names,last)=W.signals(0,arm,True); W.load=f
+    O=keep["O"]; sd=np.full(Z["net"].shape,np.nan,np.float32); sd[O["bar"],O["coin"]]=O["X"][:,T.OWN.index("sd")]
+    for nm,V,SD,pk in(("outside",Z,sd,s["outside"]),("list",D,D["X"][:,:,T.OWN.index("sd")],s["narrow"])):
+        j,c=np.array(pk).T; v=np.full(len(j),np.nan)
+        for i,(a,b) in enumerate(pk):
+            q=np.flatnonzero(np.isfinite(V["net"][a])&np.isfinite(SD[a])&(np.arange(SD.shape[1])!=b))
+            if len(q)>=10: q=q[np.argsort(abs(SD[a,q]-SD[a,b]))[:10]]; v[i]=V["net"][a,b]-V["net"][a,q].mean()
+        mo=W.months(j); y=mo//12+1970; e=100*T.against(V["early"],pk); d=T.against(V["net"],pk); k=np.isfinite(v)
+        dr=T.draws(v,mo); o=np.sort(d)[::-1]
+        print(arm,nm,"n",k.sum(),"same vol %.2f"%np.nanmean(v),np.percentile(dr,[10,90]).round(2),"p %.2f"%(dr>0).mean(),{int(u):round(float(np.nanmean(v[y==u])),2) for u in np.unique(y)},"early minus all %.1f"%np.nanmean(e),"p %.3f"%(T.draws(e,mo)>0).mean(),
+              "bars",len(np.unique(j)),"coins",len(np.unique(c)),"sum of the 10 best / all %.2f"%(o[:10].sum()/d.sum()),flush=True)
+        if nm=="outside":
+            alive=(V["net"][j,c]*0+1); ok=last>=T.ms("2026-11-01")
+            for lab,m in(("delisted",~ok[c]),("traded",ok[c])): print("   ",lab,m.sum(),"same vol %.2f"%np.nanmean(v[m]),"money p %.2f"%(T.draws(d[m],mo[m])>0).mean())

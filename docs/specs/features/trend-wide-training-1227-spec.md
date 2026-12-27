@@ -25,3 +25,33 @@ narrow models score outside coins with a 20-day turnover of at least 1 M USDT a 
 
 ## 5. Tests (`trader/test_trend_wide.py`)
 The market columns added to a row equal those of the dense table; the target is the trade minus the mean of all coins of the bar; training rows are older than the purge and on every third bar; two equal sets of signals give a difference of zero; every condition of section 3 is needed.
+
+## 6. Log
+### 2026-12-27, code 23ea1b0, `TREND_WIDE.json`
+493 outside coins with data, training rows for 2026: 1.17 M against 0.28 M. Money in pp a trade, 80% intervals.
+
+| the 93 coins | START narrow | START wide | MONEY narrow | MONEY wide |
+|---|---|---|---|---|
+| signals | 2 191 | 2 462 | 1 391 | 1 254 |
+| net, % | +1.30 | +0.56 | +4.30 | +4.28 |
+| money | +0.65 [+0.31, +1.00] | +0.46 [+0.20, +0.72] | +1.26 [+0.74, +1.79] | +1.13 [+0.51, +1.76] |
+| money 2024-26 | +0.81 | +0.38 | +1.18 | +0.22 |
+| early, % | 21.5 | 20.3 | 8.5 | 9.2 |
+
+- **Question 1: NARROW for both.** Wide minus narrow: START -0.19 [-0.53, +0.14], better in 2 of 7 years; MONEY -0.13 [-0.84, +0.60], 3 of 7. Fair histories were not needed.
+- **Question 2, the narrow models on the outside coins:**
+
+| | START | MONEY |
+|---|---|---|
+| signals | 4 286 | 3 777 |
+| money | **+0.87 [+0.51, +1.24]** | **-0.34 [-1.08, +0.37]** |
+| years above zero | 5 of 7 | 3 of 7 |
+| money 2024-26 | +0.30 (p 0.83) | -2.05 (p 0.01) |
+| delisted / still traded | +0.79 / +0.93 | -1.97 / +1.05 |
+| verdict | **HOLDS** | **does not hold** |
+
+MONEY gains only on pairs that are still traded and loses on those delisted later: its advantage on the 93 coins is, at least in large part, the trace of a list made of survivors. The earlier "best lead" is withdrawn. START has no such split.
+- **Weak side of START:** without the best 1% of trades -0.03 outside and +0.13 on the list; median trade -5.0% / -3.9%, 35% won. 2020 is negative on both. The outside result was not repeated on fair histories.
+- **Deviation:** START narrow gave 2 191 signals, not 2 237. Same rows; CatBoost gives another classifier with 6 threads than with 4 (single probabilities differ by up to 0.28). Money is the same within noise (+0.65 / +0.66). MONEY reproduced exactly (1 391).
+- **Exploratory, after the result (`TREND_WIDE_FOLLOWUP.txt`):** against 10 coins of the same volatility START outside +0.75 [+0.43, +1.08], MONEY outside -0.51 [-1.08, +0.05]. Early share of START above all coins of the bar: +6.6 pp outside, +7.9 on the list; part of it is geometry.
+- **Consequence:** do not train on all pairs; do not re-test it with these features. The bot must not hand the signals to MONEY by the result of the last year: that result is measured on the same surviving coins. START sends now; closing the switch is the operator's decision.
