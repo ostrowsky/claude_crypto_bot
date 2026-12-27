@@ -1583,6 +1583,11 @@ REFUTED: at 3/5/10 msg/day precision rises to 0.47/0.36/0.25 (vs 0.11) but early
 winner catches drop to 0-1 of 18 -- the precise scores already contain the answer
 (late). Spec: `docs/specs/features/valid-proposals-1001-spec.md`.
 
+### Waiting 4-12 h and buying only if the price is higher: not adopted (2026-12-27, `docs/reports/2026-12-27-review-gpt-confirmation.md`)
+
+GPT's confirmation rule on our 93 coins, 2020-23, 8 h, minus all coins: P6 signals +0.45 pp [-0.07, +0.97], above 3 of 5 fair histories, the same at 4 and 12 h; ordinary coins -0.01; START signals: confirmed +0.88, refused +1.10.
+Inside one bar the confirmed P6 coin is worse (-2.11 pp [-3.78, -0.57]). Do not re-test these waits on these years; 2024-26 not opened for it.
+
 ### Trial signals of multi-day trends, impulse 15m off, weekly learning (2026-12-27, operator)
 
 `files/trend_signals.py` + `trend_core.py` (a copy of the research rule), `TREND_SIGNALS_ENABLED = True`: at every closed 4h bar a separate process ranks the 93 coins and buys every one above the floor (no daily limit, operator: quality, not quantity; without the limit 2024-26 is +0.53 pp [+0.27, +0.79] over all coins, with it +0.38),
