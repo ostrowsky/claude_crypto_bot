@@ -18,6 +18,7 @@ class T(unittest.TestCase):
     def test_reach_counts_a_target_once(self):
         target = np.array(["a", "a", "", "b"], object)
         self.assertEqual(X.reach(target, np.ones(4, bool)), 2)
+        self.assertIs(type(X.reach(target, np.ones(4, bool))), int)
         self.assertEqual(X.reach(target, np.array([True, False, True, False])), 1)
 
     def test_random_removal_keeps_the_number_of_a_month(self):

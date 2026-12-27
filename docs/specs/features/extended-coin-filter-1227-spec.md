@@ -22,3 +22,4 @@ the early day leaders lost are at most the median of random removal. If only the
 Top 20 is ranked on the whole exchange before the watchlist is applied, thin days give no leader; reach counts a rise once; random removal keeps the number per month; the decision needs every condition.
 
 ## 5. Log
+### 2026-12-27 - the first run computed but could not write its file (a numpy number in JSON); nothing was printed, only the type was changed

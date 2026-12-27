@@ -79,7 +79,7 @@ def study() -> dict:
     gone = g == 5
     keep = ~gone
     _, i = np.unique(month, return_inverse=True)
-    n = i.max() + 1
+    n = int(i.max()) + 1
     z = np.random.default_rng(1230).integers(0, n, (PX.BOOT, n))
 
     def gap(v):
