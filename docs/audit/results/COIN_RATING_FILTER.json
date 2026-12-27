@@ -1,0 +1,176 @@
+{
+ "spec": "coin-rating-filter-1227-spec.md",
+ "result": {
+  "signals": 6178,
+  "removed": 2586,
+  "months": 9,
+  "money_exit_b": {
+   "kept": -0.37765133694648295,
+   "removed": -0.5873239974329301,
+   "gap": 0.20967266048644712,
+   "gap_80": [
+    -0.238,
+    0.711
+   ],
+   "p": 0.7343
+  },
+  "net_bot_exit": {
+   "kept": -0.4168682749549431,
+   "removed": -0.42268402626967516,
+   "gap": 0.005815751314732054,
+   "gap_80": [
+    -0.059,
+    0.065
+   ],
+   "p": 0.51355
+  },
+  "early_trend_pct": {
+   "kept": 10.926966292134832,
+   "removed": 9.952978056426332,
+   "gap": 0.9739882357085001,
+   "gap_80": [
+    -0.465,
+    2.149
+   ],
+   "p": 0.8023
+  },
+  "leader_pct": {
+   "kept": 8.407572383073497,
+   "removed": 15.390564578499614,
+   "gap": -6.982992195426117,
+   "gap_80": [
+    -7.702,
+    -5.899
+   ],
+   "p": 0.0
+  },
+  "early_leader_pct": {
+   "kept": 2.060133630289532,
+   "removed": 2.9389017788089715,
+   "gap": -0.8787681485194394,
+   "gap_80": [
+    -1.138,
+    -0.593
+   ],
+   "p": 0.0
+  },
+  "trends_total": 553,
+  "leaders_total": 727,
+  "trends_early": {
+   "now": 282,
+   "after": 192,
+   "lost": 90,
+   "lost_random_10_50_90": [
+    57.0,
+    65.0,
+    73.0
+   ]
+  },
+  "leaders_any": {
+   "now": 506,
+   "after": 227,
+   "lost": 279,
+   "lost_random_10_50_90": [
+    168.0,
+    180.0,
+    194.0
+   ]
+  },
+  "leaders_early": {
+   "now": 145,
+   "after": 72,
+   "lost": 73,
+   "lost_random_10_50_90": [
+    55.0,
+    62.0,
+    70.0
+   ]
+  },
+  "by_fifth": {
+   "1": {
+    "signals": 1217,
+    "early_trend": 8.8,
+    "leader": 20.6,
+    "early_leader": 3.4
+   },
+   "2": {
+    "signals": 976,
+    "early_trend": 10.9,
+    "leader": 9.8,
+    "early_leader": 2.7
+   },
+   "3": {
+    "signals": 774,
+    "early_trend": 9.0,
+    "leader": 12.0,
+    "early_leader": 2.3
+   },
+   "4": {
+    "signals": 639,
+    "early_trend": 12.2,
+    "leader": 9.1,
+    "early_leader": 2.8
+   },
+   "5": {
+    "signals": 637,
+    "early_trend": 11.3,
+    "leader": 11.5,
+    "early_leader": 2.7
+   }
+  },
+  "p_money": 0.7343,
+  "early_kept": 10.926966292134832,
+  "early_all": 10.520287958115183,
+  "leaders_lost": 73,
+  "leaders_lost_random": 62.0,
+  "without_rating": 1935,
+  "gap_by_month": {
+   "3": -1.11,
+   "4": 0.75,
+   "5": 1.8,
+   "6": 1.69,
+   "7": 1.23,
+   "8": -1.3,
+   "9": -0.11,
+   "10": 0.11,
+   "11": -1.62
+  },
+  "months_up": 0.5555555555555556,
+  "net_gap": 0.005815751314732054,
+  "kept_money_80": [
+   -0.754,
+   0.02
+  ],
+  "outside_highest_24h": {
+   "kept": -0.023380564984162758,
+   "removed": -0.4559272923251079,
+   "gap": 0.4325467273409452,
+   "gap_80": [
+    -0.101,
+    0.994
+   ],
+   "p": 0.85415
+  },
+  "removed_among_highest_24h": 0.4800488599348534,
+  "removed_among_others": 0.3780225685115529,
+  "verdict": "NOT_PASSED"
+ },
+ "provenance": {
+  "code": {
+   "head": "303e415c89d19b34953ac4ad1d6ccd1a781e179b",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "c16dec4c0a067eef",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-27T15:59:06.704334+00:00"
+ }
+}
