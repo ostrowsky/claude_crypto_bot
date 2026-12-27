@@ -66,27 +66,37 @@ def store(first: str, last: str) -> list:
     return out
 
 
-def study() -> dict:
-    S, rises = Q.signals()
-    watch = set(PX.Y.coins())
-    L = leaders(store(PX.FROM, PX.LAST), watch)
-    day = [str(np.datetime64(int(s["t"]), "ms"))[:10] for s in S]
-    lead = np.array([f"{d} {s['coin']}" if (d, s["coin"]) in L else "" for d, s in zip(day, S)], object)
-    early_lead = np.array([x if x and s["price"] <= 1.025 * L[(d, s["coin"])] else "" for x, d, s in zip(lead, day, S)], object)
-    trend = np.array([s["rise"] for s in S], object)
-    g, month = np.array([s["fifth"] for s in S]), P.months(np.array([s["t"] for s in S], np.int64))
-    net, money, early = (np.array([s[k] for s in S], float) for k in ("net", "money", "early"))
-    gone = g == 5
+def gap(v, gone, month) -> dict:
+    """Mean of the kept against the removed, months drawn at random."""
     keep = ~gone
     _, i = np.unique(month, return_inverse=True)
     n = int(i.max()) + 1
     z = np.random.default_rng(1230).integers(0, n, (PX.BOOT, n))
+    ok = np.isfinite(v)
+    a, b, ca, cb = (np.bincount(i[ok & k], w, n) for k, w in ((keep, v[ok & keep]), (gone, v[ok & gone]), (keep, None), (gone, None)))
+    d = a[z].sum(1) / ca[z].sum(1) - b[z].sum(1) / cb[z].sum(1)
+    return {"kept": float(v[ok & keep].mean()), "removed": float(v[ok & gone].mean()), "gap": float(v[ok & keep].mean() - v[ok & gone].mean()), "gap_80": PX.interval(d), "p": float((d > 0).mean())}
 
-    def gap(v):
-        ok = np.isfinite(v)
-        a, b, ca, cb = (np.bincount(i[ok & k], w, n) for k, w in ((keep, v[ok & keep]), (gone, v[ok & gone]), (keep, None), (gone, None)))
-        d = a[z].sum(1) / ca[z].sum(1) - b[z].sum(1) / cb[z].sum(1)
-        return {"kept": float(v[ok & keep].mean()), "removed": float(v[ok & gone].mean()), "gap": float(v[ok & keep].mean() - v[ok & gone].mean()), "gap_80": PX.interval(d), "p": float((d > 0).mean())}
+
+def study() -> dict:
+    S, rises = Q.signals()
+    g = np.array([s["fifth"] for s in S])
+    r = measure(S, rises, g == 5, g)
+    r["verdict"] = verdict(r)
+    return r
+
+
+def measure(S: list, rises: int, gone, g, last: str = PX.LAST) -> dict:
+    """Quality and reach of the signals that are kept against those that are removed; g = groups 1..5 for the table."""
+    watch = set(PX.Y.coins())
+    L = leaders(store(PX.FROM, last), watch)
+    day = [str(np.datetime64(int(s["t"]), "ms"))[:10] for s in S]
+    lead = np.array([f"{d} {s['coin']}" if (d, s["coin"]) in L else "" for d, s in zip(day, S)], object)
+    early_lead = np.array([x if x and s["price"] <= 1.025 * L[(d, s["coin"])] else "" for x, d, s in zip(lead, day, S)], object)
+    trend = np.array([s["rise"] for s in S], object)
+    month = P.months(np.array([s["t"] for s in S], np.int64))
+    net, money, early = (np.array([s[k] for s in S], float) for k in ("net", "money", "early"))
+    keep, n = ~gone, len(np.unique(month))
 
     R = [random_keep(month, gone, np.random.default_rng((1230, q))) for q in range(DRAWS)]
 
@@ -95,11 +105,10 @@ def study() -> dict:
         r = np.array([a - reach(target, k) for k in R])
         return {"now": a, "after": b, "lost": a - b, "lost_random_10_50_90": [float(v) for v in np.percentile(r, [10, 50, 90])]}
 
-    r = {"signals": len(S), "removed": int(gone.sum()), "months": n, "money_exit_b": gap(money), "net_bot_exit": gap(net), "early_trend_pct": gap(100 * early), "leader_pct": gap(100. * (lead != "")), "early_leader_pct": gap(100. * (early_lead != "")),
+    r = {"signals": len(S), "removed": int(gone.sum()), "months": n, "money_exit_b": gap(money, gone, month), "net_bot_exit": gap(net, gone, month), "early_trend_pct": gap(100 * early, gone, month), "leader_pct": gap(100. * (lead != ""), gone, month), "early_leader_pct": gap(100. * (early_lead != ""), gone, month),
          "trends_total": rises, "leaders_total": len(L), "trends_early": lost(trend), "leaders_any": lost(lead), "leaders_early": lost(early_lead),
          "by_fifth": {k: {"signals": int((g == k).sum()), "early_trend": round(100 * float(np.nanmean(early[g == k])), 1), "leader": round(100 * float((lead[g == k] != "").mean()), 1), "early_leader": round(100 * float((early_lead[g == k] != "").mean()), 1)} for k in range(1, 6)}}
     r |= {"p_money": r["money_exit_b"]["p"], "early_kept": r["early_trend_pct"]["kept"], "early_all": 100 * float(np.nanmean(early)), "leaders_lost": r["leaders_early"]["lost"], "leaders_lost_random": r["leaders_early"]["lost_random_10_50_90"][1]}
-    r["verdict"] = verdict(r)
     return r
 
 
