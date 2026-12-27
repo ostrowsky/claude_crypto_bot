@@ -108,26 +108,29 @@ def table(p, q, month, first: int = 0, year=None) -> list:
 
 
 # ------------------------------------------------------------------ the archive
-def _coin(a):
+def columns(segs: list, world: int) -> tuple:
+    """(open at 00 UTC, turnover of the previous day), a column for every unbroken stretch of trading."""
     import gpt_models as G
-    segs, world = a
     days = np.arange(ms(FIRST) // DAY, ms(END) // DAY)
-    p, q = np.full(len(days), np.nan), np.full(len(days), np.nan)
-    for g in segs:
+    p, q = np.full((len(days), len(segs)), np.nan), np.full((len(days), len(segs)), np.nan)
+    for i, g in enumerate(segs):
         b = G.shuffle(g, world)
         d = (b["t"] // DAY - days[0]).astype(int)
         k = (b["t"] % DAY == 0) & (d >= 0) & (d < len(days))
-        p[d[k]] = b["o"][k]
+        p[d[k], i] = b["o"][k]
         s = (d >= 0) & (d + 1 < len(days))
-        v = np.bincount(d[s] + 1, b["q"][s], len(days))
-        u = np.unique(d[s] + 1)
-        q[u] = v[u]
+        v, u = np.bincount(d[s] + 1, b["q"][s], len(days)), np.unique(d[s] + 1)
+        q[u, i] = v[u]
     return p, q
 
 
-def panel(world: int, bars: dict, p) -> tuple:
-    z = p.map(_coin, [(v, world) for v in bars.values()], 8)
-    return np.column_stack([a for a, _ in z]), np.column_stack([b for _, b in z])
+def _world(w: int) -> list:
+    """The whole table of one history, in its own process."""
+    import gpt_models as G
+    z = [columns(v, w) for v in G._bars().values()]
+    days = np.arange(ms(FIRST) // DAY, ms(END) // DAY) * DAY
+    month = P.months(days)
+    return table(np.column_stack([a for a, _ in z]), np.column_stack([b for _, b in z]), month, int((ms(START) - ms(FIRST)) // DAY), None if w else month // 12 + 1970)
 
 
 def places(cells: list, maxima) -> list:
@@ -140,18 +143,15 @@ def places(cells: list, maxima) -> list:
 
 def study() -> dict:
     import gpt_models as G
-    bars = G._bars()
-    days = np.arange(ms(FIRST) // DAY, ms(END) // DAY) * DAY
-    month, first = P.months(days), int((ms(START) - ms(FIRST)) // DAY)
-    year, hi, lo = month // 12 + 1970, [], []
+    bars, hi, lo = G._bars(), [], []
     with Pool(6) as p:
-        real = table(*panel(0, bars, p), month, first, year)
-        for w in range(1001, 1001 + WORLDS):
-            t = [c["t"] for c in table(*panel(w, bars, p), month, first)]
+        for i, c in enumerate(p.imap(_world, range(1001, 1001 + WORLDS))):
+            t = [x["t"] for x in c]
             hi.append(max(t))
             lo.append(-min(t))
-            if w % 10 == 0:
-                print(w, round(float(np.mean(hi)), 2), flush=True)
+            if i % 10 == 9:
+                print(i + 1, "histories, mean largest t", round(float(np.mean(hi)), 2), flush=True)
+        real = p.apply(_world, (0,))
     found = places(real, hi)
     o = sorted(real, key=lambda c: -c["t"])
     avoid = [{**c, "rank_low": float(np.mean(-c["t"] > np.asarray(lo)))} for c in o[::-1][:12]]

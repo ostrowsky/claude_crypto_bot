@@ -27,3 +27,6 @@ The part whose histories stay above the largest fully random value in at least 8
 Features of a day do not change when later prices change; the horizon sells at the last price of a dead coin; group values of a day add up to zero; a planted link is found and noise is not; clustered t equals the hand value; the two half-random histories keep the part they promise.
 
 ## 5. Log
+### 2026-12-27 — first start stopped before the real map was printed
+The largest t of the fair histories was 1.45 on average, too small for 325 cells. Cause: a coin with a break in trading was one column, and its random history restarts at the real price, a "return" of millions of percent.
+Reproduced by a test, fixed: every unbroken stretch is its own column (its age counts from its first day). Nothing real was looked at; no condition changed.

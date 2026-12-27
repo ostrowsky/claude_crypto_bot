@@ -64,6 +64,16 @@ class T(unittest.TestCase):
         noise = M.table(*walk(n, k, 5), month)
         self.assertGreater(best["t"], 1.5 * max(z["t"] for z in noise))
 
+    def test_a_break_in_trading_starts_a_new_series(self):
+        """A random history restarts at the real price after a break; the jump between the two parts is not a return."""
+        t0, n = M.ms("2019-01-01"), 60 * 6
+        seg = lambda start, px: {"t": start + np.arange(n) * M.P.BAR_MS, "q": np.ones(n), **{k: np.full(n, px) for k in "ohlc"}}        # noqa: E731
+        p, q = M.columns([seg(t0, 1e-6), seg(t0 + 100 * M.DAY, 5.)], 0)
+        self.assertEqual(p.shape[1], 2)
+        for h in M.HORIZONS:
+            f = M.forward(p, h)
+            self.assertEqual(float(np.nanmax(np.abs(f))), 0.)
+
     def test_half_random_histories_keep_their_part(self):
         n = 3000
         t = np.arange(n) * F.P.BAR_MS
