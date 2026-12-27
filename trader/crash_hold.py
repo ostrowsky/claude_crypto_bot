@@ -1,7 +1,7 @@
 """Buying after a market-wide crash and holding to the end of the rise (crash-hold-1227-spec.md). Research only, no order.
 
-  (from trader/) ../pyembed/python.exe -X utf8 crash_hold.py run
-Reads the 15m stores before 2024; writes docs/audit/results/CRASH_HOLD.json.
+  (from trader/) ../pyembed/python.exe -X utf8 crash_hold.py run | look
+run: the 15m stores before 2024 -> docs/audit/results/CRASH_HOLD.json; look: 2024-25 once -> CRASH_HOLD_LOOK.json.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ import p6_core as P               # noqa: E402
 M15, DAY = 900_000, 86_400_000
 WINDOWS = (("bh", "2018-03-01", "2023-01-01"), ("live", "2023-03-01", "2024-01-01"))
 END, LOOK, AHEAD, NEAR, BOOT, FLIPS, LEVEL = "2024-01-01", 200, 200, 5, 20_000, 2000, .80
+LOOK_WINDOW, LATER, FEW, PANIC_COST = ("live", "2024-01-01", "2026-01-01"), (2, 4, 7, 10, 14), 8, .01
 FEATURES, EXITS = ("fall", "before60", "turnover", "sd"), ("h24", "B", "WIDE")
 
 
@@ -63,11 +64,11 @@ def results(x: dict, at: int):
 
 def _coin(a):
     import experiment_p6_newdata as E
-    sym, moments = a
+    sym, moments, end = a
     x = E.raw15(sym)
     if not x:
         return []
-    k = x["t"] < int(np.datetime64(END, "ms").astype(np.int64))
+    k = x["t"] < int(np.datetime64(end, "ms").astype(np.int64))
     x = {n: v[k] for n, v in x.items()}
     return [(m, sym, r) for m, at in moments if (r := results(x, at)) is not None]
 
@@ -99,7 +100,7 @@ def verdict(r: dict) -> str:
 
 
 # ------------------------------------------------------------------ the study
-def moments() -> tuple:
+def moments(windows=WINDOWS, cut: str = END) -> tuple:
     """[(kind, event number, purchase ms, coins)] and the crash bars; ordinary moments of the same month."""
     import experiment_p6_newdata as E
     import trader_config as TC
@@ -108,8 +109,8 @@ def moments() -> tuple:
     import experiment_cap as X
     c, out = X.candidates()[X.RULE_2026], []
     n = 0
-    for kind, lo, hi in WINDOWS:
-        grid, pairs, uni = X.load_window(kind, lo, hi, cut=END)
+    for kind, lo, hi in windows:
+        grid, pairs, uni = X.load_window(kind, lo, hi, cut=cut)
         ev = cap.events(cap.breadth(grid, pairs, uni, c["W"], c["Y"]), c["X"], c["H"])
         month = P.months(grid)
         for i in ev:
@@ -124,17 +125,54 @@ def moments() -> tuple:
     return out, n
 
 
-def study() -> dict:
-    M, n = moments()
+def judged(M: list, end: str) -> list:
+    """Results of every coin of every moment."""
     by = {}
     for m, (_, _, at, coins) in enumerate(M):
         for s in coins:
             by.setdefault(s, []).append((m, at))
     R = [[] for _ in M]
     with Pool(5) as p:
-        for v in p.imap_unordered(_coin, sorted(by.items()), 2):
+        for v in p.imap_unordered(_coin, [(s, q, end) for s, q in sorted(by.items())], 2):
             for m, s, r in v:
                 R[m].append(r)
+    return R
+
+
+def most_fallen(rows: list, k: str) -> float:
+    """Mean result of the third with the largest fall."""
+    return float(np.mean([r[k] for r in sorted(rows, key=lambda r: r["fall"])[:len(rows) // 3]]))
+
+
+def answers(r: dict) -> dict:
+    if r["events"] < FEW:
+        return {"SIGNAL": "TOO_FEW", "THIRD": "TOO_FEW"}
+    return {"SIGNAL": bool(min(r["p_net"], r["p_excess"]) >= LEVEL and r["net_without_best"] > 0 and r["net_panic_cost"] > 0), "THIRD": bool(r["p_third"] >= LEVEL)}
+
+
+def look() -> dict:
+    end = LOOK_WINDOW[2]
+    M = [m for m in moments((LOOK_WINDOW,), end)[0] if m[0] == "crash"]
+    late = [("late", m[1], m[2] + d * DAY, m[3]) for m in M for d in LATER]
+    R = judged(M + late, end)
+    ev = [i for i in range(len(M)) if len(R[i]) >= 20]
+    mean = lambda v, k: float(np.mean([r[k] for r in v])) if len(v) >= 20 else np.nan      # noqa: E731
+    third, basket, hold = np.array([most_fallen(R[i], "h24") for i in ev]), np.array([mean(R[i], "h24") for i in ev]), np.array([mean(R[i], "B") for i in ev])
+    later = np.array([np.nanmean([mean(R[len(M) + i * len(LATER) + j], "h24") for j in range(len(LATER))]) for i in ev])
+    at = np.array([M[i][2] for i in ev], np.int64)
+    month = P.months(at)
+    z = {k: draws(v, month) for k, v in (("net", third), ("excess", third - later), ("third", third - basket), ("basket", basket), ("hold", hold))}
+    iv = lambda v: [float(q) for q in np.percentile(v, [10, 90])]                  # noqa: E731
+    r = {"events": len(ev), "months": len(np.unique(month)), "net": float(third.mean()), "median": float(np.median(third)), "won": 100 * float((third > 0).mean()), "later": float(later.mean()), "excess": float((third - later).mean()),
+         "third_minus_basket": float((third - basket).mean()), "basket": float(basket.mean()), "hold_B": float(hold.mean()), **{f"{k}_80": iv(v) for k, v in z.items()}, **{f"p_{k}": float((v > 0).mean()) for k, v in z.items()},
+         "net_without_best": float(np.sort(third)[:-1].mean()), "net_panic_cost": float((100 * ((1 + third / 100) / P.KEEP * (1 - PANIC_COST) - 1)).mean()),
+         "list": [{"at": str(np.datetime64(int(t), "ms"))[:16], "coins": len(R[i]), "third": round(a, 1), "basket": round(b, 1), "later": round(c, 1), "B": round(d, 1)} for i, t, a, b, c, d in zip(ev, at, third, basket, later, hold)]}
+    return r | {"answers": answers(r)}
+
+
+def study() -> dict:
+    M, n = moments()
+    R = judged(M, END)
     mean = lambda v, k: float(np.nanmean([r[k] for r in v])) if v else np.nan      # noqa: E731
     keys = (*EXITS, "days", "early")
     ev = [m for m, z in enumerate(M) if z[0] == "crash" and len(R[m]) >= 20]
@@ -179,15 +217,20 @@ def study() -> dict:
 def main(argv=None) -> int:
     import experiment_p6_newdata as E
     import provenance as PV
-    if (sys.argv[1:] if argv is None else argv) != ["run"]:
+    a = sys.argv[1:] if argv is None else argv
+    jobs = {"run": (study, "CRASH_HOLD"), "look": (look, "CRASH_HOLD_LOOK")}
+    if len(a) != 1 or a[0] not in jobs:
         print(__doc__)
         return 0
     PV.require_clean()
-    r = study()
-    (E.RES / "CRASH_HOLD.json").write_text(json.dumps({"spec": "crash-hold-1227-spec.md", "result": r, "provenance": PV.block()}, indent=1, default=float), encoding="utf-8")
+    f = E.RES / f"{jobs[a[0]][1]}.json"
+    if a[0] == "look" and f.exists():
+        raise SystemExit("2024-25 was already looked at once: " + str(f))
+    r = jobs[a[0]][0]()
+    f.write_text(json.dumps({"spec": "crash-hold-1227-spec.md", "result": r, "provenance": PV.block()}, indent=1, default=float), encoding="utf-8")
     for x in r.pop("list"):
         print(x)
-    for x in sorted(r.pop("cells"), key=lambda q: -q["t"]):
+    for x in sorted(r.pop("cells", []), key=lambda q: -q["t"]):
         print(x)
     print(json.dumps(r, indent=1, default=float))
     return 0

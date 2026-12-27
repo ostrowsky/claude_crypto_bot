@@ -63,6 +63,17 @@ class T(unittest.TestCase):
         for k, v in {"p_net": .7, "p_excess": .7, "p_vs_24h": .7, "net_without_two": -.1, "years_up": 1}.items():
             self.assertEqual(C.verdict({**r, k: v}), "NOT_PASSED", k)
 
+    def test_most_fallen_third(self):
+        rows = [{"fall": -.01 * i, "h24": float(i)} for i in range(10)]
+        self.assertEqual(C.most_fallen(rows, "h24"), 8.)
+
+    def test_answers_of_the_look(self):
+        r = {"events": 8, "p_net": .8, "p_excess": .8, "net_without_best": .1, "net_panic_cost": .1, "p_third": .7}
+        self.assertEqual(C.answers(r), {"SIGNAL": True, "THIRD": False})
+        self.assertEqual(C.answers({**r, "events": 7})["SIGNAL"], "TOO_FEW")
+        for k in ("p_net", "p_excess", "net_without_best", "net_panic_cost"):
+            self.assertFalse(C.answers({**r, k: -.1})["SIGNAL"], k)
+
 
 if __name__ == "__main__":
     unittest.main()

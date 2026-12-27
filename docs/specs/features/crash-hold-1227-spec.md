@@ -55,3 +55,11 @@ B minus 24 h +2.67 pp [-0.86, +6.56], p 0.83; without the two best events +4.93.
 The most fallen third with the 24 h exit: net **+5.09% [+3.25, +6.93], 75% of the events won, positive every year (+2.73 / +7.62 / +1.51 / +2.87)** and better than the whole basket in every year. (Whole basket +3.73.)
 - **Weak points:** the third was chosen on these events; three quarters of the money is 2021; the cost of 0.30% is optimistic in a panic, and the most fallen coins have the widest spread; 5 to 30 events a year, at uneven times; the worst events lose 20-27% in a day (2021-05-19, 2022-05-10).
 - **Next (operator's decision):** one look at 2024-25 at the frozen pair: the most fallen third, 24 h; beside it the basket with exit B.
+
+## 8. The one look at 2024-25 (operator, 2026-12-27: «Да, открыть»), written before the run
+- **Frozen:** crash rule unchanged, events 2024-01-01..2025-12-31, the third of the coins with the largest fall in the 4 h before the purchase, sold after 24 h, cost 0.30%. One run; the result file blocks a second one.
+- **Already known:** the whole basket for 24 h earned +5.65% an event in 2023-25 (17 events, 3 of them in 2023, 2025 about +14). So a positive basket is not news; the news are the third and the later purchases as a control.
+- **SIGNAL passes** if all hold for the third: net > 0 in 80% of draws of months; excess over the same coins of the basket bought 2, 4, 7, 10 and 14 days later > 0 in 80%; net > 0 without the best event; net > 0 with a cost of 1.0% instead of 0.30%.
+- **THIRD passes** if the third minus the whole basket is > 0 in 80% of draws. If only SIGNAL passes, the basket is taken, not the third.
+- Fewer than 8 events -> TOO_FEW. Beside it, without any decision: exit B, every event.
+- **Power:** about 14 events in fewer months, so a pass is a permission for trial messages, not a proof; live money is a different gate.
