@@ -58,7 +58,8 @@ def _lncosh(x):
 
 
 def fair(b: dict, world: int, mk=None) -> dict:
-    """Random sign for the market part and for the own part of every bar; expected simple return of each bar is zero."""
+    """Random sign for the market part and for the own part of every bar; expected simple return of each bar is zero.
+    Worlds 2001-2999 keep the real market part, 3001-3999 the real own part (predictability-map-1227-spec.md)."""
     first, m = market() if mk is None else mk
     k = b["t"] // P.BAR_MS - first
     size, m = len(m), m[k]
@@ -67,10 +68,15 @@ def fair(b: dict, world: int, mk=None) -> dict:
     own = int.from_bytes(hashlib.sha256(b["c"][:50].tobytes() + b["t"][:1].tobytes()).digest()[:8], "big")
     common = np.random.default_rng((world, 77)).integers(0, 2, size)[k] * 2 - 1
     x = common * m + (np.random.default_rng((world, own)).integers(0, 2, len(r)) * 2 - 1) * e
+    drift_m, drift_e = _lncosh(m), _lncosh(e)
+    if world // 1000 == 2:
+        x, drift_m = x + (1 - common) * m, 0.
+    elif world // 1000 == 3:
+        x, drift_e = common * m + e, 0.
     top, bot = np.log(b["h"] / np.maximum(b["o"], b["c"])), np.log(np.minimum(b["o"], b["c"]) / b["l"])
     turned = (x < 0) != (r < 0)
     top, bot = np.maximum(np.where(turned, bot, top), 0), np.maximum(np.where(turned, top, bot), 0)
-    c = b["o"][0] * np.exp(np.cumsum(x - _lncosh(m) - _lncosh(e)))
+    c = b["o"][0] * np.exp(np.cumsum(x - drift_m - drift_e))
     o = np.r_[b["o"][0], c[:-1]]
     return {"t": b["t"], "q": b["q"], "o": o, "c": c, "h": np.maximum(o, c) * np.exp(top), "l": np.minimum(o, c) * np.exp(-bot)}
 
