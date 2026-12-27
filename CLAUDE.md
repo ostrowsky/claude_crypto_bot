@@ -283,7 +283,7 @@ store `trader/runtime/p6_journal/`; one look at >= 4 300 resolved signals and >=
 - **The bot's signals without the highest 24h risers (2026-12-27, `extended-coin-filter-1227-spec.md`): TRADE_OFF, not recommended.** 39% fewer signals and +0.57 pp [-0.03, +1.15] (80%) for exit B, but early trend purchases stay at 9.9%, the net with the bot's exit at -0.42%, and 304 of 551 day leaders are lost (early ones 60 of 154, as by random removal).
 - **Buying after a market-wide crash (2026-12-27, `crash-hold-1227-spec.md`): the best signal so far.** Half of the top 100 down 10% in 4 h, 55 events 2020-23. Holding on exit B passes its rule (+6.40% an event against +3.73% for 24 h, p 0.83), but the gain is all 2021 (without it -0.1 pp, 2022 -3.08%): keep 24 h.
   The third of the coins that fell most, 24 h: net +5.09% [+3.25, +6.93] (80%), 75% won, positive in all four years, chosen on these events. It is a rebound of a day, not a trend start (early share 6.8% against 10.6%).
-  **Look at 2024-25: PASSED at 80%.** 14 events, whole basket +6.45% [+3.02, +10.40], +3.70 without 2025-10-10; the third beats the basket only through that event, so the basket is taken. On the bot's 93 coins bought an hour later +3.34 [+1.66, +5.12]. Next: a trial message, operator's decision.
+  **Look at 2024-25: PASSED at 80%.** 14 events, whole basket +6.45% [+3.02, +10.40], +3.70 without 2025-10-10; the third beats the basket only through that event, so the basket is taken. On the bot's 93 coins bought an hour later +3.34 [+1.66, +5.12]. Trial message live in the bot, see §7.
   CAP-SHADOW was dead 12-15..12-27 (empty cache file) and had a false -50% (candles not downloaded yet, taken for delistings): both fixed; the event of 12-04 is +0.13%. The daily trader report now names silent records.
 - **GPT's "mass confirmation" (10+ P6 signals on one bar), exploratory check on data before 2024 (`docs/reports/2026-12-27-review-gpt-mass-signals.md`).** +0.55 pp over ordinary coins of the same bar, above 19 of 20 fair histories, but -0.11 without 5 of the 206 groups and no growth
   with group size; the moment itself gives nothing (ordinary coins +0.73% at those bars, +0.91% at others). Judge groups as one event each and with common market signs, never by independently shuffled coins.
@@ -1575,6 +1575,14 @@ REFUTED: at 3/5/10 msg/day precision rises to 0.47/0.36/0.25 (vs 0.11) but early
 winner catches drop to 0-1 of 18 -- the precise scores already contain the answer
 (late). Spec: `docs/specs/features/valid-proposals-1001-spec.md`.
 
+### Trial message at a market-wide crash (2026-12-27, operator)
+
+`files/crash_alert.py`, `CRASH_ALERT_ENABLED = True`: when at least half of the watchlist (>= 50 coins with data) lost 10% (log) in 4 h at a
+closed 15m bar, the bot sends a message marked "trial"; 24 h later a second one with the result. Information: nothing is opened, no gate reads it.
+This rule on the bot's 93 coins, 2021-2025: 45 events, +4.23% in 24 h [+2.88, +5.94] (80%), median +3.5, 69% won, worst -21.7%; 2024-25 +7.18 on 13.
+It is a rebound of a day, not a trend start. Events `crash_alert`, `crash_alert_result`; readout CRASH-ALERT due 2027-12-27 at >= 8 results.
+Rollback: False + restart. Spec: `docs/specs/features/crash-alert-1227-spec.md`.
+
 ### Accepted proposals were hidden; leader floor 8% → 12% (2026-12-25)
 
 L3 accepted eight proposals on four exit settings between 10-11 and 12-20 and the operator never saw them. L3 marks an
@@ -1910,6 +1918,7 @@ MODE_RANGE_QUALITY_GUARD_ENABLED = False      # OFF by operator 2026-10-01; shad
 MODEL_HEALTH_ENABLED = True                   # morning-report model health: own-target AUC, input PSI, run manifests (2026-10-05, model-health-1005-spec.md)
 ML_PROMOTION_MATCHED_ADMISSION_ENABLED = False  # SHADOW: ML promotion + live floor at the incumbent's admitted share (2026-10-09, ml-admission-match-1009-spec.md)
 RSI_DIV_HOLD_SHADOW_ENABLED = True            # SHADOW: logs weak_exit_shadow when a 15m RSI-divergence exit has >= +0.5% (readout WEAK-HOLD-SHADOW 11-30, weak-exit-shadow-1020-spec.md)
+CRASH_ALERT_ENABLED = True                    # trial message when half of the watchlist lost 10% in 4 h, result after 24 h; not a buy (2026-12-27, crash-alert-1227-spec.md)
 FORCED_EXIT_LABEL_ENABLED = True              # prune / rotation exits carry their real reason, not "ATR-трейл пробит" (2026-11-26, forced-exit-label-1126-spec.md)
 ```
 
