@@ -18,10 +18,10 @@ Maximum-period backtest of the rule used here (`trend-picker-1225-spec.md`, `tre
 - `impulse` on 15m (`entry-kinds-1227-spec.md`): 530 signals, -2.59 and -1.69 pp against ordinary coins in the two halves of 2026, 5.3% early purchases against 10.2%. Cost of switching off: 16 of 154 early day leaders, 7 of 288 early multi-day trends. Exploratory, chosen after seeing the table.
 
 ## 2. The signal (`TREND_SIGNALS_ENABLED`)
-1. A minute after every closed 4h bar the bot starts a separate process: public candles, 26 features, score of the working model, floor of the last 90 days, at most 2 purchases a day, not a coin already held.
+1. A minute after every closed 4h bar the bot starts a separate process: public candles, 26 features, score of the working model, floor of the last 90 days, every coin at or above the floor that is not held is bought; **no limit on the number** (operator, 2026-12-27: quality matters, not quantity).
 2. Purchase price = open of the new bar. If more than 45 minutes have passed (the bot was off), nothing is bought at that bar. Fewer than 80% of the coins fresh: nothing is decided.
 3. Sale by exit B after every closed bar; the message gives the net and an equal purchase of all coins over the same time.
-4. Every message is sent once; a failed one waits for the next bar. A broken state file stops the step and never resets the positions.
+4. Purchases of one bar come in one message. Every signal is sent once; a failed one waits for the next bar. A broken state file stops the step and never resets the positions.
 5. State, candles, models, journal: `.runtime/trend/`. Events `trend_signal_buy`, `trend_signal_sell`.
 6. Under an ordinary purchase message one line says that it is an observation of an active coin, not the start of a multi-day trend.
 
@@ -61,3 +61,16 @@ A trade sent by one arm is sold by the same exit B after a change of the arm.
 ### 2026-12-27: built, first models
 The live table equals the research table on 546 bars x 93 coins x 26 features (0.005% of the values differ by more than 1%, only the volume features).
 First learning, last 365 days, closed trades: START 154 trades, net +1.30%, early 26.3%, -0.15 pp against all coins; MONEY 182, +0.33%, early 6.1%, -0.30 pp. **START sends the signals.** Both are slightly behind the average coin of the same bars this year: the start is better than the ordinary signals of the bot (-0.44% a trade), not better than the market.
+
+### 2026-12-27: the limit of 2 a day removed
+Operator: «не ограничивай бота количеством сигналов. мне важно их качество а не количество». The limit was left in against the same decision made earlier that day. Check on 2020-2026, a new model every year, months drawn (80%), output in `TREND_NO_LIMIT.txt`:
+| | signals | net a trade | minus all coins | 2024-26 minus all coins | book of 20, 2024-26 |
+|---|---|---|---|---|---|
+| START, 2 a day | 1 037 | +2.08% | +0.91 [0.40, 1.43] | +0.38 [-0.34, 1.14] | x1.17 |
+| **START, no limit** | 2 237 | +1.65% | +0.66 [0.37, 0.94] | **+0.53 [0.27, 0.79]** | x1.33 |
+| MONEY, 2 a day | 1 181 | +3.66% | +1.29 [0.74, 1.86] | +0.42 [-0.31, 1.17] | x1.22 |
+| **MONEY, no limit** | 1 391 | +4.30% | +1.26 [0.74, 1.79] | **+1.18 [0.50, 1.91]** | x1.66 |
+
+The floor (the score reached by 1.5 coin-days a day in the last 90 days) is the quality filter and stays: at 4 the advantage falls to +0.07 / +0.55 pp, at 0.25-0.5 it is not better in both arms. START then gives about 1 signal a day, up to 51 on one day, 35% won; such a day is one event of the market.
+Limits: years already seen, no fair histories for the version without a limit, the total number of signals is not a number of independent trials. START has 1 009 signals in section 1 and 1 037 here: two separate runs of the training, the reason was not looked into.
+The readout TREND-SIGNALS is unchanged; its weeks are drawn as whole groups.

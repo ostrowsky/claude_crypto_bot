@@ -394,7 +394,7 @@
    "min_trades": 40,
    "spec": "docs/specs/features/trend-signals-1227-spec.md",
    "expected": {
-    "signals_a_day": 0.35,
+    "signals_a_day": "about 1 (START), 0.55 (MONEY), no daily limit",
     "net": "+0.99 (2026), +0.84 (2024-25)",
     "against_same_bar": "-0.17 [-0.89, +0.63] (2026), +0.86 [-0.08, 1.84] (2024-25)"
    },

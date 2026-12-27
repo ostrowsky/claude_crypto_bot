@@ -26,7 +26,7 @@ import trend_core as C            # noqa: E402
 
 FOLDER = HERE.parent / ".runtime" / "trend"
 DAY, FIRST = 86_400_000, 1_509_494_400_000            # 2017-11-01, as in the research
-TAIL, PER_DAY_CAP, PURGE, LOOK, MIN_TRADES, LEARN_DAYS = 2600, 2, 120, 365, 5, 7
+TAIL, PURGE, LOOK, MIN_TRADES, LEARN_DAYS = 2600, 120, 365, 5, 7
 ARMS = ("MONEY", "START")
 LATE_MS = 45 * 60_000
 KEYS = ("t", "o", "h", "l", "c", "q")
@@ -139,12 +139,12 @@ def score(model, X: np.ndarray) -> np.ndarray:
     return out
 
 
-def choose(row: np.ndarray, floor: float, held: set, used: int) -> list:
-    """Columns bought at this bar: best first, not held, at or above the floor, at most PER_DAY_CAP a day."""
+def choose(row: np.ndarray, floor: float, held: set) -> list:
+    """Columns bought at this bar: every coin at or above the floor that is not held, best first. No limit on their number."""
     out = []
     if np.isfinite(floor):
         for c in np.argsort(-np.where(np.isfinite(row), row, -np.inf), kind="stable"):
-            if not row[c] >= floor or used + len(out) >= PER_DAY_CAP:
+            if not row[c] >= floor:
                 break
             if int(c) not in held:
                 out.append(int(c))
@@ -187,19 +187,16 @@ def advance(st: dict, bars: dict, coins: list, scores, t0: int, floor, model_id:
                         "net": round(net, 3), "days": round((x["ms"] - p["ms"]) / DAY, 1), "market": round(basket(bars, coins, p["ms"], x["ms"]), 3), "model": p.get("model")})
             del st["open"][sym]
     if last > st.get("last_bar", 0):
-        day = str(last // DAY)
-        used = st.get("used", {}).get(day, 0)
         held = {coins.index(s) for s in st["open"] if s in coins}
-        for c in [] if late else choose(scores[-1], floor, held, used):
+        for c in [] if late else choose(scores[-1], floor, held):
             sym = coins[c]
             live = bars[sym][1]
             if not live or live[0] != last + C.BAR_MS or int(bars[sym][0]["t"][-1]) != last:
                 continue                                           # the bar of the purchase has gone or this coin is behind
             st["open"][sym] = {"ms": live[0], "price": live[1], "model": model_id}
-            used += 1
             new.append({"kind": "buy", "id": f"buy {sym} {live[0]}", "coin": sym, "ms": live[0], "price": live[1], "score": round(float(scores[-1, c]), 4), "floor": round(float(floor), 4), "model": model_id, "year": st.get("year")})
-        st["used"], st["last_bar"] = {day: used}, last
-    st["pending"] = (st.get("pending", []) + new)[-50:]
+        st["last_bar"] = last
+    st["pending"] = (st.get("pending", []) + new)[-500:]
     return new
 
 
@@ -282,14 +279,12 @@ def fit(D: dict, arm: str, cut: int):
 
 
 def pick(S: np.ndarray, floor: np.ndarray, stop: np.ndarray) -> list:
-    """(bar, coin) of the signals: at most PER_DAY_CAP a day, not while the coin is held (stop = bar of the sale, -1 = still open)."""
-    free, used, out = np.zeros(S.shape[1], int), 0, []
+    """(bar, coin) of the signals: all above the floor of the day, not while the coin is held (stop = bar of the sale, -1 = still open)."""
+    free, out = np.zeros(S.shape[1], int), []
     for j in range(len(S)):
-        used = 0 if j % C.BPD == 0 else used
-        for c in choose(S[j], floor[j // C.BPD] if j // C.BPD < len(floor) else np.nan, set(np.flatnonzero(free > j).tolist()), used):
+        for c in choose(S[j], floor[j // C.BPD] if j // C.BPD < len(floor) else np.nan, set(np.flatnonzero(free > j).tolist())):
             out.append((j, c))
             free[c] = stop[j, c] if stop[j, c] >= 0 else len(S) + 1
-            used += 1
     return out
 
 
@@ -392,17 +387,20 @@ def _price(x: float) -> str:
     return f"{x:.8f}".rstrip("0").rstrip(".") if x < 1 else f"{x:.6g}"
 
 
-def text(e: dict) -> str:
+def text(group: list) -> str:
+    """One message for all purchases, or all sales, of one bar."""
+    e = group[0]
     when = time.strftime("%d.%m %H:%M", time.gmtime(e["ms"] / 1000))
+    many = len(group) > 1
     if e["kind"] == "buy":
-        return (f"🧭 *ПРОБНЫЙ сигнал: многодневный тренд — {e['coin']}*\n"
-                f"Цена {_price(e['price'])}, {when} UTC.\n"
-                "Держать до сообщения о продаже: обычно несколько дней, иногда недели.\n"
+        lines = "\n".join(f"• *{x['coin']}* — {_price(x['price'])}" for x in group)
+        return (f"🧭 *ПРОБНЫЙ сигнал: многодневный тренд*\n{lines}\nЦены на {when} UTC.\n"
+                + (f"Монет сразу {len(group)}: это одно событие рынка, они обычно растут и падают вместе.\n" if many else "")
+                + "Держать до сообщения о продаже: обычно несколько дней, иногда недели.\n"
                 f"{_past(e.get('year'))}"
                 "Прибыль дают редкие большие движения: обычная сделка — минус около 3%, в плюсе примерно 4 из 10.")
-    return (f"🏁 *ПРОБНЫЙ сигнал: тренд закончился — {e['coin']}*\n"
-            f"Продажа по {_price(e['price'])}, {when} UTC. Причина: {WHY.get(e['why'], e['why'])}.\n"
-            f"Итог *{e['net']:+.1f}%* после комиссий за {e['days']:.1f} дн.; все монеты списка за то же время {e['market']:+.1f}%.")
+    lines = "\n".join(f"• *{x['coin']}* по {_price(x['price'])}: *{x['net']:+.1f}%* за {x['days']:.1f} дн. (все монеты {x['market']:+.1f}%). {WHY.get(x['why'], x['why']).capitalize()}." for x in group)
+    return f"🏁 *ПРОБНЫЙ сигнал: тренд закончился, продажа*\n{lines}\n{when} UTC, итоги после комиссий."
 
 
 def ordinary_note() -> str:
@@ -445,26 +443,34 @@ async def run_once(send, now_ms=None) -> None:
 
 
 async def deliver(send) -> int:
-    """Every message once; a failed one waits for the next bar."""
+    """Every signal once, those of one bar together, 40 (sales: 20) a message; a failed message waits for the next bar."""
     import logging
-    sent = load_json(FOLDER / "sent.json", [])
-    n = 0
+    log = logging.getLogger(__name__)
+    sent, groups = load_json(FOLDER / "sent.json", []), []
     for e in load_json(FOLDER / "state.json", {}).get("pending", []):
         if e["id"] in sent:
             continue
+        g = groups[-1] if groups else None
+        if g and (g[0]["kind"], g[0]["ms"]) == (e["kind"], e["ms"]) and len(g) < (40 if e["kind"] == "buy" else 20):
+            g.append(e)
+        else:
+            groups.append([e])
+    n = 0
+    for g in groups:
         try:
-            await send(text(e))
+            await send(text(g))
         except Exception as x:
-            logging.getLogger(__name__).warning("trend_signals: send failed: %s", x)
+            log.warning("trend_signals: send failed: %s", x)
             break
-        n += 1
-        sent = (sent + [e["id"]])[-200:]
+        n += len(g)
+        sent = (sent + [e["id"] for e in g])[-1500:]
         save_json(FOLDER / "sent.json", sent)
-        try:
-            import botlog
-            botlog.log_trend_signal(e)
-        except Exception as x:
-            logging.getLogger(__name__).warning("trend_signals: botlog failed: %s", x)
+        for e in g:
+            try:
+                import botlog
+                botlog.log_trend_signal(e)
+            except Exception as x:
+                log.warning("trend_signals: botlog failed: %s", x)
     return n
 
 

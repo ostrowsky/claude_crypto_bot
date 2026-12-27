@@ -50,11 +50,10 @@ class T_(unittest.TestCase):
 
     def test_choice(self):
         x = np.array([.3, .9, np.nan, .8, .7])
-        self.assertEqual(T.choose(x, .5, set(), 0), [1, 3])
-        self.assertEqual(T.choose(x, .5, {1}, 0), [3, 4])
-        self.assertEqual(T.choose(x, .5, set(), 1), [1])
-        self.assertEqual(T.choose(x, .95, set(), 0), [])
-        self.assertEqual(T.choose(x, float("nan"), set(), 0), [])
+        self.assertEqual(T.choose(x, .5, set()), [1, 3, 4])          # every coin above the floor, no limit
+        self.assertEqual(T.choose(x, .5, {1}), [3, 4])
+        self.assertEqual(T.choose(x, .95, set()), [])
+        self.assertEqual(T.choose(x, float("nan"), set()), [])
 
     def test_sale_is_the_research_exit(self):
         b = bars()
@@ -166,8 +165,8 @@ class T_(unittest.TestCase):
         S = np.full((12, 3), .1)
         S[0, 0], S[1, 0], S[2, 1], S[3, 2], S[7, 0] = .9, .9, .8, .8, .7
         stop = np.full((12, 3), 7)
-        self.assertEqual(T.pick(S, np.array([.5, .5]), stop), [(0, 0), (2, 1), (7, 0)])      # held; two a day; sold
-        self.assertEqual(T.pick(S, np.array([.5, .5]), np.full((12, 3), -1)), [(0, 0), (2, 1)])
+        self.assertEqual(T.pick(S, np.array([.5, .5]), stop), [(0, 0), (2, 1), (3, 2), (7, 0)])      # held; no limit; sold
+        self.assertEqual(T.pick(S, np.array([.5, .5]), np.full((12, 3), -1)), [(0, 0), (2, 1), (3, 2)])
 
     def test_the_whole_learning_on_made_up_coins(self):
         coins = ["BTCUSDT"] + [f"C{i}USDT" for i in range(24)]
@@ -203,6 +202,21 @@ class T_(unittest.TestCase):
             self.assertEqual(asyncio.run(T.deliver(send)), 0)
         self.assertIn("ПРОБНЫЙ", got[0])
         self.assertIn("+5.2%", got[1])
+
+    def test_purchases_of_one_bar_are_one_message(self):
+        e = [{"kind": "buy", "id": f"b{i}", "coin": f"C{i}USDT", "ms": T0, "price": 1. + i} for i in range(150)] + [{"kind": "buy", "id": "n", "coin": "NUSDT", "ms": T0 + C.BAR_MS, "price": 2.}]
+        got = []
+
+        async def send(x):
+            got.append(x)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(T, "FOLDER", Path(d)), mock.patch("botlog.log_trend_signal", create=True) as log:
+            T.save_json(Path(d) / "state.json", {"pending": e})
+            self.assertEqual(asyncio.run(T.deliver(send)), 151)
+            self.assertEqual(asyncio.run(T.deliver(send)), 0)
+            self.assertEqual(log.call_count, 151)
+        self.assertLessEqual(max(map(len, got)), 4000)
+        self.assertTrue(all(sum(f"{x['coin']}*" in m for m in got) == 1 for x in e))
+        self.assertEqual(len(got), 5)                              # 40 coins in a message, the next bar apart
 
     def test_broken_state_stops_the_step(self):
         with tempfile.TemporaryDirectory() as d:

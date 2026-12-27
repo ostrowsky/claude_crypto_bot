@@ -1,0 +1,39 @@
+START floor 0.25 cap none n 564 max/day 25 net 2.02 won 37 money 0.81 [0.15 1.46] early 24.3 24-26 n 247 net 1.00 money 0.13 [-0.47  0.75] book 24-26 x1.12 {2020: (62, 6.2, 1.26), 2021: (51, -1.6, 4.05), 2022: (100, 1.9, 0.73), 2023: (104, 3.8, 0.64), 2024: (90, -1.9, -0.11), 2025: (71, 0.4, 0.78), 2026: (86, 4.5, -0.15)}
+START floor 0.5 cap none n 1031 max/day 40 net 2.12 won 37 money 0.94 [0.42 1.47] early 24.5 24-26 n 484 net 1.51 money 0.45 [0.   0.93] book 24-26 x1.44 {2020: (108, 5.3, 0.87), 2021: (89, -1.5, 3.71), 2022: (183, 1.7, 1.08), 2023: (167, 4.2, 0.77), 2024: (170, 0.5, 0.23), 2025: (135, 0.2, 1.27), 2026: (179, 3.4, 0.05)}
+START floor 1.5 cap 2 n 1037 max/day 2 net 2.08 won 37 money 0.91 [0.4  1.43] early 22.6 24-26 n 374 net 0.97 money 0.38 [-0.34  1.14] book 24-26 x1.17 {2020: (184, 5.5, 0.43), 2021: (144, 0.7, 1.78), 2022: (148, 1.7, 2.15), 2023: (187, 2.3, 0.81), 2024: (128, 2.5, 0.44), 2025: (126, -0.5, 0.83), 2026: (120, 1.0, -0.17)}
+START floor 1.5 cap none n 2237 max/day 51 net 1.65 won 35 money 0.66 [0.37 0.94] early 22.2 24-26 n 1111 net 1.07 money 0.53 [0.27 0.79] book 24-26 x1.33 {2020: (208, 5.0, -0.16), 2021: (193, 0.1, 1.85), 2022: (382, 1.2, 0.82), 2023: (343, 2.9, 0.69), 2024: (377, 1.8, 0.61), 2025: (340, -1.3, 0.41), 2026: (394, 2.4, 0.56)}
+START floor 4.0 cap none n 4578 max/day 73 net 0.72 won 33 money 0.07 [-0.13  0.26] early 19.5 24-26 n 2395 net 0.09 money 0.27 [0.07 0.47] book 24-26 x0.96 {2020: (384, 4.5, -0.88), 2021: (425, 0.2, -0.12), 2022: (735, -0.1, 0.11), 2023: (639, 2.0, -0.04), 2024: (721, 1.4, 0.18), 2025: (823, -1.7, -0.0), 2026: (851, 0.7, 0.61)}
+START floor 10.0 cap none n 8485 max/day 81 net 0.37 won 32 money 0.04 [-0.11  0.19] early 17.8 24-26 n 4528 net -0.64 money 0.24 [0.08 0.4 ] book 24-26 x0.34 {2020: (662, 5.3, -0.07), 2021: (846, 1.5, -0.95), 2022: (1298, -0.3, 0.37), 2023: (1151, 1.5, -0.3), 2024: (1261, 1.2, 0.34), 2025: (1593, -1.8, 0.1), 2026: (1674, -0.9, 0.3)}
+MONEY floor 0.25 cap none n 304 max/day 5 net 3.01 won 38 money 0.02 [-1.38  1.42] early 6.9 24-26 n 104 net 0.16 money -1.59 [-3.23  0.38] book 24-26 x1.00 {2020: (63, 2.4, -0.55), 2021: (47, 15.5, 4.58), 2022: (33, -2.3, -0.06), 2023: (57, 1.7, -0.11), 2024: (25, 1.5, -1.23), 2025: (26, 0.1, 1.02), 2026: (53, -0.4, -3.04)}
+MONEY floor 0.5 cap none n 559 max/day 7 net 4.26 won 41 money 1.33 [0.54 2.14] early 6.1 24-26 n 213 net 1.23 money -0.42 [-1.69  0.92] book 24-26 x1.13 {2020: (93, 5.6, 2.03), 2021: (81, 14.3, 2.97), 2022: (67, -1.1, 1.96), 2023: (105, 4.9, 2.61), 2024: (61, -0.1, -2.47), 2025: (45, 5.0, 2.98), 2026: (107, 0.4, -0.69)}
+MONEY floor 1.5 cap 2 n 1181 max/day 2 net 3.66 won 40 money 1.29 [0.74 1.86] early 8.1 24-26 n 448 net 1.01 money 0.42 [-0.31  1.17] book 24-26 x1.22 {2020: (203, 7.6, 2.86), 2021: (140, 10.5, 0.42), 2022: (169, -0.7, 1.73), 2023: (221, 4.3, 1.81), 2024: (167, 1.2, 0.0), 2025: (115, 1.8, 2.67), 2026: (166, 0.3, -0.73)}
+MONEY floor 1.5 cap none n 1391 max/day 17 net 4.30 won 42 money 1.26 [0.74 1.79] early 8.5 24-26 n 557 net 2.72 money 1.18 [0.5  1.91] book 24-26 x1.66 {2020: (213, 7.2, 2.52), 2021: (167, 12.4, 0.14), 2022: (185, -1.4, 1.0), 2023: (269, 4.1, 1.28), 2024: (199, 4.0, 0.4), 2025: (128, 3.4, 3.96), 2026: (230, 1.3, 0.32)}
+MONEY floor 4.0 cap none n 3143 max/day 26 net 2.90 won 38 money 0.55 [0.23 0.88] early 8.9 24-26 n 1345 net 1.20 money 0.18 [-0.19  0.6 ] book 24-26 x1.01 {2020: (408, 6.7, 0.51), 2021: (363, 10.1, 0.85), 2022: (445, -1.1, 0.79), 2023: (582, 2.7, 1.05), 2024: (461, 2.5, -0.05), 2025: (395, -0.5, 0.97), 2026: (489, 1.3, -0.23)}
+MONEY floor 10.0 cap none n 6124 max/day 33 net 2.62 won 37 money 0.71 [0.51 0.93] early 11.1 24-26 n 2678 net 0.95 money 0.65 [0.37 0.95] book 24-26 x1.19 {2020: (676, 7.2, 0.93), 2021: (789, 9.0, 0.63), 2022: (944, -1.2, 0.79), 2023: (1037, 2.5, 0.74), 2024: (907, 2.0, 0.51), 2025: (835, -1.3, 0.87), 2026: (936, 1.9, 0.57)}
+
+## Code
+import sys;sys.path.insert(0,'.')
+import numpy as np, trend_picker as T
+P=T.P
+def book(D,j,c,places=20):
+    # places of equal size, first come first served; marked only at the sale
+    eq=1.;op=[];cash=1.;low=1.;peak=1.
+    for a,b in sorted(zip(j,c)):
+        for x in sorted([x for x in op if x[0]<=a]): cash+=x[1]*(1+x[2]/100); op.remove(x)
+        eq=cash+sum(x[1] for x in op)
+        if len(op)<places and cash>=eq/places*.999:
+            q=eq/places; cash-=q; op.append((D["stop"][a,b] if D["stop"][a,b]>0 else 10**9,q,D["net"][a,b]))
+    return cash+sum(x[1]*(1+x[2]/100) for x in op)
+if __name__=="__main__":
+    D=T.load("look2026"); n=len(D["net"]); t=T.ms(T.START)+np.arange(n,dtype=np.int64)*P.BAR_MS
+    for arm in("START","MONEY"):
+        SC=T.scores(D,arm,range(2020,2027))
+        for per in(.25,.5,1.5,4.,10.):
+            for cap in((2,10**6) if per==1.5 else (10**6,)):
+                T.PER_DAY,T.CAP=per,cap; pk=[]
+                for y,a,s,_ in SC:
+                    st=np.where(D["stop"][a:a+len(s)]>=0,D["stop"][a:a+len(s)]-a,-1); pk+=[(j+a,c) for j,c in T.pick(s,T.floors(s),st)]
+                j,c=np.array(pk).T; mo=t[j].astype("datetime64[ms]").astype("datetime64[M]").astype(int); y=mo//12+1970
+                net=D["net"][j,c]; d=T.against(D["net"],pk); z=np.percentile(T.draws(d,mo),[10,90]).round(2); day=t[j]//T.DAY
+                k=y>=2024; z2=np.percentile(T.draws(d[k],mo[k]),[10,90]).round(2)
+                print(arm,"floor",per,"cap",cap if cap<9 else "none","n",len(j),"max/day",np.bincount((day-day.min()).astype(int)).max(),"net %.2f won %.0f money %.2f"%(net.mean(),100*(net>0).mean(),d.mean()),z,"early %.1f"%(100*np.nanmean(D["early"][j,c])),"24-26 n %d net %.2f money %.2f"%(k.sum(),net[k].mean(),d[k].mean()),z2,"book 24-26 x%.2f"%book(D,j[k],c[k]),{int(u):(int((y==u).sum()),round(float(net[y==u].mean()),1),round(float(d[y==u].mean()),2)) for u in np.unique(y)},flush=True)
