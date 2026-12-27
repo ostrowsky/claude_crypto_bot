@@ -357,6 +357,29 @@
     "anomaly": "the live floor differs from floor_new"
    },
    "rollback": "LEADER_EXIT_FLOOR_PCT = 0.08 + restart"
+  },
+  {
+   "id": "CRASH-ALERT",
+   "title": "trial message at a market-wide crash, 24 h result",
+   "kind": "computed",
+   "fn": "readout_crash_alert",
+   "flag": "CRASH_ALERT_ENABLED",
+   "switched_on_utc": "2026-12-27T14:00:00Z",
+   "window_from": "2026-12-27",
+   "due": "2027-12-27",
+   "min_days": 180,
+   "min_trades": 8,
+   "spec": "docs/specs/features/crash-alert-1227-spec.md",
+   "expected": {
+    "mean_pct": "+4.23 [+2.88, +5.94] (80%, 45 events 2021-2025); 2024-25 +7.18 (13)",
+    "worst_pct": -21.7
+   },
+   "criteria": {
+    "keep": "lower 80% bound of the mean 24 h result > 0",
+    "rollback": "upper 80% bound < 0",
+    "otherwise": "inconclusive; the strict judgement stays with CAP-SHADOW"
+   },
+   "rollback": "CRASH_ALERT_ENABLED = False + restart"
   }
  ]
 }

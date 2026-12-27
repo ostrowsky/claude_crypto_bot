@@ -39,6 +39,7 @@ from strategy import (
 import botlog
 import poll_heartbeat
 import leader_alert
+import crash_alert
 import leader_exit
 import critic_dataset
 import ml_dataset
@@ -6973,6 +6974,23 @@ async def monitoring_loop(state: MonitorState, send: SendFn) -> None:
                             except Exception as _la_err:
                                 log.warning("leader alert failed: %s", _la_err)
                         state.__dict__["leader_alert_task"] = asyncio.create_task(_run_leader_alert())
+
+                # ── Trial message at a market-wide crash (2026-12-27) ───────
+                # Once per new closed 15m bar, in the background. Info only: it
+                # never opens a position. crash-alert-1227-spec.md
+                if crash_alert.enabled():
+                    _ca_bar = int(time.time() * 1000) // (15 * 60 * 1000)
+                    _ca_task = state.__dict__.get("crash_alert_task")
+                    if (state.__dict__.get("crash_alert_bar") != _ca_bar
+                            and (_ca_task is None or _ca_task.done())):
+                        state.__dict__["crash_alert_bar"] = _ca_bar
+
+                        async def _run_crash_alert() -> None:
+                            try:
+                                await crash_alert.run_once(session, send, list(config.load_watchlist()))
+                            except Exception as _ca_err:
+                                log.warning("crash alert failed: %s", _ca_err)
+                        state.__dict__["crash_alert_task"] = asyncio.create_task(_run_crash_alert())
 
                 # Heartbeat каждые ~10 минут (600с / POLL_SEC итераций)
                 _heartbeat_counter += 1

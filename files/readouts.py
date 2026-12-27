@@ -267,6 +267,20 @@ def readout_leader_alert(r: dict, ctx: dict) -> dict:
     return out
 
 
+def readout_crash_alert(r: dict, ctx: dict) -> dict:
+    """Mean 24 h result of the trial crash messages, 80% bootstrap interval (crash-alert-1227-spec.md §3)."""
+    import random
+    v = [float(e["mean_pct"]) for e in scan_events(r["window_from"], {"crash_alert_result"})]
+    out = {"days": len(ctx["days"]), "results": len(v), "mean_pct": round(sum(v) / len(v), 3) if v else None,
+           "won": sum(x > 0 for x in v), "_n_trades": len(v), "_verdict": "INCONCLUSIVE"}
+    if len(v) >= 2:
+        rnd = random.Random(1227)
+        b = sorted(sum(rnd.choices(v, k=len(v))) / len(v) for _ in range(4000))
+        out["interval80"] = [round(b[400], 3), round(b[3599], 3)]
+        out["_verdict"] = "KEEP" if b[400] > 0 else "ROLLBACK_SUGGESTED" if b[3599] < 0 else "INCONCLUSIVE"
+    return out
+
+
 def readout_delegated(r: dict, ctx: dict) -> dict:
     out = {"days": len(ctx["days"]), "scheduled_task": r.get("scheduled_task")}
     if r["id"] == "LEADER-POSITIONING":
@@ -1193,6 +1207,7 @@ def readout_leader_floor(r: dict, ctx: dict) -> dict:
 
 
 FNS = {"readout_corr_cap3": readout_corr_cap3,
+       "readout_crash_alert": readout_crash_alert,
        "readout_leader_floor": readout_leader_floor,
        "readout_weak_exit_shadow": readout_weak_exit_shadow,
        "readout_leader_positioning_oi": readout_leader_positioning_oi,

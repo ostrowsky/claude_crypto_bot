@@ -336,6 +336,18 @@ def log_leader_alert(sym: str, price: float, rank: int, ret: float, hold_bars: i
     })
 
 
+def log_crash_alert(bar_ts: int, price_bar_ts: int, share: float, n: int) -> None:
+    """Trial message "the whole market crashed" (crash_alert.py) -- not a buy signal. Spec: crash-alert-1227-spec.md."""
+    _write({"event": "crash_alert", "sym": "MARKET", "tf": "15m", "bar_ts": int(bar_ts), "price_bar_ts": int(price_bar_ts),
+            "share": round(float(share), 4), "n": int(n)})
+
+
+def log_crash_alert_result(bar_ts: int, exit_ms: int, mean_pct: float, won_pct: float, n: int) -> None:
+    """Result of an equal purchase of all coins 24 h after the message, costs included."""
+    _write({"event": "crash_alert_result", "sym": "MARKET", "tf": "15m", "bar_ts": int(bar_ts), "exit_ms": int(exit_ms),
+            "mean_pct": round(float(mean_pct), 3), "won_pct": round(float(won_pct), 1), "n": int(n)})
+
+
 def log_tq_zero_forecast_pass(sym: str, tf: str, price: float, bar_ts: Optional[int] = None) -> None:
     """A 15m trend candidate that trend_quality would have blocked on forecast 0.000
     and now lets through as "no data" (TREND_15M_QUALITY_ZERO_FORECAST_AS_NO_DATA).

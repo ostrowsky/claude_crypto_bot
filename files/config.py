@@ -1410,6 +1410,14 @@ LEADER_ALERT_MIN_RET: float = 0.075
 LEADER_ALERT_HOLD_BARS: int = 8
 LEADER_ALERT_MAX_PER_DAY: int = 3
 LEADER_ALERT_FETCH_CONCURRENCY: int = 8
+# TRIAL message at a market-wide crash (operator, 2026-12-27; crash_alert.py): half of the watchlist
+# lost 10% (log) in 4 h -> a rebound of a day is likely: +4.2% in 24 h on 45 events of 2021-2025,
+# worst -21.7%. Information, opens nothing; a second message with the result comes after 24 h.
+# crash-alert-1227-spec.md. Rollback: False.
+CRASH_ALERT_ENABLED: bool = True
+CRASH_ALERT_DROP_LOG: float = 0.10
+CRASH_ALERT_SHARE: float = 0.50
+CRASH_ALERT_MIN_COINS: int = 50
 # Leader exit mode (X-7b, operator 2026-09-27; leader_exit.py). A 15m position
 # whose coin is top-3 of the day by return since the UTC open at >= +5% is held on
 # a wide trail (stop reset to close - max(k*ATR, floor*close), then ratchet); every
