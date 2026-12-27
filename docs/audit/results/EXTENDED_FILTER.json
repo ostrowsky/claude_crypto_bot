@@ -1,0 +1,146 @@
+{
+ "spec": "extended-coin-filter-1227-spec.md",
+ "result": {
+  "signals": 7072,
+  "removed": 2776,
+  "months": 10,
+  "money_exit_b": {
+   "kept": -0.26735972024406357,
+   "removed": -0.8337795000169025,
+   "gap": 0.566419779772839,
+   "gap_80": [
+    -0.025,
+    1.154
+   ],
+   "p": 0.8882
+  },
+  "net_bot_exit": {
+   "kept": -0.42134431027289204,
+   "removed": -0.4680716833511376,
+   "gap": 0.04672737307824554,
+   "gap_80": [
+    -0.055,
+    0.15
+   ],
+   "p": 0.7178
+  },
+  "early_trend_pct": {
+   "kept": 9.876237623762377,
+   "removed": 9.75975975975976,
+   "gap": 0.11647786400261673,
+   "gap_80": [
+    -2.028,
+    1.977
+   ],
+   "p": 0.52205
+  },
+  "leader_pct": {
+   "kept": 6.308193668528864,
+   "removed": 17.363112391930837,
+   "gap": -11.054918723401972,
+   "gap_80": [
+    -12.32,
+    -9.774
+   ],
+   "p": 0.0
+  },
+  "early_leader_pct": {
+   "kept": 2.188081936685289,
+   "removed": 2.413544668587896,
+   "gap": -0.22546273190260724,
+   "gap_80": [
+    -0.567,
+    0.082
+   ],
+   "p": 0.18285
+  },
+  "trends_total": 553,
+  "leaders_total": 802,
+  "trends_early": {
+   "now": 288,
+   "after": 235,
+   "lost": 53,
+   "lost_random_10_50_90": [
+    58.0,
+    66.0,
+    75.0
+   ]
+  },
+  "leaders_any": {
+   "now": 551,
+   "after": 247,
+   "lost": 304,
+   "lost_random_10_50_90": [
+    163.0,
+    177.0,
+    191.0
+   ]
+  },
+  "leaders_early": {
+   "now": 154,
+   "after": 94,
+   "lost": 60,
+   "lost_random_10_50_90": [
+    51.0,
+    59.0,
+    67.0
+   ]
+  },
+  "by_fifth": {
+   "1": {
+    "signals": 876,
+    "early_trend": 8.0,
+    "leader": 6.7,
+    "early_leader": 1.9
+   },
+   "2": {
+    "signals": 882,
+    "early_trend": 7.9,
+    "leader": 5.4,
+    "early_leader": 2.0
+   },
+   "3": {
+    "signals": 1017,
+    "early_trend": 10.4,
+    "leader": 5.7,
+    "early_leader": 1.7
+   },
+   "4": {
+    "signals": 1521,
+    "early_trend": 11.7,
+    "leader": 7.0,
+    "early_leader": 2.8
+   },
+   "5": {
+    "signals": 2776,
+    "early_trend": 9.8,
+    "leader": 17.4,
+    "early_leader": 2.4
+   }
+  },
+  "p_money": 0.8882,
+  "early_kept": 9.876237623762377,
+  "early_all": 9.829952267303103,
+  "leaders_lost": 60,
+  "leaders_lost_random": 59.0,
+  "verdict": "TRADE_OFF"
+ },
+ "provenance": {
+  "code": {
+   "head": "15590931f344b8757773e74ca1ccdf4414f15c8d",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "5adbfcf3de189ee1",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-27T11:47:35.595542+00:00"
+ }
+}
