@@ -19,14 +19,48 @@ if str(HERE) not in sys.path:
 
 import predict_map as M           # noqa: E402
 
-HOLD, YEARS, WORLDS, SHIFTS, LEVEL = 7, (2019, 2020, 2021, 2022, 2023), 50, 100, .80
-CLIP, PENALTY, MIN_DAYS, COST, GROUPS = 30., .01, 60, .30, 5
+HOLD, YEARS, WORLDS, SHIFTS, LEVEL = 7, (2020, 2021, 2022, 2023), 50, 100, .80
+BREAK, CLIP, PENALTY, MIN_DAYS, COST, GROUPS = 3, 30., .01, 60, .30, 5
 NAMES = {0: "calm fall", 1: "stormy fall", 2: "calm rise", 3: "stormy rise"}
 D0 = M.ms(M.FIRST) // M.DAY
 
 
 def _day(d: str) -> int:
     return M.ms(d) // M.DAY - D0
+
+
+# ------------------------------------------------------------------ the archive
+def joined(b: dict, world: int) -> tuple:
+    """(price at the start of the day, turnover of the previous day) of one pair. Only a break longer than BREAK days starts a
+    new column: a stop of the whole exchange cuts nothing. In a random history the jump over a break gets a random sign too."""
+    import gpt_models as G
+    days = M.ms(M.END) // M.DAY - D0
+    parts = np.split(np.arange(len(b["t"])), np.flatnonzero(np.diff(b["t"]) > BREAK * M.DAY) + 1) if len(b["t"]) else []
+    p, q = np.full((days, len(parts)), np.nan), np.full((days, len(parts)), np.nan)
+    for i, k in enumerate(parts):
+        x = G.shuffle({a: v[k] for a, v in b.items()}, world)
+        d = (x["t"] // M.DAY - D0).astype(int)
+        first = np.r_[True, np.diff(d) > 0]                        # on a day of a stop the first price is a few hours late
+        p[d[first], i] = x["o"][first]
+        u = d[first][d[first] + 1 < days]
+        q[u + 1, i] = np.bincount(d, x["q"], days)[u]
+    return p, q
+
+
+def _bars() -> dict:
+    """All 4h bars before 2024, also the short stretches between two stops, which gpt_models leaves out."""
+    import pickle
+    import experiment_p6_newdata as E
+    f = E.DATA / "gpt_models" / "bars_whole_before_2024.pkl"
+    if not f.exists():
+        out = {}
+        for s in E.own_pairs():
+            b = E.own_bars(s)
+            k = (b["t"] >= M.ms(M.FIRST)) & (b["t"] < M.ms(M.END))
+            if k.sum() > 1:
+                out[s] = {a: v[k] for a, v in b.items()}
+        f.write_bytes(pickle.dumps(out))
+    return pickle.loads(f.read_bytes())
 
 
 # ------------------------------------------------------------------ regime
@@ -172,8 +206,7 @@ def market(D: dict, g) -> dict:
 
 # ------------------------------------------------------------------ study
 def _world(w: int) -> dict:
-    import gpt_models as G
-    z = [M.columns(v, w) for v in G._bars().values()]
+    z = [joined(v, w) for v in _bars().values()]
     h = history(np.column_stack([a for a, _ in z]), np.column_stack([b for _, b in z]))
     r = {"cascade": float(h["cascade"].mean()), "single": float(h["single"].mean()), "repeat": repeat(h["D"], h["regime"])["correlation"]}
     if w:
@@ -184,16 +217,15 @@ def _world(w: int) -> dict:
 
 
 def decide(r: dict) -> dict:
-    a = r["p_cascade"] >= LEVEL and r["above_fair"] >= LEVEL and r["years_up"] >= 4 and r["cascade"] > COST
+    a = r["p_cascade"] >= LEVEL and r["above_fair"] >= LEVEL and r["years_up"] >= 3 and r["cascade"] > COST
     b = r["p_difference"] >= LEVEL and r["above_shifted"] >= LEVEL and r["difference"] > 0
     return {"A_cascade_chooses_coins": bool(a), "B_regimes_help": bool(b), "verdict": "ASK_FOR_THE_LOOK" if a and b else "SINGLE_MODEL" if a else "CLOSED"}
 
 
 def study() -> dict:
-    import gpt_models as G
     import p6_core as P
     import wide_hold as W
-    G._bars()
+    _bars()
     with Pool(4) as p:
         z = p.apply(_world, (0,))
         print("real", z["cascade"], z["single"], z["repeat"], flush=True)

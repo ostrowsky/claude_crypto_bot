@@ -16,7 +16,7 @@ def history(link=0., k=60, seed=1):
     """Two market states that take turns; the 7-day winners go on in rises and turn back in falls by `link` a day."""
     g = np.random.default_rng(seed)
     r = g.normal(0, .03, (N, k))
-    up = np.sin(np.arange(N) / 45) > 0
+    up = np.repeat(np.arange(N) % 2 == 0, g.integers(25, 160, N))[:N]
     for i in range(8, N):
         r[i] += link * (1 if up[i] else -1) * np.sign(r[i - 7:i].sum(0) - np.median(r[i - 7:i].sum(0))) + (.01 if up[i] else -.01)
     return 100 * np.exp(np.cumsum(r, 0)), np.full((N, k), 5e6)
@@ -52,6 +52,16 @@ class T(unittest.TestCase):
     def test_rare_regime_uses_the_single_model(self):
         self.assertEqual(R.chosen({0: "a", "all": "s"}, 0), "a")
         self.assertEqual(R.chosen({0: "a", "all": "s"}, 3), "s")
+
+    def test_short_stop_does_not_cut_the_series(self):
+        n = 60 * 6
+        seg = lambda d, px: {"t": (D0 + 700 + d) * R.M.DAY + np.arange(n) * R.M.P.BAR_MS, "q": np.ones(n), **{k: np.full(n, px) for k in "ohlc"}}        # noqa: E731
+        both = lambda *x: {k: np.concatenate([y[k] for y in x]) for k in x[0]}        # noqa: E731
+        p, q = R.joined(both(seg(0, 1.), seg(61, 5.), seg(140, 9.)), 0)
+        self.assertEqual(p.shape[1], 2)
+        self.assertEqual((p[700, 0], p[761, 0], p[840, 1]), (1., 5., 9.))
+        self.assertTrue(np.isnan(p[760, 0]))
+        self.assertEqual(q[701, 0], 6.)
 
     def test_break_even(self):
         y = np.array([5., 5., -3., -3.])             # after the cost of 1: +4 and -4
