@@ -1583,6 +1583,15 @@ REFUTED: at 3/5/10 msg/day precision rises to 0.47/0.36/0.25 (vs 0.11) but early
 winner catches drop to 0-1 of 18 -- the precise scores already contain the answer
 (late). Spec: `docs/specs/features/valid-proposals-1001-spec.md`.
 
+### Trial signals of multi-day trends, impulse 15m off, weekly learning (2026-12-27, operator)
+
+`files/trend_signals.py` + `trend_core.py` (a copy of the research rule), `TREND_SIGNALS_ENABLED = True`: at every closed 4h bar a separate process ranks the 93 coins, at most 2 purchases a day,
+exit B, messages marked "trial", no position. State in `.runtime/trend/`. Two models: START (early part of a rise) and MONEY (result minus all coins). Every 7 days both are retrained behind a guard and the arm
+with the better closed trades of the last 365 days sends the signals (START now). Same days 2026-03..12 (`picker-vs-bot-1227-spec.md`, verdict KEEP): net +1.42% a trade against the bot's -0.44%, early 26.5% against 9.8%, but no edge over ordinary coins of the same moment.
+MONEY had been dropped on defective shuffled histories: 2020-26 +1.29 pp [+0.74, +1.86] over all coins, above 5 of 5 fair histories, but 2024-26 only +0.42 [-0.31, +1.17] and 8% early.
+`IMPULSE_15M_ENABLED = False`: candidates go to `impulse_15m_shadow`. Ordinary purchase messages carry the line "observation". Readouts TREND-SIGNALS (2027-06-27), IMPULSE-15M-OFF (2027-03-27).
+Rollback: the two flags + restart. Spec: `docs/specs/features/trend-signals-1227-spec.md`.
+
 ### Trial message at a market-wide crash (2026-12-27, operator)
 
 `files/crash_alert.py`, `CRASH_ALERT_ENABLED = True`: when at least half of the watchlist (>= 50 coins with data) lost 10% (log) in 4 h at a
@@ -1926,6 +1935,8 @@ MODE_RANGE_QUALITY_GUARD_ENABLED = False      # OFF by operator 2026-10-01; shad
 MODEL_HEALTH_ENABLED = True                   # morning-report model health: own-target AUC, input PSI, run manifests (2026-10-05, model-health-1005-spec.md)
 ML_PROMOTION_MATCHED_ADMISSION_ENABLED = False  # SHADOW: ML promotion + live floor at the incumbent's admitted share (2026-10-09, ml-admission-match-1009-spec.md)
 RSI_DIV_HOLD_SHADOW_ENABLED = True            # SHADOW: logs weak_exit_shadow when a 15m RSI-divergence exit has >= +0.5% (readout WEAK-HOLD-SHADOW 11-30, weak-exit-shadow-1020-spec.md)
+TREND_SIGNALS_ENABLED = True                  # trial signals of multi-day trends with weekly learning, no position (2026-12-27, trend-signals-1227-spec.md)
+IMPULSE_15M_ENABLED = False                   # impulse on 15m off, logged as impulse_15m_shadow (2026-12-27, trend-signals-1227-spec.md)
 CRASH_ALERT_ENABLED = True                    # trial message when half of the watchlist lost 10% in 4 h, result after 24 h; not a buy (2026-12-27, crash-alert-1227-spec.md)
 FORCED_EXIT_LABEL_ENABLED = True              # prune / rotation exits carry their real reason, not "ATR-трейл пробит" (2026-11-26, forced-exit-label-1126-spec.md)
 ```
