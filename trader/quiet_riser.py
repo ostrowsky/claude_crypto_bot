@@ -157,7 +157,8 @@ def study() -> dict:
 
 
 # ------------------------------------------------------------------ the bot's signals by the coin's 24-hour return
-def bot() -> dict:
+def signals() -> tuple:
+    """The bot's signals with the fifth of the coin's 24-hour return, and the number of multi-day rises of the watchlist."""
     import execution_replay as R
     import experiment_p6_newdata as E
     import patient_exit as X
@@ -181,8 +182,14 @@ def bot() -> dict:
             continue
         g = 1 + min(4, int(5 * sum(v < ret[s] for c, v in ret.items() if c != s) / len(ret)))
         q = Z[s][3][up(t)]
-        rows.append((g, t, 100 * (b / a * P.KEEP - 1), 100 * (q[1] / q[2] * P.KEEP - 1) - mean[up(t)]))
-    r = np.array(rows, float)
+        rise = next((f"{s} {x}" for x, y in Z[s][4] if x <= up(t) <= y), "") if q[3] == 1 else ""
+        rows.append({"coin": s, "t": t, "price": a, "fifth": g, "net": 100 * (b / a * P.KEEP - 1), "money": 100 * (q[1] / q[2] * P.KEEP - 1) - mean[up(t)], "early": q[3], "rise": rise})
+    return rows, sum(len(Z[s][4]) for s in watch if s in Z)
+
+
+def bot() -> dict:
+    import patient_exit as X
+    r = np.array([[x[k] for k in ("fifth", "t", "net", "money")] for x in signals()[0]], float)
     r = r[np.isfinite(r[:, 3])]
     out = {}
     for g in range(1, 6):

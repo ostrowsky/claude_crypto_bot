@@ -10,3 +10,5 @@
   picker passed the bootstrap at 88% and lost to three of five shuffled histories.
 
 - **Correction 2026-12-26 (`shuffle-defect-1226-spec.md`):** "shuffled histories" now means the fair history of `trader/fair_game.py`. Bars permuted one by one were themselves predictable and made the test too strict for models that rank coins.
+
+**Amended 2026-12-27 (operator: «не больше двух входов в день - не строгое требование. сигналов может быть больше приоритет - их качество»).** The limit of 2 signals a day is no longer a condition for new tests. Quality decides: every signal is counted, signals of one bar are one event, volume is reported beside it. Finished tests are not re-judged.
