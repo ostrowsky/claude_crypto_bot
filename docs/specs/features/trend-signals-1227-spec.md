@@ -74,3 +74,4 @@ Operator: «не ограничивай бота количеством сигн
 The floor (the score reached by 1.5 coin-days a day in the last 90 days) is the quality filter and stays: at 4 the advantage falls to +0.07 / +0.55 pp, at 0.25-0.5 it is not better in both arms. START then gives about 1 signal a day, up to 51 on one day, 35% won; such a day is one event of the market.
 Limits: years already seen, no fair histories for the version without a limit, the total number of signals is not a number of independent trials. START has 1 009 signals in section 1 and 1 037 here: two separate runs of the training, the reason was not looked into.
 The readout TREND-SIGNALS is unchanged; its weeks are drawn as whole groups.
+Learning repeated without the limit, last 365 days: START 450 trades, net +1.91%, +0.69 pp, early 24.4%; MONEY 262, +1.32%, +0.22 pp. START keeps sending. Live since 17:58 UTC.

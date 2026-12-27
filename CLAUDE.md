@@ -1585,7 +1585,7 @@ winner catches drop to 0-1 of 18 -- the precise scores already contain the answe
 
 ### Trial signals of multi-day trends, impulse 15m off, weekly learning (2026-12-27, operator)
 
-`files/trend_signals.py` + `trend_core.py` (a copy of the research rule), `TREND_SIGNALS_ENABLED = True`: at every closed 4h bar a separate process ranks the 93 coins, at most 2 purchases a day,
+`files/trend_signals.py` + `trend_core.py` (a copy of the research rule), `TREND_SIGNALS_ENABLED = True`: at every closed 4h bar a separate process ranks the 93 coins and buys every one above the floor (no daily limit, operator: quality, not quantity; without the limit 2024-26 is +0.53 pp [+0.27, +0.79] over all coins, with it +0.38),
 exit B, messages marked "trial", no position. State in `.runtime/trend/`. Two models: START (early part of a rise) and MONEY (result minus all coins). Every 7 days both are retrained behind a guard and the arm
 with the better closed trades of the last 365 days sends the signals (START now). Same days 2026-03..12 (`picker-vs-bot-1227-spec.md`, verdict KEEP): net +1.42% a trade against the bot's -0.44%, early 26.5% against 9.8%, but no edge over ordinary coins of the same moment.
 MONEY had been dropped on defective shuffled histories: 2020-26 +1.29 pp [+0.74, +1.86] over all coins, above 5 of 5 fair histories, but 2024-26 only +0.42 [-0.31, +1.17] and 8% early.
