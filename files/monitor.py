@@ -40,6 +40,7 @@ import botlog
 import poll_heartbeat
 import leader_alert
 import crash_alert
+import trade_messages
 import trend_signals
 import leader_exit
 import critic_dataset
@@ -3337,6 +3338,7 @@ def _pos_to_dict(pos: "OpenPosition") -> dict:
         "last_macd_bar_i": pos.last_macd_bar_i,
         "bandit_arm": getattr(pos, "bandit_arm", None),
         "buy_notified": getattr(pos, "buy_notified", True),
+        "announced": bool(getattr(pos, "announced", True)),
         "leader_mode": bool(getattr(pos, "leader_mode", False)),
         "leader_since_ts": int(getattr(pos, "leader_since_ts", 0) or 0),
         "forced_exit_kind": getattr(pos, "forced_exit_kind", "") or "",
@@ -3379,6 +3381,7 @@ def _pos_from_dict(d: dict) -> "OpenPosition":
         last_macd_bar_i=d.get("last_macd_bar_i", -1),
         bandit_arm=d.get("bandit_arm"),
         buy_notified=d.get("buy_notified", True),  # True = старые позиции не получат повтор
+        announced=bool(d.get("announced", True)),
         leader_mode=bool(d.get("leader_mode", False)),
         leader_since_ts=int(d.get("leader_since_ts", 0) or 0),
         forced_exit_kind=str(d.get("forced_exit_kind", "") or ""),
@@ -3702,6 +3705,8 @@ class OpenPosition:
     # Если False — значит await send() при входе бросил исключение и позиция
     # осталась «немой». При следующем поллинге перед SELL будет ретрансляция.
     buy_notified: bool = False
+    # The purchase message really went to the chat (trade_messages.py): only then the sale is sent.
+    announced: bool = True
 
     # Leader exit mode (X-7b, leader_exit.py): once the coin leads the day the
     # position is held on a wide trail and every other exit is skipped.
@@ -6821,7 +6826,7 @@ async def monitoring_loop(state: MonitorState, send: SendFn) -> None:
                     _poll_cursor = (_start + _budget) % max(1, len(_rest))
                     _coins = _held + _slice
                 tasks = [
-                    _poll_coin(session, r, state, send)
+                    _poll_coin(session, r, state, trade_messages.for_coin(send, state.positions, r.symbol))
                     for r in _coins
                 ]
                 results = await asyncio.gather(*tasks, return_exceptions=True)

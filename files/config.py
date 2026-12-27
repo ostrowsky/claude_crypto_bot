@@ -1428,6 +1428,10 @@ CRASH_ALERT_MIN_COINS: int = 50
 # No proven advantage over other coins of the same moment (2026: -0.17 pp). trend-signals-1227-spec.md.
 # Rollback: False + restart.
 TREND_SIGNALS_ENABLED: bool = True
+# Messages about ordinary trades (purchase, sale) are off (operator, 2026-12-27): -0.44% a trade in 2026-03..12, no better
+# than ordinary coins. The rules still trade and are logged; a position whose purchase was sent still gets its sale.
+# ordinary-messages-off-1227-spec.md. Rollback: True + restart.
+ORDINARY_TRADE_MESSAGES_ENABLED: bool = False
 # Only this model sends (operator, 2026-12-27): MONEY's advantage is a trace of the surviving coins of the list
 # (-0.34 pp on 493 other coins, START +0.87). Read by every step, no restart. "" = choice by the last year (rollback).
 TREND_SIGNALS_ARM: str = "START"
