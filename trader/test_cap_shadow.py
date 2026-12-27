@@ -84,6 +84,56 @@ class TestStep(unittest.TestCase):
         self.assertEqual([x for x in r if x["kind"] == "result"], [])        # exit bar not closed
 
 
+class TestLateCandles(unittest.TestCase):
+    """Amendment 2026-12-27: candles that are not downloaded yet are not a delisting."""
+
+    def test_result_waits_for_the_candles(self):
+        import cap_shadow as S
+        grid, pairs, uni = crash_market((300,))
+        x = 300 + 1 + H                                            # the exit bar
+        cut = lambda n: {k: (t[t <= grid[n]], c[t <= grid[n]]) for k, (t, c) in pairs.items()}      # noqa: E731
+        st, r = S.step(cut(x - 1), uni, {}, now_after(grid, x) + 120_000, zero_fm())
+        self.assertEqual([q for q in r if q["kind"] == "result"], [])
+        self.assertEqual(len(st["open"]), 1)
+        st, r = S.step(cut(x + 4), uni, st, now_after(grid, x + 4), zero_fm())
+        res = [q for q in r if q["kind"] == "result"]
+        self.assertEqual(len(res), 1)
+        self.assertGreater(res[0]["ret_pct"], -49)
+
+    def test_recheck_corrects_and_readout_takes_the_last(self):
+        import cap_shadow as S
+        grid, pairs, uni = crash_market((300,))
+        t = int(grid[300])
+        old = [{"kind": "event", "t_ms": t}, {"kind": "result", "t_ms": t, "ret_pct": -50.0, "n_pairs": 60, "rand_mean_pct": -1.0}]
+        new = S.recheck(old, pairs, uni, now_after(grid, len(grid) - 1), zero_fm())
+        self.assertEqual([q["kind"] for q in new], ["correction"])
+        self.assertNotEqual(new[0]["ret_pct"], -50.0)
+        self.assertEqual(S.recheck(old + new, pairs, uni, now_after(grid, len(grid) - 1), zero_fm()), [])
+        self.assertEqual([q["ret_pct"] for q in S.last_results(old + new)], [new[0]["ret_pct"]])
+
+    def test_broken_cache_is_rebuilt(self):
+        import cap_shadow as S
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "first_bar.json").write_text("", encoding="utf-8")
+            self.assertEqual(set(S._first_bars(Path(d), [])), {"_day"})
+            self.assertTrue(json.loads((Path(d) / "first_bar.json").read_text(encoding="utf-8")))
+
+    def test_daily_report_names_a_silent_record(self):
+        import os
+        import time
+        import trader_report as R
+        with tempfile.TemporaryDirectory() as d:
+            for name, age in (("cap_shadow", 7), ("sig01", 1)):
+                (Path(d) / name).mkdir()
+                f = Path(d) / name / "state.json"
+                f.write_text("{}", encoding="utf-8")
+                os.utime(f, (time.time() - age * 3600,) * 2)
+            L = R.stale_records(Path(d), ("cap_shadow", "sig01"))
+            self.assertEqual(len(L), 1)
+            self.assertIn("cap_shadow", L[0])
+        self.assertIn("не обновл", R.build("2026-12-26", [], stale=["  cap_shadow не обновлялась 7 ч"]))
+
+
 class TestRunStepFlag(unittest.TestCase):
     def test_disabled_writes_nothing(self):
         import cap_shadow as S

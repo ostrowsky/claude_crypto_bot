@@ -127,7 +127,7 @@ def _wide_block(w) -> list:
 
 
 def build(day: str, day_rows, shadow_rows=None, demo_fills=None, exchange_rows=None, snapshot_share=None,
-          shadow_R=None, executor_rows=None, wide=None, parity=None) -> str:
+          shadow_R=None, executor_rows=None, wide=None, parity=None, stale=None) -> str:
     rows = list(day_rows.values()) if isinstance(day_rows, dict) else list(day_rows or [])
     cur = next((r for r in sorted(rows, key=lambda r: r.get("revision", 0), reverse=True) if r["day"] == day), None)
     L = [f"Трейдер, демо-счёт: отчёт за {day} (сутки UTC)", ""]
@@ -201,6 +201,7 @@ def build(day: str, day_rows, shadow_rows=None, demo_fills=None, exchange_rows=N
         codes[k] = codes.get(k, 0) + 1
     for k, v in sorted(codes.items(), key=lambda kv: -kv[1])[:5]:
         L.append(f"    {k}: {v}")
+    L.extend(stale or [])
     if wide is not None:
         L.append("")
         L.extend(_wide_block(wide))
@@ -214,6 +215,21 @@ def _jsonl(p: Path) -> list:
     if not p.exists():
         return []
     return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+RECORDS, RECORD_MAX_AGE_H = ("shadow", "fc_shadow", "fc_demo", "cap_shadow", "sig01", "p6_journal"), 6
+
+
+def stale_records(root: Path, names=RECORDS) -> list:
+    """A line for every forward record whose state file has not been written lately (cap-shadow-1104-spec.md, 2026-12-27)."""
+    out = []
+    for n in names:
+        f = Path(root) / n / "state.json"
+        if f.exists():
+            age = (datetime.now(timezone.utc).timestamp() - f.stat().st_mtime) / 3600
+            if age > RECORD_MAX_AGE_H:
+                out.append(f"  ВНИМАНИЕ: запись {n} не обновлялась {age:.0f} ч, проверьте её журнал")
+    return out
 
 
 def _wide_report(day: str):
@@ -255,7 +271,7 @@ def main(argv=None) -> int:
                 exchange_rows=AR.load("exchange", 3), snapshot_share=cur.get("snapshot_share"), shadow_R=shadow_R,
                 executor_rows=[r for r in AR.load("decisions", 3) if r.get("process") == "executor"
                                or r.get("book") == "exec_x4"], wide=_wide_report(day),
-                parity=_parity_report(day))
+                parity=_parity_report(day), stale=stale_records(TC.RUNTIME))
     out = TC.RUNTIME / "reports" / f"{day}.txt"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(txt, encoding="utf-8")
