@@ -63,6 +63,41 @@ class T(unittest.TestCase):
         self.assertTrue(np.isnan(p[760, 0]))
         self.assertEqual(q[701, 0], 6.)
 
+    def test_look_trains_only_before_the_year(self):
+        p, q = history(.004, 40)
+        D, own = R.prepare(p, q), np.arange(40) < 30
+        a = R.picks(D, own, (2022,))
+        self.assertEqual(len(a), 365 if len(p) > R._day("2023-01-08") else 0)
+        self.assertTrue(all((k < 30).all() and len(k) == R.TOP for _, k, _ in a))
+        x = R._day("2022-01-01")
+        p2 = p.copy()
+        p2[x + 1:] *= np.random.default_rng(3).lognormal(0, .3, p2[x + 1:].shape)
+        b = R.picks(R.prepare(p2, q), own, (2022,))
+        np.testing.assert_array_equal(a[0][1], b[0][1])
+
+    def test_nothing_after_the_end_is_read(self):
+        t = np.arange(R.M.ms("2025-12-01"), R.M.ms("2026-02-01"), R.M.P.BAR_MS)
+        t = t[t < R.M.ms(R.LOOK_END)]
+        b = {"t": t, "q": np.ones(len(t)), **{k: np.ones(len(t)) for k in "ohlc"}}
+        p, _ = R.joined(b, 0, R.LOOK_END)
+        self.assertEqual(len(p) - 1 + D0, int(np.datetime64("2025-12-31", "D").astype(int)))
+
+    def test_replaced_share(self):
+        k = lambda *v: np.array(v)                                 # noqa: E731
+        self.assertAlmostEqual(R.replaced([(1, k(1, 2), None), (8, k(2, 3), None), (15, k(2, 3), None)]), .25)
+
+    def test_second_look_is_refused_and_verdict(self):
+        import tempfile
+        from unittest import mock
+        import experiment_p6_newdata as E
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(E, "RES", Path(d)):
+            (Path(d) / "COIN_MODEL_LOOK.json").write_text("{}")
+            with self.assertRaises(SystemExit):
+                R.main(["look"])
+        r = {"p": .9, "above_fair": .9, "years": {2024: .1, 2025: .1}, "net": .1, "without_5_coins": .1, "after_replacement": -.1}
+        self.assertEqual(R.judge_look(r), {"TRIAL": True, "PAYS": False})
+        self.assertFalse(R.judge_look({**r, "years": {2024: .1, 2025: -.1}})["TRIAL"])
+
     def test_break_even(self):
         y = np.array([5., 5., -3., -3.])             # after the cost of 1: +4 and -4
         self.assertAlmostEqual(R.break_even(y, 1.), .5)

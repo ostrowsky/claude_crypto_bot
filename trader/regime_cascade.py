@@ -1,7 +1,7 @@
 """Market regime -> its own model of coin choice (regime-cascade-1227-spec.md). Research only, no order.
 
-  (from trader/) ../pyembed/python.exe -X utf8 regime_cascade.py run
-Reads the 15m archive; writes docs/audit/results/REGIME_CASCADE.json. Nothing after 2023.
+  (from trader/) ../pyembed/python.exe -X utf8 regime_cascade.py run | look
+Reads the 15m archive; writes docs/audit/results/REGIME_CASCADE.json (run, nothing after 2023) and COIN_MODEL_LOOK.json (look, 2024-25, once).
 """
 from __future__ import annotations
 
@@ -30,11 +30,11 @@ def _day(d: str) -> int:
 
 
 # ------------------------------------------------------------------ the archive
-def joined(b: dict, world: int) -> tuple:
+def joined(b: dict, world: int, end: str = M.END) -> tuple:
     """(price at the start of the day, turnover of the previous day) of one pair. Only a break longer than BREAK days starts a
     new column: a stop of the whole exchange cuts nothing. In a random history the jump over a break gets a random sign too."""
     import gpt_models as G
-    days = M.ms(M.END) // M.DAY - D0
+    days = M.ms(end) // M.DAY - D0
     parts = np.split(np.arange(len(b["t"])), np.flatnonzero(np.diff(b["t"]) > BREAK * M.DAY) + 1) if len(b["t"]) else []
     p, q = np.full((days, len(parts)), np.nan), np.full((days, len(parts)), np.nan)
     for i, k in enumerate(parts):
@@ -47,16 +47,16 @@ def joined(b: dict, world: int) -> tuple:
     return p, q
 
 
-def _bars() -> dict:
+def _bars(end: str = M.END) -> dict:
     """All 4h bars before 2024, also the short stretches between two stops, which gpt_models leaves out."""
     import pickle
     import experiment_p6_newdata as E
-    f = E.DATA / "gpt_models" / "bars_whole_before_2024.pkl"
+    f = E.DATA / "gpt_models" / f"bars_whole_before_{end[:4]}.pkl"
     if not f.exists():
         out = {}
         for s in E.own_pairs():
             b = E.own_bars(s)
-            k = (b["t"] >= M.ms(M.FIRST)) & (b["t"] < M.ms(M.END))
+            k = (b["t"] >= M.ms(M.FIRST)) & (b["t"] < M.ms(end))
             if k.sum() > 1:
                 out[s] = {a: v[k] for a, v in b.items()}
         f.write_bytes(pickle.dumps(out))
@@ -249,10 +249,82 @@ def study() -> dict:
     return {**r, **decide(r)}
 
 
+# ------------------------------------------------------------------ the look at 2024-25 (section 7)
+LOOK_YEARS, LOOK_END, TOP = (2024, 2025), "2026-01-01", 10
+
+
+def picks(D: dict, own, years=LOOK_YEARS, top: int = TOP) -> list:
+    """(day, chosen columns, all columns of the list) for every day of the judged years."""
+    out, n = [], len(D["use"])
+    for y in years:
+        w = solve(D["A"], D["b"], train_days(n, y) & D["use"])
+        for d in range(_day(f"{y}-01-01"), min(_day(f"{y + 1}-01-01"), n)):
+            j = np.flatnonzero(D["ok"][d] & own)
+            if len(j) >= M.MIN_COINS:
+                out.append((d, j[np.argsort(-(D["F"][d, j] @ w), kind="stable")[:top]], j))
+    return out
+
+
+def replaced(K: list) -> float:
+    """Share of the chosen coins that are not among the chosen ones 7 days later."""
+    s = {d: set(k.tolist()) for d, k, _ in K}
+    return float(np.mean([1 - len(v & s[d + HOLD]) / len(v) for d, v in s.items() if d + HOLD in s]))
+
+
+def _look_world(w: int):
+    import trend_picker_2026 as Y
+    names = set(Y.coins())
+    z = [(s, joined(b, w, LOOK_END)) for s, b in _bars(LOOK_END).items()]
+    p, q = (np.column_stack([a[i] for _, a in z]) for i in (0, 1))
+    name = np.concatenate([[s] * a[0].shape[1] for s, a in z])
+    D = prepare(p, q)
+    K, raw = picks(D, np.isin(name, sorted(names))), D["raw"]
+    adv = np.array([raw[d, k].mean() - raw[d, j].mean() for d, k, j in K])
+    if w:
+        return float(adv.mean())
+    coin = {}
+    for d, k, j in K:
+        for c in k:
+            coin[str(name[c])] = coin.get(str(name[c]), 0.) + (raw[d, c] - raw[d, j].mean()) / len(k) / len(K)
+    return np.array([d + D0 for d, _, _ in K]), adv, np.array([raw[d, j].mean() for d, _, j in K]), replaced(K), coin, float(np.mean([len(j) for _, _, j in K]))
+
+
+def judge_look(r: dict) -> dict:
+    trial = r["p"] >= LEVEL and r["above_fair"] >= LEVEL and min(r["years"].values()) > 0 and r["net"] > 0 and r["without_5_coins"] > 0
+    return {"TRIAL": bool(trial), "PAYS": bool(trial and r["after_replacement"] > 0)}
+
+
+def look() -> dict:
+    import p6_core as P
+    import wide_hold as W
+    _bars(LOOK_END)
+    with Pool(4) as p:
+        t, a, m, rep, coin, n = p.apply(_look_world, (0,))
+        fair = p.map(_look_world, range(1001, 1001 + WORLDS))
+    yr = t.astype("datetime64[D]").astype("datetime64[Y]").astype(int) + 1970
+    month = P.months(t * M.DAY)
+    z, zn = W.draws(a, month), W.draws(a + m - COST, month)
+    years = lambda v: {int(y): float(v[yr == y].mean()) for y in LOOK_YEARS}      # noqa: E731
+    o = sorted(coin.items(), key=lambda c: -c[1])
+    r = {"days": len(a), "coins_a_day": n, "advantage": float(a.mean()), "advantage_80": [float(v) for v in np.percentile(z, [10, 90])], "p": float((z > 0).mean()), "years": years(a), "above_fair": float(np.mean(a.mean() > np.array(fair))),
+         "net": float((a + m).mean() - COST), "net_80": [float(v) for v in np.percentile(zn, [10, 90])], "net_years": years(a + m - COST), "all_coins": float(m.mean()), "all_coins_years": years(m), "days_ahead": float((a > 0).mean()),
+         "without_5_coins": float(a.mean() - sum(v for _, v in o[:5])), "best_coins": o[:5], "worst_coins": o[-5:], "replaced": rep, "after_replacement": float(a.mean() - COST * rep), "fair_10_50_90": [float(v) for v in np.percentile(fair, [10, 50, 90])]}
+    return {**r, **judge_look(r)}
+
+
 def main(argv=None) -> int:
     import experiment_p6_newdata as E
     import provenance as PV
     a = sys.argv[1:] if argv is None else argv
+    if a == ["look"]:
+        f = E.RES / "COIN_MODEL_LOOK.json"
+        if f.exists():
+            raise SystemExit("the look was already made: " + str(f))
+        PV.require_clean()
+        r = look()
+        f.write_text(json.dumps({"spec": "regime-cascade-1227-spec.md", **r, "provenance": PV.block()}, indent=1), encoding="utf-8")
+        print(json.dumps(r, indent=1))
+        return 0
     if a != ["run"]:
         print(__doc__)
         return 0

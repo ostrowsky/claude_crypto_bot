@@ -56,3 +56,11 @@ A break of at most 3 days no longer starts a new series (the jump over a break g
 - It works by avoiding the edges: largest weights against bursts of turnover, extreme one-day moves and the extremes of volatility. It helps a basket of ten and more coins, not a single signal.
 - **Weakness:** small, fading (2023 +0.06..+0.18), and compared with coins that are also bought and sold every week; against a basket simply held, 0.30% of cost a week remains to be covered.
 - **Next (operator's decision):** one look at 2024-25 for the single model, the best 10 of the bot's 93 coins, conditions fixed before the opening. Regimes are not re-tested on these features and years.
+
+## 7. One look at 2024-25 for the single model (operator, 2026-12-27: «Да, открыть»), registered before the opening
+- **Fixed:** the single model exactly as in section 2; the coins are the bot's 93 that pass the turnover limit that day, at least 20; every day the 10 with the highest forecast, equal parts, 7 days, cost 0.30%. 2024 is judged by the model trained before 2024, 2025 by the model trained before 2025. Purchases 2024-01-01..2025-12-24. Nothing of 2026 is read.
+- **TRIAL passes when all hold:** advantage over the day's coins of the list > 0 in 80% of the draws by 3-month blocks; above at least 80% of 50 fair histories (worlds 1001-1050); positive in both years; net after costs > 0; still > 0 without the 5 coins that gave most.
+- **PAYS when also:** advantage minus the cost of the coins that really change from week to week (0.30% x share replaced after 7 days) > 0 on average. The basket it is compared with is simply held and pays nothing.
+- TRIAL and PAYS -> a rating of the coins may be offered to the operator as a trial message. TRIAL without PAYS -> only as a note next to other signals. Not TRIAL -> closed for these features and years.
+- **Disclosed:** the choice "10 of the 93" was made on 2020-23, where it gave +0.49 and only +0.06 in 2023; at the size of 2023 the look will most likely fail. The list is today's, so its coins survived; the comparison is inside the same list. 2024-25 were used by other rules of this project (crash rebound, P6, trend picker), not by this model.
+- **Tests:** the look trains only before the judged year; nothing after its end is read; replaced share equals the hand value; a second look is refused.
