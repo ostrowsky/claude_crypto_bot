@@ -1,6 +1,6 @@
 # Aggressive spot buying as an input of START (2026-12-28)
 
-- **Status:** registered before the first run. Offline research in `trader/spot_demand.py`; nothing in the bot changes. Rollback: not needed.
+- **Status: NOT_PASSED (2026-12-28)**, one condition of five fails: P(gain > 0) = 75% against 80%. Registered before the first run. Offline research in `trader/spot_demand.py`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-28:** «Да, проверить».
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%. **Only data before 2024 is read.**
 - **Why:** price and turnover filters do not tell false starts, exits after the purchase do not either. Who starts the deals (buyers or sellers) is the one free number about demand known for every bar of every coin.
@@ -22,3 +22,19 @@ Beside it: rank correlation of the scores with money inside a bar (much more dat
 Features read closed bars only; shifting keeps the values of a coin and moves them by at least 180 days; market means use the coins of the same bar; every condition is needed.
 
 ## Log
+
+**2026-12-28, single run (code a065413, clean; demand known for 99.9% of the rows).** Result in `docs/audit/results/SPOT_DEMAND.json`.
+
+| | Now, 26 features | Demand, 34 features |
+|---|---|---|
+| signals | 3 650 | 3 714 |
+| money over ordinary coins of the bar, pp a trade | +0.83 [+0.36, +1.24] | +0.96 [+0.55, +1.30] |
+| net a trade | +1.55% | +1.23% |
+| without the best 1% (money) | -0.08 | +0.02 |
+| early purchases | 18.8% | 17.6% |
+| rank correlation with money inside a bar | 0.0514 | 0.0524 |
+
+- Gain +0.13 pp a trade [-0.10, +0.36] (80%), P 75.2%: **fails**. Years +0.43 / +0.16 / +0.29 / -0.37: 3 of 4, holds. Above 5 of 5 fair histories, but by 0.001 pp over the best of them (+0.126); above 5 of 5 shifted demands (best +0.109). Money and net of Demand hold.
+- Ranking of all coins, with far more data: +0.001 of 0.051, P 74%. Above all shifted demands but one (+0.002) and below two of five fair histories: no sign of a useful input there either.
+- It does not recognise false signals: there are 3.4% more of them with 1.8% more signals. The eight features take 7-11% of the importance, mostly the two market means, not the state of the coin.
+- The threshold is not relaxed. Not refuted: a gain up to about +0.36 pp a trade is possible, but not shown. No look at 2024-26 is proposed; the live START is unchanged.
