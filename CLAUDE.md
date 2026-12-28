@@ -1603,6 +1603,18 @@ MONEY had been dropped on defective shuffled histories: 2020-26 +1.29 pp [+0.74,
 `IMPULSE_15M_ENABLED = False`: candidates go to `impulse_15m_shadow`. Ordinary purchase messages carry the line "observation". Readouts TREND-SIGNALS (2027-06-27), IMPULSE-15M-OFF (2027-03-27).
 Rollback: the two flags + restart. Spec: `docs/specs/features/trend-signals-1227-spec.md`.
 
+### Every Binance spot coin in the trend signals (2026-12-28, operator)
+
+`files/universe.py` keeps the list of all coins sold for USDT on Binance spot (396: no stock tokens, no stablecoins), refreshed daily in `.runtime/universe/coins.json`. The trend signals score all of them (`TREND_ALL_COINS_ENABLED = True`, read by every step);
+model, market features and floor stay on the 93. A coin outside the 93 is bought only at a 20-day turnover >= 1 M USDT a day: START there +0.87 pp [+0.51, +1.24] over such coins in 2020-26 (2024-26 +0.30), at 0.1-1 M +0.04 and below -0.53: not admitted. About 84 of the 303 qualify today.
+`files/watchlist.json` stays the 93: ordinary rules (silent, losing), crash alert, models and metrics. Leader of the day on all coins is worse (top 3 at the close 32-37% against 68-70%, median -5.0% to the close). `config.WATCHLIST_FILE` is absolute now: scripts started from the root used the built-in 91 coins.
+Readout TREND-SIGNALS-ALL due 2027-06-28. Rollback: flag False, no restart. Spec: `docs/specs/features/all-spot-coins-1228-spec.md`.
+
+### Morning report: 13 false or empty statements fixed (2026-12-28)
+
+Profit is net of 0.2% a round trip (30 days: ordinary rules -23.9% against -15.7% for holding the list; gross was printed before), a block about trend signals, the gate that decided is named (`ml_goal_gate`), anomalies carry a reason,
+the acting goal model is judged (AUC 0.755 [0.61, 0.87] on 10 days, 23 of 25 early candidates admitted), refuted steps and proposals on the replaced ML filter are gone, ML-ADMISSION-MATCH closed. Spec: `docs/specs/features/report-truth-1228-spec.md`.
+
 ### Ordinary purchase and sale messages off (2026-12-27, operator)
 
 `ORDINARY_TRADE_MESSAGES_ENABLED = False` (`files/trade_messages.py`): messages of `_poll_coin` are not sent. Entries, exits, events and learning are unchanged,
@@ -1955,6 +1967,7 @@ ML_PROMOTION_MATCHED_ADMISSION_ENABLED = False  # SHADOW: ML promotion + live fl
 RSI_DIV_HOLD_SHADOW_ENABLED = True            # SHADOW: logs weak_exit_shadow when a 15m RSI-divergence exit has >= +0.5% (readout WEAK-HOLD-SHADOW 11-30, weak-exit-shadow-1020-spec.md)
 ORDINARY_TRADE_MESSAGES_ENABLED = False       # ordinary purchase / sale messages not sent, trades still logged (2026-12-27, ordinary-messages-off-1227-spec.md)
 TREND_SIGNALS_ARM = "START"                   # only this model sends trend signals; "" = choice by the last year (2026-12-27, trend-signals-1227-spec.md)
+TREND_ALL_COINS_ENABLED = True                # trend signals score every Binance spot coin; outside the 93 only at >= 1 M USDT a day (2026-12-28, all-spot-coins-1228-spec.md)
 TREND_SIGNALS_ENABLED = True                  # trial signals of multi-day trends with weekly learning, no position (2026-12-27, trend-signals-1227-spec.md)
 IMPULSE_15M_ENABLED = False                   # impulse on 15m off, logged as impulse_15m_shadow (2026-12-27, trend-signals-1227-spec.md)
 CRASH_ALERT_ENABLED = True                    # trial message when half of the watchlist lost 10% in 4 h, result after 24 h; not a buy (2026-12-27, crash-alert-1227-spec.md)
@@ -1987,7 +2000,10 @@ Runtime token storage: `.runtime\bot_bg_runner.cmd` (runtime-generated, gitignor
 
 ## 14. Watchlist
 
-93 Binance USDT coins. File: `files/watchlist.json`.
+**Since 2026-12-28 the bot watches every Binance spot coin** (operator: «включи в watchlist все монеты доступные для покупки spot»): the full list is `files/universe.py` -> `.runtime/universe/coins.json`, used by the trend signals and the menu.
+The 93 coins below are the core.
+
+Core: 93 Binance USDT coins. File: `files/watchlist.json`.
 
 **Nine more delisted pairs removed 2026-10-01** (BAKE, SNT, MKR, LRC, MDT, OXT,
 TRU, TON, PYR — status BREAK, dead 45-533 days; backup
@@ -2012,7 +2028,7 @@ from the immutable label store, which is built from klines and cannot be faked
 by a ticker. It fails OPEN: if more than 25% of the universe looks stale that is
 a broken store, not a dead market, so the filter stands down and says so.
 
-**IMMUTABLE — DO NOT EXPAND.** These are the specific coins the user has access to for trading. Adding other symbols is pointless regardless of backtest results. If a top-gainer today is not in this list — that's expected and acceptable, not a bug to fix.
+**The core is not expanded by hand** (metrics, models and ordinary rules are measured on it; the wider reach comes from the full list above). Until 2026-12-28 the rule read: IMMUTABLE — DO NOT EXPAND. These are the specific coins the user has access to for trading. Adding other symbols is pointless regardless of backtest results. If a top-gainer today is not in this list — that's expected and acceptable, not a bug to fix.
 
 **Scope (operator decision #2, 2026-10-14):** this rule covers the SIGNAL BOT's watchlist only. The demo trader (`trader/`)
 trades ALL pairs tradable on the Binance spot market. Its universe is `trader/runtime/trading/universe.json` (`trader/trading_universe.py`),
