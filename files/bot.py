@@ -43,6 +43,7 @@ import config
 from monitor import MonitorState, monitoring_loop, load_positions, save_positions, load_cooldowns
 from strategy import market_scan, check_entry_conditions, check_setup_conditions, analyze_coin, fetch_klines, get_entry_mode
 import bot_ui_cache
+import universe
 
 logging.basicConfig(
     level=logging.INFO,
@@ -182,7 +183,7 @@ def kb_main() -> InlineKeyboardMarkup:
 
     max_pos     = getattr(config, "MAX_OPEN_POSITIONS", 6)
     signals_lbl = f"📊 Позиции  [{pos}/{max_pos}]"
-    list_lbl    = f"📋 Список монет  [{wl}]"
+    list_lbl    = f"📋 Список монет  [{len(universe.all_coins())}]"
 
     # Layout per spec (PROJECT_CONTEXT.md "Telegram UI"):
     #   [ ▶ Анализ + Мониторинг (N) ]
@@ -1286,12 +1287,9 @@ async def btn(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     # ── 📋 Список монет ───────────────────────────────────────────────────────
     elif action == "watchlist":
         wl   = config.load_watchlist()
-        rows = [wl[i:i+5] for i in range(0, len(wl), 5)]
-        grid = "\n".join("  ".join(f"`{s}`" for s in row) for row in rows)
-        txt  = f"📋 *Ваш список монет* ({len(wl)} шт.):\n\n{grid}"
         await _reply_text_with_retry(
             query.message,
-            _safe_truncate(txt), parse_mode=ParseMode.MARKDOWN, reply_markup=kb_watchlist(),
+            universe.text(universe.all_coins(), wl), parse_mode=ParseMode.HTML, reply_markup=kb_watchlist(),
         )
 
     elif action == "menu_state":

@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import time
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -23,6 +24,7 @@ if str(HERE) not in sys.path:
 
 import config                     # noqa: E402
 import trend_core as C            # noqa: E402
+import universe as U              # noqa: E402
 
 FOLDER = HERE.parent / ".runtime" / "trend"
 DAY, FIRST = 86_400_000, 1_509_494_400_000            # 2017-11-01, as in the research
@@ -53,7 +55,7 @@ def journal(row: dict) -> None:
 
 # ------------------------------------------------------------------ candles
 def _get(sym: str, start: int) -> list:
-    url = f"{config.BINANCE_REST}/api/v3/klines?symbol={sym}&interval=4h&limit=1000&startTime={start}"
+    url = f"{config.BINANCE_REST}/api/v3/klines?symbol={urllib.parse.quote(sym)}&interval=4h&limit=1000&startTime={start}"
     for k in range(3):
         try:
             with urllib.request.urlopen(url, timeout=30) as r:
@@ -132,6 +134,25 @@ def table(bars: dict, coins: list, days: int) -> tuple:
     return t0, C.market(X, coins.index("BTCUSDT")), S
 
 
+def outside(bars: dict, coins: list, core_row: np.ndarray, last: int, min_turnover: float) -> np.ndarray:
+    """Features (1 x coins x 26) of the last closed bar of the coins outside the core; the market features are those of the core.
+    Empty for a coin that is young, behind, or trades less than min_turnover USDT a day over 20 days."""
+    k, out = len(C.OWN), np.full((1, len(coins), len(core_row)), np.nan, np.float32)
+    m = {q: core_row[k + i] for i, q in enumerate(C.MARKET)}
+    for i, sym in enumerate(coins):
+        if sym not in bars:
+            continue
+        g = {q: v[-TAIL:] for q, v in C.mend(bars[sym][0])[-1].items()}
+        if len(g["t"]) < 100 * C.BPD or int(g["t"][-1]) != last or g["q"][-20 * C.BPD:].mean() * C.BPD < min_turnover:
+            continue
+        s = C.prepare(g)
+        if not np.isfinite(s["sd"][-1]) or s["low"][-1] < 0:
+            continue
+        x = C.features(s)[-1]
+        out[0, i] = np.r_[x, [x[C.OWN.index("r" + q[3:])] - m["med" + q[3:]] if q.startswith("rel") else m[q] for q in C.MARKET]]
+    return out
+
+
 def score(model, X: np.ndarray) -> np.ndarray:
     have = np.isfinite(X[:, :, C.OWN.index("pos")])
     out = np.full(have.shape, np.nan)
@@ -170,9 +191,12 @@ def sale(bars: dict, live, buy_ms: int, price: float):
 
 
 # ------------------------------------------------------------------ one step
-def advance(st: dict, bars: dict, coins: list, scores, t0: int, floor, model_id: str, late: bool = False) -> list:
+def advance(st: dict, bars: dict, coins: list, scores, t0: int, floor, model_id: str, late: bool = False, core=None) -> list:
     """Sales first, then purchases of the last closed bar. Changes st, returns the new messages.
-    late: the open of the new bar is no longer the price (the bot was off), so nothing is bought."""
+    late: the open of the new bar is no longer the price (the bot was off), so nothing is bought.
+    core: the coins of the benchmark; a signal of any other coin is marked."""
+    core = coins if core is None else core
+    mark = lambda s: {} if s in core else {"outside": True}        # noqa: E731
     last, new = t0 + (len(scores) - 1) * C.BAR_MS, []
     for sym in sorted(st.setdefault("open", {})):
         p = st["open"][sym]
@@ -184,7 +208,7 @@ def advance(st: dict, bars: dict, coins: list, scores, t0: int, floor, model_id:
         if x:
             net = 100 * (x["price"] / p["price"] * C.KEEP - 1)
             new.append({"kind": "sell", "id": f"sell {sym} {x['ms']}", "coin": sym, "buy_ms": p["ms"], "buy": p["price"], "ms": x["ms"], "price": x["price"], "why": x["why"],
-                        "net": round(net, 3), "days": round((x["ms"] - p["ms"]) / DAY, 1), "market": round(basket(bars, coins, p["ms"], x["ms"]), 3), "model": p.get("model")})
+                        "net": round(net, 3), "days": round((x["ms"] - p["ms"]) / DAY, 1), "market": round(basket(bars, core, p["ms"], x["ms"]), 3), "model": p.get("model"), **mark(sym)})
             del st["open"][sym]
     if last > st.get("last_bar", 0):
         held = {coins.index(s) for s in st["open"] if s in coins}
@@ -194,7 +218,7 @@ def advance(st: dict, bars: dict, coins: list, scores, t0: int, floor, model_id:
             if not live or live[0] != last + C.BAR_MS or int(bars[sym][0]["t"][-1]) != last:
                 continue                                           # the bar of the purchase has gone or this coin is behind
             st["open"][sym] = {"ms": live[0], "price": live[1], "model": model_id}
-            new.append({"kind": "buy", "id": f"buy {sym} {live[0]}", "coin": sym, "ms": live[0], "price": live[1], "score": round(float(scores[-1, c]), 4), "floor": round(float(floor), 4), "model": model_id, "year": st.get("year")})
+            new.append({"kind": "buy", "id": f"buy {sym} {live[0]}", "coin": sym, "ms": live[0], "price": live[1], "score": round(float(scores[-1, c]), 4), "floor": round(float(floor), 4), "model": model_id, "year": st.get("year"), **mark(sym)})
         st["last_bar"] = last
     st["pending"] = (st.get("pending", []) + new)[-500:]
     return new
@@ -220,20 +244,30 @@ def step(now=None) -> list:
     if meta is None:
         raise SystemExit("no model yet: run learn first")
     arm = sending_arm(meta["arm"])
-    coins = list(config.load_watchlist())
+    core, st = list(config.load_watchlist()), load_json(FOLDER / "state.json", {})
+    U.refresh(now)
+    coins = U.all_coins()
+    coins += [s for s in st.get("open", {}) if s not in coins]     # a held coin is followed to its sale
     bars = refresh_all(coins, now)
     last = now // C.BAR_MS * C.BAR_MS - C.BAR_MS
-    fresh = sum(int(b["t"][-1]) == last for b, _ in bars.values())
-    if fresh < .8 * len(coins) or "BTCUSDT" not in bars or int(bars["BTCUSDT"][0]["t"][-1]) != last:
-        raise SystemExit(f"candles of only {fresh} of {len(coins)} coins, nothing decided")
-    t0, X, _ = table(bars, coins, C.FLOOR_DAYS)
-    S = score(read_model(arm, meta["files"][arm]), X)
+    fresh = sum(s in bars and int(bars[s][0]["t"][-1]) == last for s in core)
+    if fresh < .8 * len(core) or "BTCUSDT" not in bars or int(bars["BTCUSDT"][0]["t"][-1]) != last:
+        raise SystemExit(f"candles of only {fresh} of {len(core)} coins, nothing decided")
+    t0, X, _ = table({s: bars[s] for s in core if s in bars}, core, C.FLOOR_DAYS)
+    model, rest = read_model(arm, meta["files"][arm]), coins[len(core):]
+    S = score(model, X)
     pad = np.full((-len(S) % C.BPD, S.shape[1]), np.nan)
-    st = load_json(FOLDER / "state.json", {})
+    floor = C.floors(np.vstack([S, pad]))[-1]
+    if rest and config.TREND_ALL_COINS_ENABLED:
+        own = X[-1, np.isfinite(X[-1, :, len(C.OWN)])][0]          # any coin: the market features are the same for all
+        S = np.hstack([S, np.full((len(S), len(rest)), np.nan)])
+        S[-1, len(core):] = score(model, outside(bars, rest, own, last, config.TREND_OUTSIDE_MIN_TURNOVER))[-1]
+    elif rest:
+        S = np.hstack([S, np.full((len(S), len(rest)), np.nan)])
     st["year"] = meta["last_year"].get(arm)
-    new = advance(st, bars, coins, S, t0, C.floors(np.vstack([S, pad]))[-1], meta["files"][arm], now % C.BAR_MS > LATE_MS)
+    new = advance(st, bars, coins, S, t0, floor, meta["files"][arm], now % C.BAR_MS > LATE_MS, core)
     save_json(FOLDER / "state.json", st)
-    journal({"event": "step", "bar": last, "coins": fresh, "arm": arm, "best": [[coins[c], round(float(S[-1, c]), 4)] for c in np.argsort(-np.nan_to_num(S[-1], nan=-1e9))[:10]], "open": sorted(st["open"]), "new": new})
+    journal({"event": "step", "bar": last, "coins": sum(int(b["t"][-1]) == last for b, _ in bars.values()), "scored": int(np.isfinite(S[-1]).sum()), "floor": round(float(floor), 4), "arm": arm, "best": [[coins[c], round(float(S[-1, c]), 4)] for c in np.argsort(-np.nan_to_num(S[-1], nan=-1e9))[:10]], "open": sorted(st["open"]), "new": new})
     return new
 
 
@@ -390,7 +424,12 @@ WHY = {"trail": "цена опустилась ниже скользящего �
 
 
 def _past(y) -> str:
-    return f"За последний год по этому правилу {y['n']} закрытых сделок, в среднем {y['net']:+.1f}% после комиссий ({y['gap']:+.1f} п. к среднему по списку).\n" if y and y.get("n") else ""
+    return f"За последний год по этому правилу {y['n']} закрытых сделок, в среднем {y['net']:+.1f}% после комиссий ({y['gap']:+.1f} п. к среднему по основным монетам).\n" if y and y.get("n") else ""
+
+
+def _new(group: list) -> str:
+    n = [x["coin"] for x in group if x.get("outside")]
+    return f"Не из основных 93 монет: {', '.join(n)}. На таких монетах правило проверено отдельно: в 2020–2026 на 0.9 п. лучше их среднего.\n" if n else ""
 
 
 def _price(x: float) -> str:
@@ -407,9 +446,9 @@ def text(group: list) -> str:
         return (f"🧭 *ПРОБНЫЙ сигнал: многодневный тренд*\n{lines}\nЦены на {when} UTC.\n"
                 + (f"Монет сразу {len(group)}: это одно событие рынка, они обычно растут и падают вместе.\n" if many else "")
                 + "Держать до сообщения о продаже: обычно несколько дней, иногда недели.\n"
-                f"{_past(e.get('year'))}"
+                f"{_past(e.get('year'))}{_new(group)}"
                 "Прибыль дают редкие большие движения: обычная сделка — минус около 3%, в плюсе примерно 4 из 10.")
-    lines = "\n".join(f"• *{x['coin']}* по {_price(x['price'])}: *{x['net']:+.1f}%* за {x['days']:.1f} дн. (все монеты {x['market']:+.1f}%). {WHY.get(x['why'], x['why']).capitalize()}." for x in group)
+    lines = "\n".join(f"• *{x['coin']}* по {_price(x['price'])}: *{x['net']:+.1f}%* за {x['days']:.1f} дн. (основные монеты в среднем {x['market']:+.1f}%). {WHY.get(x['why'], x['why']).capitalize()}." for x in group)
     return f"🏁 *ПРОБНЫЙ сигнал: тренд закончился, продажа*\n{lines}\n{when} UTC, итоги после комиссий."
 
 
@@ -425,9 +464,9 @@ def report_block(now=None) -> str:
     new = [e for r in rows for e in r["new"]]
     buy, sell = [e["coin"] for e in new if e["kind"] == "buy"], [f"{e['coin']} {e['net']:+.1f}%" for e in new if e["kind"] == "sell"]
     y = st.get("year") or {}
-    return (f"{head}\nЗа сутки расчётов {len(rows)} из 6, монет {rows[-1]['coins']}. Покупки: {', '.join(buy) or 'нет, порог никто не прошёл'}. "
+    return (f"{head}\nЗа сутки расчётов {len({r['bar'] for r in rows})} из 6, монет {rows[-1]['coins']}{', с оценкой ' + str(rows[-1]['scored']) if 'scored' in rows[-1] else ''}. Покупки: {', '.join(buy) or 'нет, порог никто не прошёл'}. "
             f"Продажи: {', '.join(sell) or 'нет'}. Открыто: {', '.join(sorted(st.get('open', {}))) or 'ничего'}."
-            + (f"\nНа истории последнего года: {y['n']} сделок, {y['net']:+.1f}% после комиссий, {y['gap']:+.1f} п. к среднему по списку." if y.get("n") else ""))
+            + (f"\nНа истории последнего года: {y['n']} сделок, {y['net']:+.1f}% после комиссий, {y['gap']:+.1f} п. к среднему по основным монетам." if y.get("n") else ""))
 
 
 def ordinary_note() -> str:

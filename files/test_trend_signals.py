@@ -116,7 +116,7 @@ class T_(unittest.TestCase):
                     q["o"] = np.full(300, 100.)
                 np.savez(Path(d) / "bars" / f"C{i}USDT.npz", **q)
             ev = [{"sym": "C0USDT", "bar_ts": T0 + i * T.DAY} for i in range(40)]
-            with mock.patch.object(R, "scan_events", return_value=ev):
+            with mock.patch.object(R, "scan_events", return_value=ev), mock.patch.object(T.config, "load_watchlist", return_value=[f"C{i}USDT" for i in range(25)]):
                 got = R.readout_impulse_15m(r, ctx)
         self.assertEqual((got["_verdict"], got["_n_trades"]), ("KEEP", 40))
 
@@ -179,7 +179,8 @@ class T_(unittest.TestCase):
         year = {"n": 9, "gap": .1, "net": .1, "early": .1}
         meta = {"arm": "MONEY", "files": {"MONEY": "m", "START": "s"}, "last_year": {"MONEY": {**year, "n": 8}, "START": year}}
         with tempfile.TemporaryDirectory() as d, mock.patch.object(T, "FOLDER", Path(d)), mock.patch.object(T, "refresh_all", return_value=b), \
-                mock.patch.object(T.config, "load_watchlist", return_value=coins), mock.patch.object(T, "read_model") as rm, \
+                mock.patch.object(T.config, "load_watchlist", return_value=coins), mock.patch.object(T, "read_model") as rm, mock.patch.object(T.U, "refresh"), \
+                mock.patch.object(T.config, "TREND_ALL_COINS_ENABLED", False), \
                 mock.patch.object(T, "score", side_effect=lambda m, X: np.full(X.shape[:2], .1)):
             T.save_json(Path(d) / "model.json", meta)
             T.step(now)

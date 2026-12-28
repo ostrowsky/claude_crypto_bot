@@ -347,7 +347,9 @@ RANKER_POSITION_CLEANUP_1H_RETEST_PNL_MAX: float = 0.50
 BINANCE_REST: str = "https://api.binance.com"
 
 # ── Watchlist ─────────────────────────────────────────────────────────────────
-WATCHLIST_FILE = Path("watchlist.json")
+# The core: ordinary rules, models and metrics. Every other spot coin: universe.py (all-spot-coins-1228-spec.md).
+# Absolute since 2026-12-28: a script started elsewhere silently used DEFAULT_WATCHLIST.
+WATCHLIST_FILE = Path(__file__).resolve().parent / "watchlist.json"
 
 DEFAULT_WATCHLIST: list[str] = [
     # Топ ликвидность
@@ -1435,6 +1437,11 @@ ORDINARY_TRADE_MESSAGES_ENABLED: bool = False
 # Only this model sends (operator, 2026-12-27): MONEY's advantage is a trace of the surviving coins of the list
 # (-0.34 pp on 493 other coins, START +0.87). Read by every step, no restart. "" = choice by the last year (rollback).
 TREND_SIGNALS_ARM: str = "START"
+# Trend signals on every Binance spot coin (operator, 2026-12-28), not only on the 93. A coin outside the 93 is bought
+# only at a 20-day turnover of 1 M USDT a day or more: below it the rule showed no advantage (2020-26: +0.04 and -0.53 pp,
+# above it +0.87). all-spot-coins-1228-spec.md. Read by every step. Rollback: False, no restart.
+TREND_ALL_COINS_ENABLED: bool = True
+TREND_OUTSIDE_MIN_TURNOVER: float = 1_000_000.0
 # Leader exit mode (X-7b, operator 2026-09-27; leader_exit.py). A 15m position
 # whose coin is top-3 of the day by return since the UTC open at >= +5% is held on
 # a wide trail (stop reset to close - max(k*ATR, floor*close), then ratchet); every

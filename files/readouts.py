@@ -298,7 +298,7 @@ def _mean80(v: list, groups: list) -> list:
 
 def readout_trend_signals(r: dict, ctx: dict) -> dict:
     """Finished trial trend signals: net a trade and net minus an equal purchase of all coins (trend-signals-1227-spec.md)."""
-    ev = scan_events(r["window_from"], {"trend_signal_sell"})
+    ev = [e for e in scan_events(r["window_from"], {"trend_signal_sell"}) if bool(e.get("outside")) == bool(r.get("outside"))]
     k = [e for e in ev if e.get("market") is not None and e["market"] == e["market"]]
     out = {"days": len(ctx["days"]), "sold": len(ev), "_n_trades": len(k), "_verdict": "INCONCLUSIVE"}
     if len(k) >= 2:
@@ -319,7 +319,9 @@ def readout_impulse_15m(r: dict, ctx: dict) -> dict:
             seen[e["sym"]] = e["bar_ts"]
             k.append((e["sym"], (e["bar_ts"] + 900_000 + H4 - 1) // H4 * H4))
     px = {}
-    for f in (TS.FOLDER / "bars").glob("*USDT.npz"):
+    import config
+    core = set(config.load_watchlist())                               # the folder holds every spot coin since 2026-12-28
+    for f in (x for x in (TS.FOLDER / "bars").glob("*USDT.npz") if x.stem in core):
         with np.load(f) as z:
             px[f.stem] = dict(zip(z["t"][-3000:].tolist(), z["o"][-3000:].tolist()))
     ret = lambda s, t: 100 * (px[s][t + 6 * H4] / px[s][t] - 1) if t in px.get(s, {}) and t + 6 * H4 in px[s] else None

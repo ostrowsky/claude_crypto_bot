@@ -411,6 +411,33 @@
    "rollback": "TREND_SIGNALS_ENABLED = False + restart"
   },
   {
+   "id": "TREND-SIGNALS-ALL",
+   "title": "trial trend signals of the coins outside the 93",
+   "kind": "computed",
+   "fn": "readout_trend_signals",
+   "flag": "TREND_SIGNALS_ENABLED",
+   "switched_on_utc": "2026-12-28T12:00:00Z",
+   "window_from": "2026-12-28",
+   "due": "2027-06-28",
+   "min_days": 150,
+   "min_trades": 40,
+   "spec": "docs/specs/features/all-spot-coins-1228-spec.md",
+   "expected": {
+    "net": "+1.93 (2020-26)",
+    "against_same_group": "+0.87 pp [+0.51, +1.24]; 2024-26 +0.30",
+    "signals_a_day": "about 1.7"
+   },
+   "criteria": {
+    "keep": "lower 80% bound of net minus all coins > 0 and mean net > 0",
+    "rollback": "upper 80% bound < 0, or mean net below net_floor",
+    "net_floor": -1.5,
+    "otherwise": "inconclusive",
+    "note": "the benchmark is an equal purchase of the 93 core coins"
+   },
+   "rollback": "TREND_ALL_COINS_ENABLED = False",
+   "outside": true
+  },
+  {
    "id": "IMPULSE-15M-OFF",
    "title": "impulse 15m switched off: what it would have done",
    "kind": "computed",

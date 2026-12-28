@@ -23,3 +23,33 @@ Same rule on 15m candles 2025-01..2026-11, 611 pairs, every message of the day (
 | every coin, 2025 / 2026 | 2.98 / 3.00 | 37% / 32% | 76% / 71% | -3.7% / -5.0% |
 
 On every coin the message comes at the top of a spike. It stays on the 93 coins.
+
+## 4. Result of section 2 (`docs/audit/results/TREND_ALL_COINS.json`)
+| 20-day turnover a day | signals 2020-26 | net a trade | against the same group at the same bar (80%) | probability | admitted |
+|---|---|---|---|---|---|
+| 1 M USDT and more | 4 286 | +1.93% | +0.87 pp [+0.51, +1.24] | 0.999 | yes |
+| 0.1-1 M | 1 875 | +2.46% | +0.04 pp | 0.56 | **no** |
+| below 0.1 M | 70 | +5.40% | -0.53 pp | 0.23 | **no** |
+
+The gain of the first group rests on rare large trades (-0.03 pp without the best 1%); 2024-26 +0.30 pp (0.83).
+
+## 5. What changes
+- **The list.** `files/universe.py` writes `.runtime/universe/coins.json` once a day: every pair of section 1. A refresh that fails, or that would lose more than a fifth of the coins, leaves the old list. A pair without a tag record is left out until it has one.
+- **Trend signals.** Every coin of the list is downloaded and scored every 4 h. Market features, floor and weekly learning stay on the 93 coins (training on all coins gave nothing, `trend-wide-training-1227-spec.md`).
+  A coin outside the 93 is bought when its score passes the same floor AND its 20-day turnover is at least 1 M USDT a day (section 4). A held coin that leaves the list is followed until its sale.
+- **Menu.** "Список монет" shows the whole list and says which rule watches what.
+- **Stays on the 93 coins, on purpose:**
+  - ordinary rules: they send nothing since 2026-12-27 and lose 0.44% a trade; on 396 coins they would fill the ten places with new coins, multiply the logs by four and spoil the open readouts and the North Star history;
+  - leader of the day: section 3; crash message: the rule "half of the coins fell 10%" was tested on these coins;
+  - models, labels, metrics: point in time, a coin added today is not a miss of last month.
+  `files/watchlist.json` therefore remains the list of these 93 coins.
+- **Repair on the way.** `config.WATCHLIST_FILE` was relative: a script started from the repository root silently used the built-in list of 91 coins (liveness check, readouts). Now absolute.
+
+**Shadow / canary.** The signals are trial messages without a position. Coins outside the 93 carry `outside` in their events; readout TREND-SIGNALS keeps its registered population (the 93), the new readout TREND-SIGNALS-ALL judges the others.
+**Rollback:** `TREND_ALL_COINS_ENABLED = False` (read at every step, no restart). Open signals are still followed to their sale.
+
+**Dry run on a copy of the live state, 2026-12-28 11:42.** 396 coins; 177 scored (the 93 less young ones and 84+ others with enough turnover); scores of the 93 equal to the live step (ZIL 0.0734), floor 0.3587, no purchase.
+A step takes 68 s; the first download of the new coins 9 minutes, done by hand before the switch.
+
+## 6. Tests (`files/test_all_spot_coins_1228.py`)
+Written before the code: selection by tags; failed and shrinking refresh; core first and without repeats; same scores of the 93 with and without the others; no purchase below the turnover; no purchase of a young coin; a held coin that left the list; benchmark and readouts keep their coins; flag off; non-ASCII name in the request; list text fits a message; path from another folder.
