@@ -1,6 +1,7 @@
 """Seven tasks of the trend signal, the best candidate for each, and the assembled cascade (task-ensemble-1228-spec.md). Research only, no order.
 
-  (from trader/) ../pyembed/python.exe -X utf8 task_ensemble.py build 0|1001..1005    rows and model scores of one history
+  (from trader/) ../pyembed/python.exe -X utf8 task_ensemble.py build                 rows and model scores of the real history
+                                              task_ensemble.py fair                  gains on five fair histories, kept in memory
                                               task_ensemble.py judge                 all tasks, fair histories, leave one year out
 Writes trader/runtime/task_ensemble/ and docs/audit/results/TASK_ENSEMBLE.json. Nothing after 2023 is read.
 """
@@ -175,17 +176,35 @@ def _fill(A, i, j, v):
     return A
 
 
-def build(world: int) -> None:
+def make(world: int) -> dict:
     D = rows(world)
     Z = scores(D)
     del D["X"]
-    np.savez(folder() / f"w{world}.npz", **D, **{f"S_{k}": v for k, v in Z["S"].items()}, **{f"F_{k}_{f}": v for (k, f), v in Z["F"].items()})
     print("world", world, "coins", len(D["names"]), "rows", len(D["bar"]), flush=True)
+    return {**D, **{f"S_{k}": v for k, v in Z["S"].items()}, **{f"F_{k}_{f}": v for (k, f), v in Z["F"].items()}}
 
 
-def load(world: int) -> dict:
-    with np.load(folder() / f"w{world}.npz") as z:
-        D = {k: z[k] for k in z.files}
+def build() -> None:
+    np.savez(folder() / "w0.npz", **make(0))
+
+
+def fair() -> None:
+    """The disk has no room for five more tables: each history is built, judged and dropped."""
+    for w in WORLDS:
+        f = folder() / f"fair{w}.json"
+        if f.exists():
+            continue
+        K = candidates(unpack(make(w)))
+        f.write_text(json.dumps({t: {n: g()["gain"] for n, g in c.items()} for t, c in K["tasks"].items()}), encoding="utf-8")
+        print("fair", w, flush=True)
+
+
+def load() -> dict:
+    with np.load(folder() / "w0.npz") as z:
+        return unpack({k: z[k] for k in z.files})
+
+
+def unpack(D: dict) -> dict:
     D["core"] = int(D["core"])
     shape = D["o"].shape
     for k, e in (("net", np.nan), ("early", np.nan), ("stop", -1), ("trail", False), ("src", 0)):
@@ -628,7 +647,7 @@ def compare(D: dict, w: dict, years=YEARS) -> dict:
 
 def judge() -> None:
     import provenance as PV
-    D = load(0)
+    D = load()
     K = candidates(D)
     real = {t: {n: f() for n, f in c.items()} for t, c in K["tasks"].items()}
     left = {}
@@ -638,13 +657,8 @@ def judge() -> None:
         print(y, json.dumps(left[y]), flush=True)
     out = {"about": describe(D, K)}
     print(json.dumps(out["about"], indent=1), flush=True)
-    fair = {t: {n: [] for n in c} for t, c in real.items()}
-    for wd in WORLDS:
-        Z = candidates(load(wd))
-        for t, c in Z["tasks"].items():
-            for n, f in c.items():
-                fair[t][n].append(f()["gain"])
-        print("fair", wd, flush=True)
+    Z = [json.loads((folder() / f"fair{w}.json").read_text(encoding="utf-8")) for w in WORLDS]
+    fair = {t: {n: [z[t][n] for z in Z] for n in c} for t, c in real.items()}
     for t, c in real.items():
         for n, r in c.items():
             r["fair"] = [round(v, 3) for v in fair[t][n]]
@@ -662,12 +676,10 @@ def judge() -> None:
 def main(argv=None) -> int:
     import provenance as PV
     a = sys.argv[1:] if argv is None else argv
-    if len(a) == 2 and a[0] == "build" and int(a[1]) in (0, *WORLDS):
+    jobs = {"build": build, "fair": fair, "judge": judge}
+    if len(a) == 1 and a[0] in jobs:
         PV.require_clean()
-        build(int(a[1]))
-    elif a == ["judge"]:
-        PV.require_clean()
-        judge()
+        jobs[a[0]]()
     else:
         print(__doc__)
     return 0

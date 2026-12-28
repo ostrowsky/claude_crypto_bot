@@ -108,6 +108,17 @@ class Tasks(unittest.TestCase):
         self.assertEqual(E.choose({"a": ok, "b": {**ok, "gain": 2.}, "c": {**ok, "gain": 9., "p": .1}}), "b")
         self.assertIsNone(E.choose({"c": {**ok, "p": .1}}))
 
+    def test_table_in_memory(self):
+        o = np.full((E.N, 2), np.nan, np.float32)
+        o[10:20] = [[100., 50.]]
+        o[15:20, 0] = 110.
+        D = E.unpack({"o": o, "core": 1, "bar": np.array([12, 12]), "coin": np.array([0, 1]), "net": np.array([4., 2.], np.float32), "early": np.array([1., 0.], np.float32),
+                      "stop": np.array([16, 17]), "trail": np.array([True, False]), "src": np.array([1, 0], np.int8)})
+        np.testing.assert_allclose(D["money"][12], [1., -1.])
+        self.assertEqual((int(D["stop"][12, 1]), int(D["stop"][13, 1]), int(D["ok"].sum())), (17, -1, 2))
+        self.assertAlmostEqual(np.expm1(D["mlog"][15]), .05, 6)
+        self.assertAlmostEqual(E.held(D, 13, 16), 5., 5)
+
     def test_left_out_year_has_no_influence(self):
         y = np.repeat([2020, 2021, 2022, 2023], 30)
         m = np.arange(120) // 3

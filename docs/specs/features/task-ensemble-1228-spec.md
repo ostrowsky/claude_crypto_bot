@@ -49,3 +49,4 @@ With knowledge of the future: money per START signal if the filter kept the bett
 Data end before 2024; a held coin is not bought again; filters and moments use only closed trades and past bars; each exit on hand-made paths; HALF is the mean of its legs; re-entry only above the old peak and at most twice; the book: costs, slots, exposure benchmark; the choice needs every condition; the year left out does not influence its own choice.
 
 ## 7. Log
+- 2026-12-28: control histories are built and judged in memory (disk D has 1.8 GB free); rules unchanged, no result seen.
