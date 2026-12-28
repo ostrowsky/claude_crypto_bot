@@ -113,11 +113,21 @@ class Tasks(unittest.TestCase):
         o[10:20] = [[100., 50.]]
         o[15:20, 0] = 110.
         D = E.unpack({"o": o, "core": 1, "bar": np.array([12, 12]), "coin": np.array([0, 1]), "net": np.array([4., 2.], np.float32), "early": np.array([1., 0.], np.float32),
-                      "stop": np.array([16, 17]), "trail": np.array([True, False]), "src": np.array([1, 0], np.int8)})
+                      "stop": np.array([16, 17]), "trail": np.array([True, False]), "src": np.array([1, 0], np.int8), "last": np.full((E.N, 2), 20)})
         np.testing.assert_allclose(D["money"][12], [1., -1.])
         self.assertEqual((int(D["stop"][12, 1]), int(D["stop"][13, 1]), int(D["ok"].sum())), (17, -1, 2))
         self.assertAlmostEqual(np.expm1(D["mlog"][15]), .05, 6)
         self.assertAlmostEqual(E.held(D, 13, 16), 5., 5)
+
+    def test_market_stops_at_a_redenomination(self):
+        # coin 1 is exchanged 1000 : 1 after a long gap: its holder has the last price of the old series, not a rise of 1000 times
+        px = np.full((60, 2), 100.)
+        px[40:, 1] = 100_000.
+        last = np.full((60, 2), 60)
+        last[:20, 1] = 20
+        live = np.ones((60, 2), bool)
+        live[20:40, 1] = False
+        self.assertAlmostEqual(E.held({"px": px, "live": live, "last": last}, 10, 50), 0.)
 
     def test_left_out_year_has_no_influence(self):
         y = np.repeat([2020, 2021, 2022, 2023], 30)

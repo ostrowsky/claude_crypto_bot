@@ -381,8 +381,9 @@ def sale(D: dict, j: int, c: int, name: str) -> list:
 
 
 def held(D: dict, a: int, b: int) -> float:
-    w = D["live"][a]
-    return 100 * float((D["px"][b][w] / D["px"][a][w]).mean() - 1)
+    """Equal purchase of every pair at bar a; a pair whose series ends earlier keeps its last price (new tokens after a gap are another asset)."""
+    w = np.flatnonzero(D["live"][a])
+    return 100 * float((D["px"][np.minimum(b, D["last"][a, w] - 1), w] / D["px"][a, w]).mean() - 1)
 
 
 def trades(D: dict, sig: list, ex: str = "B", back: bool = False) -> dict:
@@ -608,6 +609,7 @@ def describe(D: dict, K: dict) -> dict:
         net = whole(t, "net")
         out["exit"][n] = {"net": float(net.mean()), "median": float(np.median(net)), "won": 100 * float((net > 0).mean()), "money": float(whole(t, "money").mean()),
                           "days": float(((t["x"] - t["e"]) * t["w"]).sum() / t["w"].sum() / BPD), "kept_of_the_rise": 100 * float(net.sum() / room.sum())}
+    out["exit_books"] = {n: books(D, t, "S20") for n, t in K["trades"].items()}
     top = []
     for q in np.unique(j):
         v = np.sort(D["money"][q][D["ok"][q]])

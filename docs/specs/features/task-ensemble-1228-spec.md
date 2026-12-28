@@ -50,3 +50,5 @@ Data end before 2024; a held coin is not bought again; filters and moments use o
 
 ## 7. Log
 - 2026-12-28: control histories are built and judged in memory (disk D has 1.8 GB free); rules unchanged, no result seen.
+- 2026-12-28, **first run (code c8b439a) void for tasks 4 and 5**: the market of the same holding time was carried across token exchanges (COCOS x3560, DREP x209), so long exits lost up to 63 pp to a "market" that nobody could hold. Found because the
+  controls were as absurd (-50 pp). Fixed by ending every pair with its series; test added. Candidates and rules unchanged, everything is run again. The books per exit, promised in task 4, were missing and are added (description, no decision).
