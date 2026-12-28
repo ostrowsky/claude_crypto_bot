@@ -43,6 +43,7 @@ import config
 from monitor import MonitorState, monitoring_loop, load_positions, save_positions, load_cooldowns
 from strategy import market_scan, check_entry_conditions, check_setup_conditions, analyze_coin, fetch_klines, get_entry_mode
 import bot_ui_cache
+import trend_signals
 import universe
 
 logging.basicConfig(
@@ -182,7 +183,7 @@ def kb_main() -> InlineKeyboardMarkup:
         )]
 
     max_pos     = getattr(config, "MAX_OPEN_POSITIONS", 6)
-    signals_lbl = f"📊 Позиции  [{pos}/{max_pos}]"
+    signals_lbl = f"📊 Позиции  [{pos}/{max_pos}]" if _ordinary_shown() else f"📊 Позиции  [{pos}]"
     list_lbl    = f"📋 Список монет  [{len(universe.all_coins())}]"
 
     # Layout per spec (PROJECT_CONTEXT.md "Telegram UI"):
@@ -305,6 +306,15 @@ def _safe_truncate(text: str, max_len: int = 4000) -> str:
     return text[:cut] + "\n…"
 
 
+def _ordinary_shown() -> bool:
+    """Ordinary trades are on the screens only while their messages are sent (portfolio-trend-only-1228-spec.md)."""
+    return bool(getattr(config, "ORDINARY_TRADE_MESSAGES_ENABLED", True))
+
+
+def _open_count() -> int:
+    return len(state.positions) if _ordinary_shown() else trend_signals.open_count()
+
+
 def _ui_snapshot_now() -> bot_ui_cache.UISnapshot:
     """Return the freshest UI snapshot for menu/positions render.
 
@@ -326,7 +336,7 @@ def _ui_snapshot_now() -> bot_ui_cache.UISnapshot:
     return bot_ui_cache.refresh(
         wl_count=wl_count,
         hot_count=len(state.hot_coins),
-        pos_count=len(state.positions),
+        pos_count=_open_count(),
         running=bool(state.running),
     )
 
@@ -341,7 +351,7 @@ def _publish_ui_snapshot() -> None:
     bot_ui_cache.refresh(
         wl_count=wl_count,
         hot_count=len(state.hot_coins),
-        pos_count=len(state.positions),
+        pos_count=_open_count(),
         running=bool(state.running),
     )
 
@@ -400,7 +410,7 @@ def _main_menu_text() -> str:
         f"🔖 `{_build_str}` · cfg `{_config_stamp()}`\n"
         f"⚙️ `{_live_flags_line()}`\n\n"
         f"Мониторинг: {status}\n"
-        f"Монет в списке: *{snap.wl_count}*\n"
+        f"Монет в списке: *{len(universe.all_coins())}*\n"
         f"Монет «в игре» сегодня: *{snap.hot_count}*\n"
         f"Открытых сигналов: *{snap.pos_count}*\n\n"
         f"*Лидеры дня по движению:*\n{_leaders_block()}"
@@ -710,6 +720,8 @@ def _position_ranker_line(pos) -> str:
 
 
 def _positions_message_html() -> str:
+    if not _ordinary_shown():
+        return trend_signals.portfolio_text()
     if not state.positions:
         max_pos = getattr(config, "MAX_OPEN_POSITIONS", 6)
         return f"📊 Активных позиций нет.  <i>(лимит: {max_pos})</i>"
@@ -1067,9 +1079,9 @@ async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     text   = (
         f"👋 *Crypto Trend Bot*\n\n"
         f"Мониторинг: {status}\n"
-        f"Монет в списке: *{len(wl)}*\n"
+        f"Монет в списке: *{len(universe.all_coins())}*\n"
         f"Монет «в игре» сегодня: *{len(state.hot_coins)}*\n"
-        f"Открытых сигналов: *{len(state.positions)}*\n\n"
+        f"Открытых сигналов: *{_open_count()}*\n\n"
         f"Выберите действие кнопками снизу."
     )
     await msg.reply_text(
@@ -1209,7 +1221,7 @@ async def btn(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
             state.task = None
         await query.edit_message_text(
             f"⏹ *Мониторинг остановлен.*\n"
-            f"Открытых сигналов: {len(state.positions)}",
+            f"Открытых сигналов: {_open_count()}",
             parse_mode=ParseMode.MARKDOWN,
         )
 
@@ -1220,68 +1232,6 @@ async def btn(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
             _positions_message_html(),
             parse_mode=ParseMode.HTML,
             reply_markup=kb_menu_state_inline(),
-        )
-        return
-        _refresh_positions_state()
-        if not state.positions:
-            max_pos = getattr(config, "MAX_OPEN_POSITIONS", 6)
-            txt = f"📊 Активных позиций нет.  <i>(лимит: {max_pos})</i>"
-        else:
-            import html as _html
-            from monitor import _get_coin_group
-            MAX_LEN  = 4000
-            max_pos  = getattr(config, "MAX_OPEN_POSITIONS", 6)
-            max_grp  = getattr(config, "MAX_POSITIONS_PER_GROUP", 2)
-            n_open   = len(state.positions)
-
-            # Портфельный статус
-            port_pct  = int(n_open / max_pos * 100)
-            port_bar  = "█" * (n_open) + "░" * (max_pos - n_open)
-            port_line = f"<b>Портфель:</b> {n_open}/{max_pos}  <code>{port_bar}</code>\n"
-
-            lines = [f"📊 <b>Открытых позиций: {n_open}/{max_pos}</b>\n", port_line]
-            shown = 0
-            for sym, pos in state.positions.items():
-                scan_icon = " 🔍" if any(
-                    r.symbol == sym and r.from_scan for r in state.hot_coins
-                ) else ""
-                grp = _get_coin_group(sym)
-                grp_str = f"  <i>[{_html.escape(grp)}]</i>" if grp else ""
-
-                # EV из hot_coins если доступно
-                ev_line = ""
-                coin_report = next(
-                    (r for r in state.hot_coins if r.symbol == sym), None
-                )
-                if coin_report and coin_report.today_accuracy:
-                    ev_parts = []
-                    for h, fa in sorted(coin_report.today_accuracy.items()):
-                        if fa.total > 0 and fa.expected_return is not None:
-                            ev_icon = "▲" if fa.expected_return > 0 else "▼"
-                            ev_parts.append(f"T+{h}:{fa.pct:.0f}%{ev_icon}{fa.expected_return:+.2f}%")
-                        elif fa.total > 0:
-                            ev_parts.append(f"T+{h}:{fa.pct:.0f}%")
-                    if ev_parts:
-                        ev_line = f"  📊 {' '.join(ev_parts)}\n"
-
-                block = (
-                    f"<b>{_html.escape(sym)}</b>{scan_icon}{grp_str}  "
-                    f"<code>[{_html.escape(pos.tf)}]</code>\n"
-                    f"  💰 Вход: <code>{pos.entry_price:.6g}</code>  "
-                    f"⏱ {pos.bars_elapsed}б\n"
-                    + ev_line +
-                    f"  🎯 {pos.prediction_summary()}\n"
-                )
-                current_len = sum(len(l) for l in lines)
-                if current_len + len(block) > MAX_LEN:
-                    remaining = len(state.positions) - shown
-                    lines.append(f"\n<i>...и ещё {remaining} позиций</i>")
-                    break
-                lines.append(block)
-                shown += 1
-            txt = "\n".join(lines)
-        await query.edit_message_text(
-            txt, parse_mode=ParseMode.HTML,
         )
 
     # ── 📋 Список монет ───────────────────────────────────────────────────────
@@ -1300,9 +1250,9 @@ async def btn(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
             (
                 f"📊 *Состояние*\n\n"
                 f"Мониторинг: {'▶️ запущен' if state.running else '⏹ остановлен'}\n"
-                f"Монет в списке: *{len(wl)}*\n"
+                f"Монет в списке: *{len(universe.all_coins())}*\n"
                 f"Монет «в игре»: *{len(state.hot_coins)}*\n"
-                f"Открытых сигналов: *{len(state.positions)}*"
+                f"Открытых сигналов: *{_open_count()}*"
             ),
             parse_mode=ParseMode.MARKDOWN,
             reply_markup=kb_menu_state_inline(),
@@ -1577,7 +1527,10 @@ async def cmd_test(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
 
     # Позиции
     pos_lines = ""
-    if state.positions:
+    if not _ordinary_shown():
+        pos_lines = (f"\n💼 Открытых сигналов трендов: {trend_signals.open_count()}"
+                     f"\n🔧 Внутренних позиций обычных правил (только журнал): {len(state.positions)}")
+    elif state.positions:
         lines = []
         for sym, pos in state.positions.items():
             bars_in = (now_ms - pos.entry_ts) // (
@@ -2196,7 +2149,7 @@ async def _post_init(app: Application) -> None:
                     chat_id=cid,
                     text=(
                         f"🤖 *Бот перезапущен*\n\n"
-                        f"Монет в списке: *{len(wl)}*\n"
+                        f"Монет в списке: *{len(universe.all_coins())}*\n"
                         f"🔍 Запускаю анализ автоматически..."
                     ),
                     parse_mode=ParseMode.MARKDOWN,

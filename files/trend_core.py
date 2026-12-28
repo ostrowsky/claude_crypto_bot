@@ -172,7 +172,7 @@ def exit_b(s: dict, e: int) -> dict:
                     why = "zone"
         if why:
             return {"x": j + 1, "why": why, "net": float(o[j + 1]) / px * KEEP - 1}
-    return {"x": -1, "why": "end", "net": float("nan"), "last": float(c[-1]) / px * KEEP - 1}
+    return {"x": -1, "why": "end", "net": float("nan"), "last": float(c[-1]) / px * KEEP - 1, "level": fl}
 
 
 def rises(s: dict) -> list:

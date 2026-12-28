@@ -1387,8 +1387,7 @@ class TestMarkdownEscaping(unittest.TestCase):
         start = src.find('action == "positions"')
         self.assertGreater(start, 0)
         # ParseMode.HTML может быть на 2-3 строки ниже edit_message_text — берём 300 символов
-        end = src.find("edit_message_text", start)
-        block = src[start:end + 300]
+        block = src[start:start + 300]
         self.assertIn("ParseMode.HTML", block,
             "positions button должен использовать ParseMode.HTML")
 
@@ -2596,16 +2595,14 @@ class TestAlignmentQualityGuards(unittest.TestCase):
 
         """T115: positions блок использует html.escape для символов"""
         src = Path("bot.py").read_text(encoding="utf-8")
-        idx = src.find('action == "positions"')
-        block = src[idx:idx + 1500]
+        block = src.split("def _positions_message_html(")[1].split("\ndef ")[0]      # until 2026-12-28 unreachable code was checked
         self.assertIn("_html.escape", block,
             "positions блок должен экранировать sym через html.escape")
 
     def test_T116_positions_shows_portfolio_bar(self):
         """T116: positions показывает прогресс-бар портфеля"""
         src = Path("bot.py").read_text(encoding="utf-8")
-        idx = src.find('action == "positions"')
-        block = src[idx:idx + 1500]
+        block = src.split("def _positions_message_html(")[1].split("\ndef ")[0]      # until 2026-12-28 unreachable code was checked
         self.assertIn("port_bar", block,
             "positions должен строить прогресс-бар портфеля")
         self.assertIn("MAX_OPEN_POSITIONS", block,
@@ -2614,8 +2611,7 @@ class TestAlignmentQualityGuards(unittest.TestCase):
     def test_T117_positions_shows_coin_group(self):
         """T117: positions показывает группу монеты"""
         src = Path("bot.py").read_text(encoding="utf-8")
-        idx = src.find('action == "positions"')
-        block = src[idx:idx + 1500]
+        block = src.split("def _positions_message_html(")[1].split("\ndef ")[0]      # until 2026-12-28 unreachable code was checked
         self.assertIn("_get_coin_group", block,
             "positions должен вызывать _get_coin_group для отображения группы")
 
@@ -4733,7 +4729,7 @@ class TestRestartMonitoringGuards(unittest.TestCase):
         pos_idx = src.find('elif action == "positions":')
         self.assertNotEqual(pos_idx, -1)
         pos_block = src[pos_idx:pos_idx + 400]
-        self.assertIn("_refresh_positions_state()", pos_block)
+        self.assertIn("_positions_message_html()", pos_block)          # the refresh here was unreachable code
 
         back_idx = src.find('elif action == "back_main":')
         self.assertNotEqual(back_idx, -1)
@@ -6449,7 +6445,8 @@ class TestTopMoverPrioritizationAndAudit(unittest.TestCase):
             }
             bot.state.hot_coins = []
 
-            html = bot._positions_message_html()
+            with patch.object(bot.config, "ORDINARY_TRADE_MESSAGES_ENABLED", True):
+                html = bot._positions_message_html()
 
             self.assertIn("Score 87.5", html)
             self.assertIn("Rank +1.33", html)

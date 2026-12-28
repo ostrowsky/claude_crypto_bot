@@ -172,22 +172,32 @@ def choose(row: np.ndarray, floor: float, held: set) -> list:
     return out
 
 
-def sale(bars: dict, live, buy_ms: int, price: float):
-    """Exit B of a purchase at the open of the bar buy_ms: {"ms", "price", "why"} or None while it is held."""
+def _follow(bars: dict, live, buy_ms: int, price: float):
+    """(bars, exit B) of a purchase at the open of the bar buy_ms."""
     g = C.mend(bars)[-1]
     if g["t"][0] > buy_ms:
-        return {"ms": int(g["t"][0]), "price": float(g["o"][0]), "why": "gap"}
+        return g, {"x": 0, "why": "gap"}
     if live and live[0] > g["t"][-1]:                              # the sale after the last closed bar is at the open of the live one
         g = {k: np.r_[v, live[0] if k == "t" else 0. if k == "q" else live[1]] for k, v in g.items()}
         g["t"] = g["t"].astype(np.int64)
     g = {k: v[-TAIL:] for k, v in g.items()}
     e = int(np.searchsorted(g["t"], buy_ms))
     if e >= len(g["t"]) or e < 1:
-        return None
+        return g, {"x": -1}
     g["o"] = g["o"].copy()
     g["o"][e] = price
-    r = C.exit_b(C.prepare(g), e)
-    return {"ms": int(g["t"][r["x"]]), "price": float(g["o"][r["x"]]), "why": r["why"]} if r["x"] > 0 else None
+    return g, C.exit_b(C.prepare(g), e)
+
+
+def sale(bars: dict, live, buy_ms: int, price: float):
+    """{"ms", "price", "why"} of the sale or None while the coin is held."""
+    g, r = _follow(bars, live, buy_ms, price)
+    return {"ms": int(g["t"][r["x"]]), "price": float(g["o"][r["x"]]), "why": r["why"]} if r["x"] >= 0 else None
+
+
+def level(bars: dict, live, buy_ms: int, price: float):
+    """The trail of exit B now: a 4h close below it sells. None if unknown."""
+    return _follow(bars, live, buy_ms, price)[1].get("level")
 
 
 # ------------------------------------------------------------------ one step
@@ -220,6 +230,10 @@ def advance(st: dict, bars: dict, coins: list, scores, t0: int, floor, model_id:
             st["open"][sym] = {"ms": live[0], "price": live[1], "model": model_id}
             new.append({"kind": "buy", "id": f"buy {sym} {live[0]}", "coin": sym, "ms": live[0], "price": live[1], "score": round(float(scores[-1, c]), 4), "floor": round(float(floor), 4), "model": model_id, "year": st.get("year"), **mark(sym)})
         st["last_bar"] = last
+    for sym, p in st["open"].items():                              # for the portfolio screen only
+        if sym in bars:
+            q, live = bars[sym]
+            p.update(last=live[1] if live else float(q["c"][-1]), asof=live[0] if live else int(q["t"][-1]) + C.BAR_MS, level=level(q, live, p["ms"], p["price"]))
     st["pending"] = (st.get("pending", []) + new)[-500:]
     return new
 
@@ -450,6 +464,51 @@ def text(group: list) -> str:
                 "Прибыль дают редкие большие движения: обычная сделка — минус около 3%, в плюсе примерно 4 из 10.")
     lines = "\n".join(f"• *{x['coin']}* по {_price(x['price'])}: *{x['net']:+.1f}%* за {x['days']:.1f} дн. (основные монеты в среднем {x['market']:+.1f}%). {WHY.get(x['why'], x['why']).capitalize()}." for x in group)
     return f"🏁 *ПРОБНЫЙ сигнал: тренд закончился, продажа*\n{lines}\n{when} UTC, итоги после комиссий."
+
+
+_SEEN: dict = {}                                                   # state.json by its time of change: the menu asks every few seconds
+
+
+def _state():
+    """The state of the last step, None if it cannot be read."""
+    try:
+        f = FOLDER / "state.json"
+        at = f.stat().st_mtime_ns
+        if _SEEN.get("at") != at:
+            _SEEN.update(st=json.loads(f.read_text(encoding="utf-8")), at=at)
+        return _SEEN["st"]
+    except (OSError, ValueError):
+        return None
+
+
+def open_count() -> int:
+    return len((_state() or {}).get("open", {}))
+
+
+def portfolio_text(now=None) -> str:
+    """The screen "Позиции" (HTML)."""
+    now = int(time.time() * 1000) if now is None else now
+    utc = lambda ms: time.strftime("%d.%m %H:%M", time.gmtime(ms / 1000))           # noqa: E731
+    head, st = "📊 <b>Портфель: сигналы многодневных трендов</b> (пробные)\n", _state()
+    if st is None:
+        return head + "\n⚠️ Данные последнего расчёта не читаются, открытые сигналы неизвестны."
+    at, held = st.get("last_bar", 0) + C.BAR_MS, st.get("open", {})
+    note = f"\n⚠️ Последний расчёт был {utc(at)} UTC, данные устарели." if now - at > 9 * 3_600_000 else ""
+    if not held:
+        return head + f"\nОткрытых сигналов нет. Последний расчёт {utc(at)} UTC, следующий — после закрытия 4-часовой свечи." + note
+    out = head + f"Открыто: {len(held)}\n"
+    foot = "\nПродажа — когда 4-часовая свеча закроется ниже уровня выхода, или раньше, если цена дошла до верхней части движения. Бот пришлёт сообщение."
+    for i, (sym, p) in enumerate(sorted(held.items(), key=lambda x: x[1]["ms"])):
+        b = f"\n<b>{sym}</b>\n  Покупка: {_price(p['price'])}, {utc(p['ms'])} UTC\n"
+        if p.get("last"):
+            b += f"  Сейчас: {_price(p['last'])} (<b>{100 * (p['last'] / p['price'] * C.KEEP - 1):+.1f}%</b> после комиссий), {(p['asof'] - p['ms']) / DAY:.1f} дн., на {utc(p['asof'])} UTC\n"
+        if p.get("level"):
+            b += f"  Уровень выхода: {_price(p['level'])}\n"
+        if len(out) + len(b) > 3600:
+            out += f"\n…и ещё {len(held) - i}\n"
+            break
+        out += b
+    return out + foot + note
 
 
 def report_block(now=None) -> str:
