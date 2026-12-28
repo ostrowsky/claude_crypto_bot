@@ -1621,6 +1621,7 @@ the acting goal model is judged (AUC 0.755 [0.61, 0.87] on 10 days, 23 of 25 ear
 so entries in `bot_events.jsonl` and the North Star now describe the rules, not what the reader sees. A position whose purchase was sent still gets its sale (`announced`).
 Reason: -0.44% a trade in 2026-03..12, no better than ordinary coins; cost: no messages about day leaders from these signals (551, 154 early). Still sent: trend signals, crash, leader of the day, reports.
 Rollback: True + restart. Spec: `docs/specs/features/ordinary-messages-off-1227-spec.md`.
+**Since 2026-12-28 the screen «Позиции» and all counters of open signals show trend signals only** (price, result, exit level from `.runtime/trend/state.json`); the ordinary positions are only counted in /test. Same flag. Spec: `docs/specs/features/portfolio-trend-only-1228-spec.md`.
 
 ### Trial message at a market-wide crash (2026-12-27, operator)
 
