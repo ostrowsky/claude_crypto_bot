@@ -1,0 +1,34 @@
+{
+ "spec": "exit-choice-1228-spec.md",
+ "trades": 3351,
+ "money_B": 1.2025462178820616,
+ "best_of_B_and_LONG": 6.435161306566699,
+ "best_of_all": 10.025964064168821,
+ "open_at_8h": 0.9988063264697106,
+ "at_8h": {
+  "perfect": 9.1556856479172,
+  "0.0": 0.0,
+  "0.05": 0.5466521763033302,
+  "0.1": 0.9178471583655844,
+  "0.2": 1.684606644686078
+ },
+ "go": true,
+ "provenance": {
+  "code": {
+   "head": "ce305108217bbdc670b65aada2f97def44e75a91",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "1a1ab3023a59d228",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-28T18:06:40.165516+00:00"
+ }
+}
