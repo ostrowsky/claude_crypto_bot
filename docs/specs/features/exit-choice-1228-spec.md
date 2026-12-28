@@ -26,7 +26,7 @@ The check uses closed bars only; a closed trade is not checked; the choice in or
 ## Log
 
 ### 2026-12-28 - step 1, the limit (`EXIT_CHOICE_LIMIT.json`): go on
-3 351 trades of 2021-23, B +1.20 pp over the market. Perfect choice +10.0 pp a trade (B or LONG only: +5.2); at the 8 h check a forecast of correlation 0.05 / 0.10 / 0.20 would give +0.55 / +0.92 / +1.68 (normal errors assumed). 92% of the checks have spot demand.
+3 351 trades of 2021-23, B +1.20 pp over the market. Perfect choice +10.0 pp a trade (B or LONG only: +6.4); at the 8 h check a forecast of correlation 0.05 / 0.10 / 0.20 would give +0.55 / +0.92 / +1.68 (normal errors assumed). 92% of the checks have spot demand.
 
 ### 2026-12-28 - step 2, the models (code af3e255, `EXIT_CHOICE.json`): NOT_PASSED
 - **Gain over B -0.40 pp a trade [-0.89, +0.17] (80%), P 0.18; 2021 -1.01, 2022 -0.84, 2023 +1.12; above 0 of 5 fair histories** (-0.07..+0.27).
