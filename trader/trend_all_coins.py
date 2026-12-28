@@ -5,11 +5,16 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 import numpy as np
 
-import trend_picker as T
-import trend_wide as W
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import trend_picker as T          # noqa: E402
+import trend_wide as W            # noqa: E402
 
 P = T.P
 GROUPS = {"1M and more": (1e6, np.inf), "0.1-1M": (1e5, 1e6), "below 0.1M": (-1., 1e5)}
