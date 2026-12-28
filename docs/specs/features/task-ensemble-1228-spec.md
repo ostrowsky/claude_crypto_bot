@@ -24,11 +24,17 @@ Models as in the live bot: trained on the core, one model a year (2020..2023), r
 6. **Size and number of positions.** Books, profit reinvested, one a year: 20 equal slots (now, for comparison) · 10 · 40 · VOL, size inverse to volatility · BAR3, at most 3 purchases a bar. Measure: yearly log growth minus the same exposure in the equal-weight market, and the deepest fall.
 7. **Assembly**, below.
 
+**Added 2026-12-28 after GPT's report on six modules, before any result of this bench was seen** (GPT's files are not read; these are my readings of the report):
+- detection: UNION, a signal of P6, A, D, H20 or H48 · H48, close above the previous 48 h of closes (first bar);
+- false signals: LOWVOL, daily volatility in the lowest fifth of the bar · WEEKUP, 7-day return > 0;
+- exit: EARLY12, exit B, but sold when the close 12 h after the purchase is more than 1 ATR below it.
+GPT's 6-ATR trail is W6 here, and exit B already widens from 4 to 6 ATR once a trade is confirmed. GPT's state model of an open trade is close to `hold-model-1226-spec.md` (failed) and is not repeated.
+
 ## 3. Decision for a task
 A candidate replaces "now" when: P(gain > 0) >= 80% over draws of months; the gain is > 0 in at least 3 of 4 years; it is larger than in at least 4 of 5 fair histories (`fair_game`, worlds 1001-1005: same models, trained and judged there); mean net > 0.
 Task 6: growth advantage better than now in at least 3 of 4 years and above 4 of 5 fair histories. Of several, the one with the largest gain. No one passes: "now" stays, and the task is named open.
 
-About 27 candidates are judged: at 80% several pass by luck. Therefore the honest estimate of the cascade is **leave one year out**: for each year the winners are chosen on the other three (first two conditions and net > 0), and the assembled cascade is measured on that year.
+About 32 candidates are judged: at 80% several pass by luck. Therefore the honest estimate of the cascade is **leave one year out**: for each year the winners are chosen on the other three (first two conditions and net > 0), and the assembled cascade is measured on that year.
 
 ## 4. Assembly
 Winner of 1, filtered by the winner of 2, only at moments of 3, sold by 4, repeated by 5, in the book of 6. Compared with "now" per trade and as books, by year. The cascade is recommended for a look at 2024-26 (one, the operator's decision) only when leave-one-year-out gives more than "now" in money per trade and in book growth.

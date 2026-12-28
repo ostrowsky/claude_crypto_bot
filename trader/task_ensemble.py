@@ -214,8 +214,19 @@ def take(m, stop) -> list:
     return out
 
 
+def h48(c) -> np.ndarray:
+    """First close above the twelve closes before it."""
+    c = np.asarray(c, float)
+    up = np.zeros(c.shape, bool)
+    with np.errstate(invalid="ignore"):
+        up[12:] = c[12:] > np.lib.stride_tricks.sliding_window_view(c, 12, axis=0)[:-1].max(-1)
+    return up & ~np.r_[np.zeros((1, c.shape[1]), bool), up[:-1]]
+
+
 def mask(D: dict, name: str, per_day: float = 1.5) -> np.ndarray:
     span = (np.arange(N) >= at(f"{YEARS[0]}-01-01"))[:, None] & D["ok"]
+    if name in ("H48", "UNION"):
+        return span & (h48(D["c"]) | ((D["src"] > 0) & (name == "UNION")))
     if name in SOURCES:
         return span & ((D["src"] >> SOURCES.index(name)) & 1).astype(bool)
     with np.errstate(invalid="ignore"):
@@ -256,6 +267,10 @@ def filtered(D: dict, det: str, name) -> list:
             m = m & (D["S_MONEY"] > 0)
         elif name == "META":
             m = m & (D["S_META"] > 0)
+        elif name == "LOWVOL":
+            m = m & (ranks(np.where(D["ok"], D["sd"], np.nan)) <= .2)
+        elif name == "WEEKUP":
+            m[7 * BPD:] &= D["c"][7 * BPD:] > D["c"][:-7 * BPD]
         elif name == "NOTHOT":
             r = np.full(m.shape, np.nan)
             r[BPD:] = D["c"][BPD:] / D["c"][:-BPD]
@@ -308,6 +323,10 @@ def cut3(s: dict, e: int, x: int, bars: int = 3 * BPD) -> int:
     return e + bars if e + bars < x and s["c"][j] < s["o"][e] else x
 
 
+def early12(s: dict, e: int, x: int) -> int:
+    return e + 3 if e + 3 < x and s["c"][e + 2] < s["o"][e] - s["atr"][e - 1] else x
+
+
 def msell(score, e: int, x: int, need: int = 6) -> int:
     run = 0
     for j in range(e, x - 1):
@@ -324,7 +343,7 @@ def again(s: dict, e: int, x: int):
     return x + int(k[0]) + 1 if len(k) else None
 
 
-EXITS = ("W6", "W8", "HALF", "TIGHT", "T14", "CUT3", "MSELL")
+EXITS = ("W6", "W8", "HALF", "TIGHT", "T14", "CUT3", "MSELL", "EARLY12")
 
 
 def view(D: dict, e: int, c: int) -> dict:
@@ -339,7 +358,7 @@ def sale(D: dict, j: int, c: int, name: str) -> list:
         return [x]
     s = view(D, e, c)
     return {"W6": lambda: [trail(s, e, 6.)], "W8": lambda: [trail(s, e, 8.)], "HALF": lambda: [x, trail(s, e, 8.)], "TIGHT": lambda: [tight(s, e)],
-            "T14": lambda: [min(e + 14 * BPD, len(s["c"]) - 1)], "CUT3": lambda: [cut3(s, e, x)], "MSELL": lambda: [msell(D["S_MONEY"][:, c], e, x)]}[name]()
+            "T14": lambda: [min(e + 14 * BPD, len(s["c"]) - 1)], "CUT3": lambda: [cut3(s, e, x)], "EARLY12": lambda: [early12(s, e, x)], "MSELL": lambda: [msell(D["S_MONEY"][:, c], e, x)]}[name]()
 
 
 def held(D: dict, a: int, b: int) -> float:
@@ -490,7 +509,7 @@ def choose(table: dict):
     return max(ok, key=ok.get) if ok else None
 
 
-DETECT, FILTER, MOMENT = ("BAG", "MONEY", "BOTH", *SOURCES), ("STRICT", "AGREE", "MPOS", "NOTHOT", "TOP3", "LASTWIN", "META"), ("BTC200", "OWN20", "MASS3")
+DETECT, FILTER, MOMENT = ("BAG", "MONEY", "BOTH", *SOURCES, "H48", "UNION"), ("STRICT", "AGREE", "LOWVOL", "WEEKUP", "MPOS", "NOTHOT", "TOP3", "LASTWIN", "META"), ("BTC200", "OWN20", "MASS3")
 
 
 def candidates(D: dict) -> dict:

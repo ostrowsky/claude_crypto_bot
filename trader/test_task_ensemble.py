@@ -65,6 +65,16 @@ class Tasks(unittest.TestCase):
         s = series(np.r_[np.full(5, 100.), np.full(40, 101.)])
         self.assertEqual(E.cut3(s, 5, 40), 40)
 
+    def test_early12(self):
+        s = series(np.r_[np.full(5, 100.), 99, 99, 98.5, np.full(40, 99.)])
+        self.assertEqual(E.early12(s, 5, 40), 8)
+        self.assertEqual(E.early12(s, 5, 7), 7)
+        self.assertEqual(E.early12(series(np.r_[np.full(5, 100.), 90, 90, 99.5, np.full(40, 99.)]), 5, 40), 40)
+
+    def test_h48_reads_past_closes_only(self):
+        c = np.r_[np.full(15, 100.), 101, 102, 90, 103][:, None]
+        self.assertEqual(np.flatnonzero(E.h48(c)[:, 0]).tolist(), [15, 18])
+
     def test_msell_needs_six_in_a_row(self):
         m = np.full(40, 1.)
         m[10:15] = -1
