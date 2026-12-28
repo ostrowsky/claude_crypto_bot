@@ -25,7 +25,34 @@ Every idea run counts in condition 7, those of later rounds too. For a filter al
 A pass = a proposal of one look at 2024-26, the operator's decision. No tuning after a result, no second variant of a failed idea on these years.
 
 ## 4. Decisions on paper
+Seven ideas came; all seven answer yes to the six questions of section 2 and are run together. Facts about the data were checked by the reviewer (638 perp files, day turnover in USDT, same day boundaries as spot; 52 of 258 perp files have missing days).
+**An error of the author, found before the run:** the +0.40 pp of random coins at START's bars is already minus the market of the same moments, so it is not "pay for guessing the market"; it comes from the coin-specific sale of exit B. The "+11.3 pp of the better half" is hindsight. The expected sizes of OWNRISE and WITHIN are therefore too high; the ideas stay testable.
+
+`g` = the coin's own bar return = log return minus `mc`, the log of one plus the mean clipped return of all eligible coins; `u` = its running sum.
+
+| Idea | Kind | Rule as run | Settled by the reviewer |
+|---|---|---|---|
+| OWNRISE | training target | START's target (first third of a rise) on the own path instead of the USDT price; market = the core coins, five or more | the fill is the close of `j` on that path |
+| OWNTRAIL | exit | trail on `u`: width 4 then 6 (after three rising values and +2 widths) times ATR / price times `rho` = sd(g) / sd(return) over 180 bars, within 0.3-1.5; safety 8 ATR below the highest USDT close; 540 bars | the wider step is applied before the sale check of the same bar |
+| ABSORB | filter | return = a + b * net aggressive buying + d * market over 180 bars ending 18 bars ago; keep if the sum of the last 18 residuals is above zero | no demand data: passes |
+| SPOTLED | filter | skip if the 3-day ratio of perp to spot turnover is above its ratio of the 30 days before; closed UTC days only | a day is missing only if it has no bar; missing: passes |
+| WITHIN | loss | QuerySoftMax inside a bar, 20 coin-specific inputs, score minus the log mean of the bar | bars below ten coins give no signal; plain boosting with 10 leaf steps (default 100 is 7 times slower; correlation 0.987 on artificial data) |
+| ONEVOTE | weights | one rise = one vote, 24 bars without a start = one vote, every quarter equal | blocks are cut by the calendar inside a stretch |
+| PEERCONF | filter | keep if the median own 18-bar strength of the ten most correlated coins is above zero | fewer than five peers: passes |
+
+Models: mean of five seeds, floor by the live formula, everything else as START.
+
+**Conditions added for single ideas (all needed for a pass).**
+- OWNRISE, WITHIN, ONEVOTE: the mean excess also above BAG + B, else the five seeds are the reason and not the idea.
+- ABSORB, SPOTLED: the gain above at least 4 of 5 runs with the coin's own turnover data moved in a circle by 180 days or more (real prices). SPOTLED can do nothing in fair histories, so this is its real control.
+- PEERCONF: the gain above at least 4 of 5 runs with ten random coins as peers; fair histories have no themes.
+
+Reported, not judged: core and other coins, coins that ended before 2024 and coins that did not; for filters the mean excess of kept and skipped signals.
+**Check of the bench:** in every history START + B must equal the card of the championship to 1e-6, otherwise the run stops.
 
 ## 5. Tests before the code
+`trader/test_idea_round.py`: own returns are zero for a coin that moves with the market and never cross a gap; the own label ignores a common rise and finds an own one; OWNTRAIL holds through a common fall, sells on an own fall, obeys the 8-ATR safety and the time limit, and reads no later bar; ABSORB, SPOTLED and PEERCONF do not change when later data change, pass without data, and answer correctly in a built example; votes sum to one for a rise and are equal for quarters; WITHIN scores do not depend on a shift common to a bar; the verdict needs every condition.
 
 ## 6. Log
+- 2026-12-29: rules committed (413b8f9) before the list was read. List received, decisions written, no result known.
+- 2026-12-29: before any result: a wrong path would have left SPOTLED without data and silent; found by a data check, fixed, the run now stops if no turnover data is found.
