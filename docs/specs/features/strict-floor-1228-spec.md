@@ -1,6 +1,6 @@
 # A stricter floor of the trend signals, one look at 2024-26 (2026-12-28)
 
-- **Status:** registered before the look. Offline research in `trader/strict_floor.py`; the bot is not changed by it. Rollback: not needed.
+- **Status:** NOT_PASSED, the live floor stays; the look is spent. Offline research in `trader/strict_floor.py`; the bot is not changed by it. Rollback: not needed.
 - **Operator, 2026-12-28:** «Да, проверить» to one look at 2024-26 for the strict floor alone.
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80% (`acceptance-levels-1225-spec.md`).
 - **Disclosed:** the floor was the best of nine filters on 2020-23 (+0.44 pp [0.17, 0.75], `task-ensemble-1228-spec.md`), so a smaller gain is expected. The signals of START on 2024-26 were already seen in total, without this floor.
@@ -18,3 +18,10 @@ result without the best 1%, core and other pairs apart. A pass allows a proposal
 The strict signals come from the same scores; a coin below the turnover is not eligible; every condition is needed; the look cannot be taken twice nor before the five fair histories.
 
 ## Log
+
+### 2026-12-28 - the look (code 2a55722, `STRICT_FLOOR.json`): NOT_PASSED
+- **Gain of the strict floor: -0.14 pp a trade [-0.31, +0.03] (80%), P 0.15, years -0.10 / -0.28 / +0.14, above 0 of 5 fair histories.** The +0.44 pp of 2020-23 did not repeat: the best of nine filters was luck of the choice.
+- Strict: 1 870 signals, money +0.32 [0.00, 0.66], net +1.02%, median -4.5%, early 19.7%. Now: 3 059 signals (2.8 a day), money +0.46 [0.14, 0.79], net +1.05% (2024 +2.31, 2025 -0.74, 2026 +1.76), early 19.5%.
+- It removes 38.9% of all signals and 38.9% of the false ones: again no recognition.
+- The live rule itself keeps its advantage over ordinary coins of the same bar in all three years (+0.14 / +0.65 / +0.75), mostly on the 93 core coins (+0.80; other pairs +0.26). Without the best 1% of trades it is -0.15. These years were seen before, so this is a
+  description. Do not re-test the floor on 2024-26.
