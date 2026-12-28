@@ -565,6 +565,7 @@ def readout_ml_admission_match(r: dict, ctx: dict) -> dict:
            "last_admission_floor": floors[-1] if floors else None, "gate_errors": errors}
     out["_n_trades"] = len(rows)
     out["_anomaly"] = bool(errors or off_band)
+    out["anomalies"] = [f"ошибка расчёта {x}" for x in errors[:1]] + ([f"доля пропуска прежней модели вне 0.50–0.85: {off_band[-1]}"] if off_band else [])
     if not rows:
         out["note"] = "no rows newer than a candidate's holdout yet"
         return out
@@ -861,11 +862,14 @@ def gate_rows(evs) -> list:
     return rows
 
 
-def goal_gate_anomaly(rows, comparable, model_age_days) -> bool:
-    if rows and sum(1 for x in rows if x["goal_score"] is None) / len(rows) > GS_NULL_MAX:
-        return True
+def goal_gate_reasons(rows, comparable, model_age_days) -> list:
+    """Why the gate is anomalous, in words for the report; empty = no anomaly."""
+    out = []
+    null = sum(1 for x in rows if x["goal_score"] is None) / len(rows) if rows else 0
+    if null > GS_NULL_MAX:
+        out.append(f"без оценки {null:.0%} кандидатов (предел {GS_NULL_MAX:.0%})")
     if model_age_days is not None and model_age_days > GS_MODEL_AGE_DAYS:
-        return True
+        out.append(f"модели {model_age_days:.1f} дн. (предел {GS_MODEL_AGE_DAYS:g})")
     by = collections.defaultdict(list)
     for x in rows:
         by[x["dec"].date()].append(x)
@@ -874,13 +878,20 @@ def goal_gate_anomaly(rows, comparable, model_age_days) -> bool:
         fb = sum(1 for x in by[d] if x["gate_source"] == "ml_fallback") / len(by[d])
         run = run + 1 if fb > GG_FALLBACK_MAX else 0
         if run >= GG_FALLBACK_DAYS:
-            return True
+            out.append(f"{d}: {run} дн. подряд решало старое правило")
+            break
     last = sorted(by)[-GG_RATIO_DAYS:]
     gate = sum(1 for d in last for x in by[d] if x["live_pass"])
     old = sum(1 for d in last for x in by[d] if x["old_pass"])
     if old and not (GG_RATIO_BAND[0] <= gate / old <= GG_RATIO_BAND[1]):
-        return True
-    return bool(gate and not old)
+        out.append(f"за {len(last)} дн. фильтр пропустил в {gate / old:.2f} раза больше старого правила (допуск {GG_RATIO_BAND[0]}–{GG_RATIO_BAND[1]})")
+    elif gate and not old:
+        out.append("старое правило не пропустило ничего")
+    return out
+
+
+def goal_gate_anomaly(rows, comparable, model_age_days) -> bool:
+    return bool(goal_gate_reasons(rows, comparable, model_age_days))
 
 
 def readout_ml_goal_gate(r: dict, ctx: dict) -> dict:
@@ -899,7 +910,8 @@ def readout_ml_goal_gate(r: dict, ctx: dict) -> dict:
            "gate_admitted": sum(1 for x in rows if x["live_pass"]),
            "old_rule_admitted": sum(1 for x in rows if x["old_pass"]),
            "model_age_days_at_last_row": round(age, 2) if age is not None else None}
-    out["_anomaly"] = goal_gate_anomaly(rows, [d for d in days if d > r["window_from"]], age)
+    out["anomalies"] = goal_gate_reasons(rows, [d for d in days if d > r["window_from"]], age)
+    out["_anomaly"] = bool(out["anomalies"])
     out["_n_trades"] = 0
     if not rows:
         out["note"] = "no gate rows yet: the flag has not been on"
@@ -1278,12 +1290,14 @@ FNS = {"readout_corr_cap3": readout_corr_cap3,
 # ---------------------------------------------------------------- runner
 
 # research readouts (LEADER-POSITIONING-OI) end in SUPPORTED / REFUTED, not KEEP / ROLLBACK
-FINAL_STATUSES = ("KEEP", "ROLLBACK_SUGGESTED", "INCONCLUSIVE", "DELEGATED", "SUPPORTED", "REFUTED")
+FINAL_STATUSES = ("KEEP", "ROLLBACK_SUGGESTED", "INCONCLUSIVE", "DELEGATED", "SUPPORTED", "REFUTED", "CLOSED")
 
 
 def status_of(r: dict, res: dict, today: str) -> str:
     """COLLECTING before due; TOO_EARLY while data is short; the verdict otherwise.
     An anomaly is reported at once, due or not."""
+    if r.get("closed"):
+        return "CLOSED"             # the thing it judged is no longer in use; the criteria stay as they were
     if res.get("_anomaly"):
         return "ANOMALY"
     if r.get("kind") == "delegated":
@@ -1349,8 +1363,8 @@ def run(today: str | None = None, registry: Path = REGISTRY, out_dir: Path = OUT
             res, status = {"error": repr(e)[:300]}, "ERROR"
         rec = {"id": r["id"], "title": r["title"], "date": today, "due": r["due"], "status": status,
                "min_days": r.get("min_days"), "result": {k: v for k, v in res.items() if not k.startswith("_")},
-               "final": status in FINAL_STATUSES}
-        if rec["final"] and use_llm and r.get("kind") != "delegated":
+               "final": status in FINAL_STATUSES, **({"closed": r["closed"]} if r.get("closed") else {})}
+        if rec["final"] and status != "CLOSED" and use_llm and r.get("kind") != "delegated":
             rec["summary_ru"] = llm_summary(r, res, status)
         p.write_text(json.dumps(rec, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
         with io.open(out_dir / "history.jsonl", "a", encoding="utf-8") as fh:
@@ -1363,7 +1377,7 @@ def run(today: str | None = None, registry: Path = REGISTRY, out_dir: Path = OUT
 STATUS_RU = {"COLLECTING": "идёт сбор", "TOO_EARLY": "рано судить", "KEEP": "оставить",
              "ROLLBACK_SUGGESTED": "предлагается откат", "INCONCLUSIVE": "не доказано",
              "ANOMALY": "АНОМАЛИЯ", "DELEGATED": "передано задаче Claude", "ERROR": "ошибка расчёта",
-             "SUPPORTED": "гипотеза подтверждена", "REFUTED": "гипотеза опровергнута"}
+             "SUPPORTED": "гипотеза подтверждена", "REFUTED": "гипотеза опровергнута", "CLOSED": "закрыта"}
 
 
 def render_block(results: list, today: str | None = None) -> str | None:
@@ -1378,7 +1392,9 @@ def render_block(results: list, today: str | None = None) -> str | None:
         tail = f"{days}/{x.get('min_days')} дн., срок {x['due']}" if days is not None else f"срок {x['due']}"
         line = f"• {x['id']}: {STATUS_RU.get(x['status'], x['status'])} ({tail})"
         if x["status"] == "ANOMALY":
-            line += ": " + "; ".join(res.get("anomalies", [])[:3])
+            line += ": " + ("; ".join(res.get("anomalies", [])[:3]) or "причина в файле проверки")
+        if x["status"] == "CLOSED":
+            line += ": " + str((x.get("closed") or {}).get("reason", ""))
         lines.append(line)
         if x.get("summary_ru"):
             lines.append("  " + x["summary_ru"])

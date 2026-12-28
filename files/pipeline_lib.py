@@ -216,6 +216,11 @@ def change_direction(diff: "dict | None"):
 ACCEPT_VALID_DAYS = 60      # an accept older than this was measured on another bot and market
 
 
+def inactive_key(key) -> bool:
+    """The floors of the old ML filter are read only when the goal model has no score."""
+    return str(key or "").startswith("ML_GENERAL_HARD_BLOCK_") and bool(live_config_value("ML_GOAL_GATE_ENABLED"))
+
+
 def awaiting_decision() -> list[dict]:
     """Proposals L3 accepted and nobody has decided yet, newest per (key, direction).
 
@@ -235,7 +240,7 @@ def awaiting_decision() -> list[dict]:
         h = read_json(p) or {}
         key, diff = h.get("config_key"), h.get("diff") or {}
         verdict = ((h.get("validation_report") or {}).get("result") or {}).get("verdict")
-        if h.get("status") != "validated" or verdict != "accept" or key in locked \
+        if h.get("status") != "validated" or verdict != "accept" or key in locked or inactive_key(key) \
                 or h.get("hypothesis_id") in decided:
             continue
         if str((h.get("validation_report") or {}).get("generated_at") or "") < oldest:

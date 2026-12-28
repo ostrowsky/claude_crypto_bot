@@ -413,7 +413,7 @@ def _ready_for_review(hyp: dict, locked_keys: set[str]) -> bool:
     only surface hypotheses where the operator can actually act."""
     if hyp.get("status") != "pending_validation":
         return False
-    if hyp.get("config_key") in locked_keys:
+    if hyp.get("config_key") in locked_keys or PL.inactive_key(hyp.get("config_key")):
         return False
     vr = (hyp.get("validation_report") or {}).get("result") or {}
     if vr.get("verdict") == "reject":
@@ -1124,9 +1124,9 @@ def build_next_step_block(top_n: int = 5) -> str | None:
         out.append(f"<i>Лучшая: {title} — {plain}</i>")
         out.append(cmd)
 
-    others = len(cands) - 1
+    others = sum(x.get("hypothesis_id") != hid for x in PL.awaiting_decision())   # only passed criteria wait for the operator
     if others > 0:
-        out.append(f"<i>+ ещё {others} в очереди (детали — в полном отчёте)</i>")
+        out.append(f"<i>+ ещё {others} прошли проверку и ждут решения (детали — в полном отчёте)</i>")
     return "\n".join(out)
 
 
@@ -1143,6 +1143,13 @@ def build_agent_blocks(target_date: date) -> list[str]:
     Each is optional -- a missing file or a failure yields no block, never an error.
     """
     out = []
+    try:
+        import config as _cfg
+        if getattr(_cfg, "TREND_SIGNALS_ENABLED", False):
+            import trend_signals as TS
+            out.append(TS.report_block())
+    except Exception as e:
+        print(f"[notify] trend block skipped: {e}")
     try:
         import incident_analyst as IA
         from datetime import timedelta as _td

@@ -426,8 +426,9 @@ class TestWiring(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             IA.OUT_DIR = RO.OUT_DIR = Path(d)
             try:
-                # the nightly model logs are live files, so these two lines are switched off here
-                with mock.patch.object(N, "build_ml_gate_line", return_value=None), \
+                # the trend state and the nightly model logs are live files, so these lines are switched off here
+                with mock.patch("config.TREND_SIGNALS_ENABLED", False), \
+                     mock.patch.object(N, "build_ml_gate_line", return_value=None), \
                      mock.patch.object(N, "build_model_health_block", return_value=None):
                     self.assertEqual(N.build_agent_blocks(date(2026, 9, 29)), [])
             finally:

@@ -258,6 +258,48 @@ def report_for(rows: list, today: date, winners: set, threshold_pct: float = 2.0
             "logging_gaps": ["ranker_proba is not logged in critic_dataset (pipeline_drift has had 0 rows for it)"]}
 
 
+def goal_quality(rows: list, is_early) -> dict:
+    """AUC of the goal score inside a day (its level moves with every nightly model), days weighted by pairs."""
+    by = {}
+    for r in rows:
+        if r.get("goal_score") is not None:
+            by.setdefault(r["dec"].strftime("%Y-%m-%d"), []).append((r["goal_score"], bool(is_early(r)), bool(r["live_pass"])))
+    allr = [x for v in by.values() for x in v]
+    out = {"days": len(by), "rows": len(allr), "early": sum(x[1] for x in allr), "early_admitted": sum(x[1] and x[2] for x in allr),
+           "admitted": sum(x[2] for x in allr)}
+    if not allr:
+        return out
+    out["base_rate"] = round(out["early"] / len(allr), 4)
+    day = []
+    for v in by.values():
+        p = sum(x[1] for x in v)
+        a = auc([x[0] for x in v], [x[1] for x in v], min_class=1)
+        if a is not None:
+            day.append((a, p * (len(v) - p)))
+    out["auc_days"] = len(day)
+    if len(day) < 7:
+        return out
+    mean = lambda d: sum(a * w for a, w in d) / sum(w for _, w in d)
+    rnd = random.Random(7)
+    b = sorted(mean(rnd.choices(day, k=len(day))) for _ in range(BOOT))
+    out.update(auc=round(mean(day), 4), lo95=round(b[int(.025 * BOOT)], 4), hi95=round(b[int(.975 * BOOT) - 1], 4))
+    return out
+
+
+def goal_report(today: date) -> dict:
+    """Quality of the model that decides since 2026-12-03, on days whose winners are known."""
+    import _compute_early_capture as E
+    import immutable_labels as IL
+    import label_store as LS
+    import ml_goal_shadow as G
+    import readouts as RO
+    win, eod = IL.winners_by_day(top_n=20, watchlist=E.load_watchlist(), rank_before_filter=True)
+    dl = LS.intraday_deadlines()
+    known = G.resolved_days(eod, dl)
+    rows = RO.gate_rows(RO.scan_events((today - timedelta(days=30)).isoformat(), {"ml_goal_shadow"}))
+    return goal_quality([r for r in rows if r["dec"].strftime("%Y-%m-%d") in known], lambda r: G.early_winner(r["sym"], r["dec"], win, dl))
+
+
 def shift_streak(history: list, feature: str) -> int:
     n = 0
     for h in reversed(history):
@@ -351,6 +393,15 @@ def render_block(rep: dict, history: list | None = None, manifests: list | None 
     seq = (history or []) + [rep]
     q = rep.get("quality") or {}
     lines = ["<b>Здоровье моделей</b> (ML-фильтр, кандидаты бота)"]
+    g = rep.get("goal")
+    if g is not None:
+        if g.get("auc") is not None:
+            word = "работает" if g["lo95"] > .5 else "⚠ ранжирует ХУЖЕ случайного" if g["hi95"] < .5 else "сигнала не видно"
+            lines.append(f"Действующая модель (ранний вход в лидера дня), {g['auc_days']} дн.: AUC {g['auc']:.3f} [{g['lo95']:.3f}; {g['hi95']:.3f}] — {word}; "
+                         f"пропустила {g['early_admitted']} из {g['early']} ранних кандидатов при общей доле пропуска {g['admitted'] / g['rows']:.0%}")
+        else:
+            lines.append(f"Действующая модель (ранний вход в лидера дня): мало данных ({g.get('auc_days', 0)} дн.)")
+        lines.append("Прежняя модель (только запасная):")
     if q.get("level") not in (None, "insufficient_data"):
         txt = {"ok": "работает", "no_signal": "сигнала не видно", "inverted": "⚠ ранжирует ХУЖЕ случайного"}[q["level"]]
         s = (f"ml_proba против своей цели (пик ≥2% за 5 баров), {q['days']} дн.: AUC {q['auc_mean']:.3f} "
@@ -368,7 +419,7 @@ def render_block(rep: dict, history: list | None = None, manifests: list | None 
     if feats:
         parts = [f"{f} {rep['input_drift'][f]:.2f} ({shift_streak(seq, f)} дн.)" for f in feats]
         lines.append("Сдвиг рынка во входах, PSI ≥ 0.25: " + ", ".join(parts)
-                     + (" — ⚠ держится ≥3 дн., повод переобучить" if any(a.startswith("input_drift") for a in rep.get("alerts", [])) else ""))
+                     + (" — ⚠ держится ≥3 дн.; модели и так переобучаются каждую ночь" if any(a.startswith("input_drift") for a in rep.get("alerts", [])) else ""))
     else:
         lines.append("Входы моделей: распределения стабильны (PSI < 0.25)")
     if manifests:
@@ -434,6 +485,11 @@ def main(argv=None) -> int:
     history = (hist + [latest]) if latest else []
     history = [h for h in history if h.get("day") != today.isoformat()]          # a rerun replaces today
     rep = finalize(report_for(rows, today, winners, threshold), history)
+    if getattr(config, "ML_GOAL_GATE_ENABLED", False):
+        try:
+            rep["goal"] = goal_report(today)
+        except Exception as exc:                           # the rest of the report still stands
+            print(f"[model_health] goal model not judged: {type(exc).__name__}: {exc}")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     with open(HEALTH_LOG, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(rep, ensure_ascii=False) + "\n")

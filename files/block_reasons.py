@@ -39,6 +39,7 @@ _RULES: list[tuple[str, re.Pattern[str]]] = [
     ("ranker_hard_veto", re.compile(r"ranker hard veto")),
     ("ranker_veto", re.compile(r"ranker veto")),
     ("bandit_skip", re.compile(r"bandit skip")),
+    ("ml_goal_gate", re.compile(r"ml goal score")),
     ("ml_proba_zone", re.compile(r"ml proba .*zone|outside profitable zone")),
     ("ml_quality", re.compile(r"^ml .*quality|ml trend\|")),
     ("entry_score", re.compile(r"entry score")),

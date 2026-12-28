@@ -94,7 +94,10 @@ def load_closed_trades(since_day: str) -> list[dict]:
     return out
 
 
-def bot_return_pct(trades: list[dict], *, slots: int) -> tuple[float, dict]:
+FEE_PCT = 0.2        # a round trip at 0.1% a side; before 2026-12-28 the report was gross
+
+
+def bot_return_pct(trades: list[dict], *, slots: int, fee_pct: float = 0.0) -> tuple[float, dict]:
     """Compound the realized trades over `slots` equal parcels of capital.
 
     Each closed trade consumes one slot for the day it closed on. A day with
@@ -103,7 +106,7 @@ def bot_return_pct(trades: list[dict], *, slots: int) -> tuple[float, dict]:
     """
     by_day: dict[str, list[float]] = defaultdict(list)
     for t in trades:
-        by_day[t["day"]].append(t["pnl_pct"])
+        by_day[t["day"]].append(t["pnl_pct"] - fee_pct)
 
     equity = 1.0
     per_day = {}
@@ -155,6 +158,8 @@ def compute(days_window: int = 30, *, slots: int = 10) -> dict[str, Any]:
     watchlist = set(json.loads(WATCHLIST.read_text(encoding="utf-8")))
     bot, per_day = bot_return_pct(trades, slots=slots)
     bh, bh_meta = buy_and_hold_pct(days, watchlist=watchlist)
+    net, _ = bot_return_pct(trades, slots=slots, fee_pct=FEE_PCT)
+    bh_net = bh - FEE_PCT                 # bought and sold once
 
     wins = sum(1 for t in trades if t["pnl_pct"] > 0)
     return {
@@ -167,6 +172,10 @@ def compute(days_window: int = 30, *, slots: int = 10) -> dict[str, Any]:
         "bot_return_pct": round(bot, 4),
         "buy_and_hold_pct": round(bh, 4),
         "alpha_vs_buy_and_hold_pct": round(bot - bh, 4),
+        "fee_pct": FEE_PCT,
+        "bot_net_pct": round(net, 4),
+        "buy_and_hold_net_pct": round(bh_net, 4),
+        "alpha_net_pct": round(net - bh_net, 4),
         # TH-01: the rate never travels without what it is a rate of.
         "win_rate_pct": round(100.0 * wins / len(trades), 2),
         "mean_trade_pnl_pct": round(sum(t["pnl_pct"] for t in trades) / len(trades), 4),

@@ -421,12 +421,13 @@ def _portfolio_alpha_entry() -> dict:
                 "reason": res.get("reason", "not computable"),
                 "source": "portfolio_alpha.compute"}
     return {
-        "value": res["alpha_vs_buy_and_hold_pct"], "target": 0.0, "unit": "pct",
+        "value": res["alpha_net_pct"], "target": 0.0, "unit": "pct",
         "status": "measured",
         "role": "diagnostic",
         "n": res["n_trades"], "window": res["window"],
-        "bot_return_pct": res["bot_return_pct"],
-        "buy_and_hold_pct": res["buy_and_hold_pct"],
+        "bot_return_pct": res["bot_net_pct"],
+        "buy_and_hold_pct": res["buy_and_hold_net_pct"],
+        "bot_gross_pct": res["bot_return_pct"], "fee_pct": res["fee_pct"],
         "win_rate_pct": res["win_rate_pct"],
         "source": "portfolio_alpha.compute (MAX_OPEN equal slots, closed trades)",
     }
@@ -605,20 +606,17 @@ def build_canonical_scorecard(metrics_daily: dict) -> dict:
     return card
 
 
-def _alert_budget_tested(today, max_age_days: int = 30):
-    """The alert-budget ranking result if it was run in the last month, else None.
+def _alert_budget_tested(today):
+    """The alert-budget ranking result if it was run, else None. No age limit: a refuted test stays refuted.
 
     Tested 2026-10-01 (_backtest_alert_budget.py): a step that was already run
     and refuted must not be offered again every morning as if it were open.
     """
     p = PL.RUNTIME / "backtests" / "alert_budget_result.json"
     try:
-        r = json.loads(p.read_text(encoding="utf-8"))
-        if (today - date.fromisoformat(str(r.get("date")))).days <= max_age_days:
-            return r
+        return json.loads(p.read_text(encoding="utf-8"))
     except Exception:
-        pass
-    return None
+        return None
 
 
 def _fmt1(v):
@@ -752,6 +750,10 @@ def compute_north_star(deploy: dict, baseline: dict) -> dict:
 # ---------------------------------------------------------------------------
 
 
+LEADER_MIN_RISE_PCT = 2.5
+LEADERS_MIN = 5
+
+
 def detect_red_flags(deploy: dict, per_mode: dict, gap: dict, scout: dict,
                      critic_raw: dict, metrics_daily: dict | None = None,
                      training: dict | None = None,
@@ -833,11 +835,19 @@ def detect_red_flags(deploy: dict, per_mode: dict, gap: dict, scout: dict,
 
     # RF1 — Early capture rate
     ec = deploy.get("watchlist_top_early_capture_pct")
+    # The critic's list is always 15 long: on a quiet day it holds coins that did not rise
+    # (BNB +0.06% on 2026-12-28). Only real rises can be missed.
+    rose = None
+    if critic_raw.get("available"):
+        rose = [x for x in critic_raw["data"].get("watchlist_top_gainers", []) if (x.get("day_change_pct") or 0) >= LEADER_MIN_RISE_PCT]
+        if critic_raw["data"].get("watchlist_top_gainers"):
+            ec = (round(sum(x.get("status") == "bought" and (x.get("capture_ratio") or 0) >= .35 for x in rose) / len(rose), 4)
+                  if len(rose) >= LEADERS_MIN else None)
     if ec is not None and ec < PL.THRESHOLDS["watchlist_top_early_capture_pct"]["red"]:
         # Find concrete missed cases
         missed = []
         if critic_raw.get("available"):
-            for item in critic_raw["data"].get("watchlist_top_gainers", []):
+            for item in rose:
                 if item.get("status") in ("blocked_rule", "no_signal"):
                     missed.append({
                         "symbol": item["symbol"],
@@ -1393,6 +1403,13 @@ _RULE_PLAIN = {
     "widen_watchlist_match_tolerance": "шире сопоставление монет",
     "reduce_impulse_speed_lateness_window": "окно опоздания «быстрый импульс»",
     "shorten_late_impulse_rotation_cooldown": "пауза «поздняя ротация»",
+    "raise_leader_exit_floor_pct":     "стоп лидера дня 12% вместо 8%",
+    "trial_message_market_crash":      "пробное сообщение об обвале рынка",
+    "trendsignals":                    "пробные сигналы многодневных трендов",
+    "impulse15m":                      "вход impulse 15м выключен",
+    "trendarm":                        "сигналы трендов шлёт только модель START",
+    "ordmsg":                          "обычные сообщения о сделках выключены",
+    "allspotcoins":                    "в списке все монеты Binance spot",
 }
 
 
@@ -1412,8 +1429,8 @@ def _past_decisions_resume() -> list[str]:
     superseded = _superseded_hyps()
 
     state: dict[str, dict] = {}
-    for d in PL.iter_jsonl(PL.DECISIONS_LOG):
-        hid = d.get("hypothesis_id")
+    for d in sorted(PL.iter_jsonl(PL.DECISIONS_LOG), key=lambda d: str(d.get("ts") or "")):
+        hid = d.get("hypothesis_id") or d.get("config_key") or d.get("decision_id")
         st = d.get("stage")
         if not hid or st not in ("approved", "rolled_back", "deferred", "rejected"):
             continue
@@ -1422,6 +1439,7 @@ def _past_decisions_resume() -> list[str]:
                 str(d.get("ts", "")).replace("Z", "+00:00"))).days
         except (ValueError, TypeError):
             age = None
+        state.pop(hid, None)            # newest last
         state[hid] = {"stage": st, "rule": d.get("rule"), "age": age,
                       "decision_id": d.get("decision_id")}
 
@@ -1492,7 +1510,7 @@ def _past_decisions_resume() -> list[str]:
         else:
             lines.append(f"  • {name} — ⚠️ эффект смешанный")
 
-    return lines[-4:] if lines else ["  • пока ни одно решение не применяли"]
+    return lines[-6:] if lines else ["  • пока ни одно решение не применяли"]
 
 
 def _attribution_status(result: dict | None) -> str:
@@ -1547,6 +1565,11 @@ def _action_needed_count() -> int:
         if v in ("accept", "needs_review"):
             n += 1
     return n
+
+
+def _ordinary_messages_on() -> bool:
+    import config
+    return bool(getattr(config, "ORDINARY_TRADE_MESSAGES_ENABLED", True))
 
 
 def render_telegram(r: dict) -> str:
@@ -1669,12 +1692,12 @@ def render_telegram(r: dict) -> str:
         out.append("🎯 <b>Канонический scorecard</b>")
         a_note = ""
         if isinstance(alpha.get("value"), (int, float)):
-            a_note = (f" — диагностика: бот {alpha.get('bot_return_pct', 0):+.1f}% против "
-                      f"{alpha.get('buy_and_hold_pct', 0):+.1f}% у удержания watchlist, "
+            a_note = (f" — диагностика: обычные правила {alpha.get('bot_return_pct', 0):+.1f}% после комиссий "
+                      f"(до них {alpha.get('bot_gross_pct', 0):+.1f}%) против {alpha.get('buy_and_hold_pct', 0):+.1f}% у удержания списка, "
                       f"{alpha.get('window', '')}, равные слоты (у бота нет размера позиций)")
         out.append(f"  прибыль портфеля vs buy-and-hold: {_v(alpha, '%')} (цель &gt; 0%){a_note}")
-        out.append(f"  precision сигналов: {_v(precision, '%')} / 35%{_old(precision)}; "
-                   f"сообщений: {_v(msg, '/д')} / ≤10/д")
+        out.append(f"  precision входов: {_v(precision, '%')} / 35%{_old(precision)}; "
+                   f"входов обычных правил: {_v(msg, '/д')}{'' if _ordinary_messages_on() else ' (только в журнале, сообщения выключены)'}")
         out.append(f"  время до сигнала: {_v(tts, 'ч', 2)} / ≤0.5ч{_old(tts)}; "
                    f"реализованный потенциал: {_v(ex1, '', 3)} / 0.50{_old(ex1) if ex1.get('status') == 'stale' else ''}")
         out.append(f"  fast reversal: {_v(fr, '%')} / ≤8%{_old(fr)}; whipsaw: {_v(wh, '%')} / ≤5%{_old(wh)}")

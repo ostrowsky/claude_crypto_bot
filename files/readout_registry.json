@@ -178,6 +178,10 @@
   },
   {
    "id": "ML-ADMISSION-MATCH",
+   "closed": {
+    "date": "2026-12-28",
+    "reason": "проверяла старый ML-фильтр, с 03.12 решает другой (ml_goal_gate)"
+   },
    "title": "ML promotion at matched admission, in shadow (KEEP = switch it on, ROLLBACK = keep the fixed floor)",
    "kind": "computed",
    "fn": "readout_ml_admission_match",

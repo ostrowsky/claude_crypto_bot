@@ -413,6 +413,23 @@ def text(group: list) -> str:
     return f"🏁 *ПРОБНЫЙ сигнал: тренд закончился, продажа*\n{lines}\n{when} UTC, итоги после комиссий."
 
 
+def report_block(now=None) -> str:
+    """Morning report: what the trend rule decided in the last 24 h."""
+    now = int(time.time() * 1000) if now is None else now
+    st, f = load_json(FOLDER / "state.json", {}), FOLDER / "journal.jsonl"
+    rows = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines()[-60:]] if f.exists() else []
+    rows = [r for r in rows if r.get("event") == "step" and r["bar"] + C.BAR_MS > now - DAY]
+    head = "<b>Сигналы многодневных трендов</b> (пробные)"
+    if not rows:
+        return head + "\n⚠️ за сутки расчёт не выполнялся ни разу"
+    new = [e for r in rows for e in r["new"]]
+    buy, sell = [e["coin"] for e in new if e["kind"] == "buy"], [f"{e['coin']} {e['net']:+.1f}%" for e in new if e["kind"] == "sell"]
+    y = st.get("year") or {}
+    return (f"{head}\nЗа сутки расчётов {len(rows)} из 6, монет {rows[-1]['coins']}. Покупки: {', '.join(buy) or 'нет, порог никто не прошёл'}. "
+            f"Продажи: {', '.join(sell) or 'нет'}. Открыто: {', '.join(sorted(st.get('open', {}))) or 'ничего'}."
+            + (f"\nНа истории последнего года: {y['n']} сделок, {y['net']:+.1f}% после комиссий, {y['gap']:+.1f} п. к среднему по списку." if y.get("n") else ""))
+
+
 def ordinary_note() -> str:
     """Line under the ordinary purchase messages while the trend signals are on."""
     return ("\n\nℹ️ _Наблюдение: монета активна сейчас. Это не вход в многодневный тренд — такие сигналы в 2026 году давали в среднем −0.4% на сделку._"

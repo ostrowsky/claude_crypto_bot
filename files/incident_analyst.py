@@ -199,6 +199,8 @@ def gate_name(e: dict) -> str:
         sub = ("price_edge" if "price edge" in r else "daily_range" if "daily_range" in r else "RSI" if "RSI" in r
                else "forecast0" if "forecast 0.000" in r else "forecast/alt")
         return "trend_quality: " + sub
+    if e.get("reason_code") == "ml_goal_gate":
+        return "ml_goal_gate"            # logged under the signal type of the filter it replaced
     if "портфель полон" in r:
         return "portfolio full"
     if st in ("", "buy", "None"):
