@@ -1589,6 +1589,13 @@ Training on ~590 pairs incl. delisted instead of the bot's 93: START -0.19 pp a 
 START **+0.87 [+0.51, +1.24]**, delisted +0.79, still traded +0.93, 5 of 7 years, 2024-26 +0.30; it rests on rare large trades (-0.03 without the best 1%). MONEY **-0.34**, delisted -1.97, still traded +1.05, 2024-26 -2.05: its advantage on the 93 coins is largely survivorship.
 MONEY is no longer the best lead. CatBoost classifiers differ with the number of threads: fix it when comparing.
 
+### Seven tasks of the trend signal on one bench: the cascade is not better, START + exit B stay (2026-12-28, `task-ensemble-1228-spec.md`)
+
+34 candidates for detection, false signals, moment, exit, return, book size; all liquid coins, 2020-23, 3 747 START signals; 2024-26 not opened. Parts chosen without the judged year: money +0.56 pp a trade against +0.96 now.
+Detection: nothing beats START (wide detectors -0.9..-1.7 pp, 57% of the starts at 19 signals a day). Exit: none of 8 beats B (a check after 12 h -0.25, bare 6 ATR -0.14 pp). Buying again and three WHEN rules fail. Low volatility -1.44 pp.
+Passed one by one: a stricter floor of START (+0.44 pp [+0.17, +0.75] (80%), above 5 of 5 fair histories) and 10 slots instead of 20. No filter recognises false signals (37% of all and 37% of the false ones removed). Do not re-test these on 2020-23.
+The market over a holding time must end with the series of a pair: token exchanges (COCOS x3560) had spoiled the first run.
+
 ### Waiting 4-12 h and buying only if the price is higher: not adopted (2026-12-27, `docs/reports/2026-12-27-review-gpt-confirmation.md`)
 
 GPT's confirmation rule on our 93 coins, 2020-23, 8 h, minus all coins: P6 signals +0.45 pp [-0.07, +0.97], above 3 of 5 fair histories, the same at 4 and 12 h; ordinary coins -0.01; START signals: confirmed +0.88, refused +1.10.

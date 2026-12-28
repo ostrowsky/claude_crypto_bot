@@ -1,6 +1,6 @@
 # One goal, seven tasks: the best rule or model for each, then a cascade (2026-12-28)
 
-- **Status:** registered before the first run. Offline research in `trader/task_ensemble.py`; nothing in the bot changes. Rollback: not needed.
+- **Status:** done on 2020-23: KEEP NOW, the assembled cascade is not better than START + exit B when its parts are chosen without the year they are judged on; 2024-26 not opened. Offline research in `trader/task_ensemble.py`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-28:** split the general task: early detection of a trend, removal of false signals, an exit that keeps the most profit, perhaps more tasks; find the most effective rules and models for each; then an ensemble or cascade.
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80% (`acceptance-levels-1225-spec.md`).
 - **Disclosed:** 2020-23 was used by many earlier tests, START itself was already seen on 2020-26. Most ingredients are known; new is one bench, on START's own signals over all liquid coins, with a separate measure for every task. **2024-26 are not read here at all.**
@@ -52,3 +52,25 @@ Data end before 2024; a held coin is not bought again; filters and moments use o
 - 2026-12-28: control histories are built and judged in memory (disk D has 1.8 GB free); rules unchanged, no result seen.
 - 2026-12-28, **first run (code c8b439a) void for tasks 4 and 5**: the market of the same holding time was carried across token exchanges (COCOS x3560, DREP x209), so long exits lost up to 63 pp to a "market" that nobody could hold. Found because the
   controls were as absurd (-50 pp). Fixed by ending every pair with its series; test added. Candidates and rules unchanged, everything is run again. The books per exit, promised in task 4, were missing and are added (description, no decision).
+
+### 2026-12-28 - result on 2020-23 (code 6ede3a1, `TASK_ENSEMBLE.json`), 3 747 START signals, 2.56 a day: KEEP NOW
+Gain against the live rule in pp a trade, [80%], and the number of fair histories (of 5) with a smaller gain.
+
+| task | best candidates | the rest | decision |
+|---|---|---|---|
+| 1 detection | none: BAG -0.11, MONEY -0.43, BOTH -0.44 | P6 -0.89, A -1.39, D -1.48, UNION -1.56, H48 -1.61, H20 -1.68: each above 0 of 5 | START stays |
+| 2 false signals | **STRICT +0.44 [0.17, 0.75], 5 of 5, 3 of 4 years**; AGREE +0.29 [0.00, 0.59], 5 of 5; META +0.25 [0.11, 0.40], 4 of 5 | NOTHOT +0.21, WEEKUP +0.17 (1 of 5), TOP3 +0.16, MPOS -0.10, LASTWIN -0.22, LOWVOL -1.44 | STRICT |
+| 3 moment | none | MASS3 -1.41, BTC200 -2.35, OWN20 -2.56, all inside years | no rule |
+| 4 exit | none: T14 -0.09 [-0.44, 0.25], W6 -0.14 [-1.10, 0.96], HALF -0.17, W8 -0.35 | EARLY12 -0.25 [-0.41, -0.11], CUT3 -0.37, TIGHT -0.55, MSELL -0.56 | exit B stays |
+| 5 return | none: repeated trades -0.68 [-1.51, 0.17] against the market | | no return |
+| 6 book | S10: +0.09 of yearly log growth over the market, 5 of 5, 3 of 4 years | VOL -0.04, S40 -0.05, BAR3 -0.09 | S10 |
+
+- **Leave one year out: money 0.56 pp a trade against 0.96 now, yearly log growth +0.15 against +0.56.** The parts chosen without the judged year were not stable: MASS3 for 2021, the return for 2022, TOP3 for 2023 were picked and then lost. Only STRICT (3 of 4) and S10
+  (4 of 4) were chosen steadily. By the registered rule no look at 2024-26 is recommended for the cascade.
+- In sample, STRICT + S10 on the same years: money of the years -0.83 / +2.17 / +2.33 / +0.16 against -1.05 / +1.30 / +1.73 / +0.10 now. Chosen on these data, so not a proof.
+- **No filter recognises false signals:** STRICT removes 37.1% of all and 37.1% of the false ones, AGREE 25.6 / 26.0%, TOP3 66.6 / 67.8%. The gain comes from larger trades, not from fewer false ones. Share early 19.5% -> 19.6%.
+- UNION catches 57% of the starts with 18.9 signals a day, START 11% with 2.6; per signal the wide detectors are worse than ordinary coins of the bar (-0.6 pp).
+- Longer exits keep more of the rise (W6 14.1%, B 5.5%) and earn more per trade (+4.69% against +1.84%), but so does the market in the longer time. As a book W6 grew by 3.07 in log over four years against 2.25, with a deepest fall of 61% against 44% and -0.01 against
+  +0.46 over the same exposure in the market. It is more market, not more skill.
+- Room with knowledge of the future: the better half of START's signals earns +11.3 pp, the best tenth of the coins of a bar +36 pp, sale at the best close +33%. The room is in choosing among signals and in the exit; price and turnover do not open it.
+- Do not re-test these candidates on 2020-23. A separate question that needs the operator: the strict floor alone (0.75 instead of 1.5 coin-days a day), one look at 2024-26. It is the best of nine filters, and START itself was already seen there.
