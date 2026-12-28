@@ -1,6 +1,6 @@
 # Championship: every entry with every exit on one bench (2026-12-28)
 
-- **Status:** registered before the first run. Offline research in `trader/championship.py`; nothing in the bot changes. Rollback: not needed.
+- **Status: NOT_BEATEN (2026-12-29)**: no pair meets all conditions; this is not "proven best". Registered before the first run. Offline research in `trader/championship.py`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-28:** «посмотри что предлагает GPT. нам тоже нужен такой чемпионат» (after "can you confirm that the present configuration is the best ever considered").
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%. **Only data before 2024 is read.**
 - **Disclosed:** 2020-23 were used by almost every entrant's own test, so the table is a comparison, not a proof. New: exits were compared only on START's signals and entries only with exit B; here every pair is played, and choosing the best of many is paid for.
@@ -35,3 +35,28 @@ A winner = a proposal of one look at 2024-26 (the operator's decision). No winne
 A coin held by this pair is not bought again, and a shorter exit frees it earlier; confirmation uses only closed bars; fixed holding ends with the series; the benchmark sells at the same moments and pays the same cost; QUIET buys at the start of a day only; the chance of being the best sums to one; every condition is needed; an ineligible pair cannot win.
 
 ## 6. Log
+
+**2026-12-28/29, single run (code e05461b, clean), 240 pairs, 179 eligible with >= 25 signals in every year.** Result in `docs/audit/results/CHAMPIONSHIP.json`.
+
+| Pair | excess a trade, pp | against START + B [80%] | without the best 1% | net | book against START + B, log a year | fails |
+|---|---|---|---|---|---|---|
+| **START + B (live)** | +1.30 | | +0.38 | +1.84% | | |
+| STRICT + B | +1.91 | +0.61 [+0.32, +0.94] | +0.91 | +2.31% | +0.074 | not eligible: lost its look at 2024-26 (-0.14 pp) |
+| AGREE + B | +1.54 | +0.24 [-0.03, +0.53] | +0.67 | +1.93% | +0.057 | fair histories: above 0 of 5 |
+| META + B | +1.51 | +0.21 [+0.07, +0.35] | +0.53 | +2.47% | -0.005 | years, book, fair (3 of 5) |
+| QUIET + X8 | +4.90 | +3.60 [+0.25, +7.58] | -2.60 | +13.74% | -0.195 | best 1%, book, fair |
+| BOTH + X8 | +4.66 | +3.37 [+0.04, +7.15] | -2.90 | +14.85% | -0.110 | years, best 1%, book, fair |
+| GB_RV + X8 | +3.76 | +2.46 [+0.18, +4.86] | +0.14 | +10.85% | +0.003 | best 1%, book years, fair |
+| P6C + B | +0.85 | -0.45 [-0.91, +0.07] | -0.09 | +2.14% | +0.047 | not better a trade |
+| P6C + X4 (nearest to GPT's production rule) | +0.35 | -0.94 [-1.73, -0.07] | -1.66 | +4.35% | -0.317 | worse a trade |
+| RANDOM + B | +0.40 | | -0.45 | +0.97% | | baseline |
+
+- **21 pairs are better than START + B at 80%, 164 worse.** By the mean trade alone START + B is almost surely not the best (0% of the draws); QUIET + X8, BOTH + X8 and GB_RV + X8 take 88% of the draws. Their lead comes from rare very large trades and their books are not better.
+- **The price of choosing decides.** In fair histories, where there is nothing to find, the best challenger still has z 1.32..3.30. The best eligible real one has 1.86 (META + B): above 3 of 5.
+- **Leave one year out:** the pair chosen on three years gives -0.46 pp against START + B on the fourth (META + B three times, QUIET + X6 once, -2.02 in 2022). Condition 8 fails for every pair.
+- STRICT + B meets every other condition here and had already failed on 2024-26: an example of what a win on these years is worth.
+- With exit B every other entry (P6, P6C, A, D, H20, H48, UNION, GPT's four, REL, QUIET, MONEY, BOTH, BAG) has a smaller excess than START. With START no exit passes: X4 -0.85, X6 -0.27, X8 -0.28, T14 +0.07.
+- **Weak sides of the live pair:** 2020 negative (-0.90), 80% of the signals are not early, median -4.7%, 6% of the available 30-day rise is kept. Its book beats the same exposure in the market by only 0.04 log a year (2020 -0.25). Random coins at the same bars with exit B already have +0.40, so the choice of the coin adds about +0.90.
+- CRASH + 24 h, beside the table: 18 events, +5.03% each, 67% won, but 13 of them in 2021 and 2022 is negative (3 events, -5.5%).
+- Not measured: full cycles per 1 000 signals. P6C and the GPT models are re-creations from reports.
+- No look at 2024-26 is proposed; nothing in the bot changes. New rules are to be placed on this bench before anything else.
