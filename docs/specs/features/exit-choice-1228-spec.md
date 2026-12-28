@@ -1,6 +1,6 @@
 # Short, usual or long exit, chosen after the purchase (2026-12-28)
 
-- **Status:** registered before the first run. Offline research in `trader/exit_choice.py`; nothing in the bot changes. Rollback: not needed.
+- **Status:** NOT_PASSED on 2021-23; 2024-26 not opened. Offline research in `trader/exit_choice.py`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-28:** «Да, проверить». GPT's sixth and seventh reports point the same way: a wide trail helps good trades and hurts mistaken ones.
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%. **Only 2020-23 is read; 2024-26 stays closed.**
 - **Disclosed:** a hold-or-sell model on ordinary entries failed on the same years (`hold-model-1226-spec.md`), and no fixed exit beat exit B on START's signals (`task-ensemble-1228-spec.md`). New: START's own signals, a choice of three ways, what happened after the purchase, aggressive spot buying.
@@ -24,3 +24,14 @@ growth of the 20-slot book over the same exposure in the market, summed over the
 The check uses closed bars only; a closed trade is not checked; the choice in order of time; sale never before the check; perfect knowledge is not below any choice; a forecast of zero quality gains nothing; training ends 120 days before the year; every condition is needed.
 
 ## Log
+
+### 2026-12-28 - step 1, the limit (`EXIT_CHOICE_LIMIT.json`): go on
+3 351 trades of 2021-23, B +1.20 pp over the market. Perfect choice +10.0 pp a trade (B or LONG only: +5.2); at the 8 h check a forecast of correlation 0.05 / 0.10 / 0.20 would give +0.55 / +0.92 / +1.68 (normal errors assumed). 92% of the checks have spot demand.
+
+### 2026-12-28 - step 2, the models (code af3e255, `EXIT_CHOICE.json`): NOT_PASSED
+- **Gain over B -0.40 pp a trade [-0.89, +0.17] (80%), P 0.18; 2021 -1.01, 2022 -0.84, 2023 +1.12; above 0 of 5 fair histories** (-0.07..+0.27).
+- It sells 57% of the trades within a day (-0.75 pp each) and makes 29% long (+0.11 each). Correlation with the truth: SELL +0.045, LONG -0.001. A weak correlation does not pay here: early sales cut the rare large winners, so the normal-error table above is too kind.
+- The models lean on volatility, the 30-day state of the coin and of BTC. Neither profit, fall from the peak nor spot demand after the purchase is among the six strongest features of any year: the first 24 hours do not tell a trend from a false start.
+- Net +2.61% against +1.59%, median -0.4% against -5.0%: longer holding took more of the market's own rise. As a 20-slot book over the market +0.28 against +0.71 of B.
+- Futures features, 2023 only, trained on 2022: +0.27 pp with them, +0.63 without: no help. Description.
+- Do not re-test this choice, its checks or features on 2020-23. Exit B stays.

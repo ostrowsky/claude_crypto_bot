@@ -1595,6 +1595,7 @@ MONEY is no longer the best lead. CatBoost classifiers differ with the number of
 Detection: nothing beats START (wide detectors -0.9..-1.7 pp, 57% of the starts at 19 signals a day). Exit: none of 8 beats B (a check after 12 h -0.25, bare 6 ATR -0.14 pp). Buying again and three WHEN rules fail. Low volatility -1.44 pp.
 Passed one by one: a stricter floor of START (+0.44 pp [+0.17, +0.75] (80%), above 5 of 5 fair histories) and 10 slots instead of 20. No filter recognises false signals (37% of all and 37% of the false ones removed). Do not re-test these on 2020-23.
 **The stricter floor, one look at 2024-26 (`strict-floor-1228-spec.md`): NOT_PASSED**, -0.14 pp a trade [-0.31, +0.03] (80%), P 0.15, years -0.10 / -0.28 / +0.14, above 0 of 5 fair histories: the live floor stays. The live rule there: +0.46 pp [+0.14, +0.79] over ordinary coins, net +1.05% a trade, -0.15 without the best 1%.
+**Short, usual or long exit chosen 4-24 h after the purchase (`exit-choice-1228-spec.md`): NOT_PASSED on 2021-23**, -0.40 pp a trade against exit B [-0.89, +0.17] (80%), above 0 of 5 fair histories, though a perfect choice is worth +10 pp. Profit, fall and spot demand of the first day do not tell a trend from a false start. Do not re-test; B stays.
 The market over a holding time must end with the series of a pair: token exchanges (COCOS x3560) had spoiled the first run.
 
 ### Waiting 4-12 h and buying only if the price is higher: not adopted (2026-12-27, `docs/reports/2026-12-27-review-gpt-confirmation.md`)
