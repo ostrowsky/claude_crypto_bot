@@ -1,6 +1,6 @@
 # Ideas of a separate author, judged on the championship bench (2026-12-29)
 
-- **Status:** rules written while the author was still working, before any idea was read. Offline research in `trader/`; nothing in the bot changes. Rollback: not needed.
+- **Status: ROUND 1 CLOSED, NONE_PASSED (2026-12-29)**, 0 of 7. Rules written while the author was still working, before any idea was read. Offline research in `trader/`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-29:** «запусти субагента генерирующего новые идеи, с учетом проверенных ранее и пропускай их через этот стенд как независимый ревьюер».
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%. **Only data before 2024 is read.**
 
@@ -56,3 +56,24 @@ Reported, not judged: core and other coins, coins that ended before 2024 and coi
 ## 6. Log
 - 2026-12-29: rules committed (413b8f9) before the list was read. List received, decisions written, no result known.
 - 2026-12-29: before any result: a wrong path would have left SPOTLED without data and silent; found by a data check, fixed, the run now stops if no turnover data is found.
+- 2026-12-29: single run on code 0ad9bd7, real history and five fair ones; START + B equal to the championship card in all six.
+
+## 7. Result of round 1
+2020-23, pp a trade, 80% intervals. START + B: excess +1.30, without the best 1% +0.38, net +1.84%. File `docs/audit/results/IDEA_ROUND_1.json`.
+
+| Idea | gain over START + B | years better | without the best 1% | net | book, log a year | own control | verdict |
+|---|---|---|---|---|---|---|---|
+| SPOTLED | +0.13 [-0.03, +0.29], P 85% | 4 of 4 | +0.42 | +2.34% | +0.077 | below 5 of 5 shifted (+0.19..+0.40) | fails: control, fair 1 of 5 |
+| PEERCONF | +0.04 [-0.32, +0.49], P 55% | 1 of 4 | +0.50 | +1.44% | +0.029 | above 1 of 5 random peers | fails |
+| ABSORB | -0.16 [-0.41, +0.13] | 1 of 4 | +0.17 | +1.04% | -0.018 | above 5 of 5, all negative | fails |
+| OWNRISE | -0.76 [-1.50, -0.05] | 2 of 4 | -0.53 | +2.15% | -0.103 | below BAG | fails |
+| OWNTRAIL | -0.86 [-1.38, -0.25] | 2 of 4 | -1.02 | +1.16% | +0.014 | | fails |
+| ONEVOTE | -0.88 [-1.30, -0.46] | 1 of 4 | -0.51 | +0.93% | -0.189 | below BAG | fails |
+| WITHIN | -1.18 [-2.20, -0.17] | 1 of 4 | -1.07 | +3.39% | -0.229 | below BAG | fails |
+
+- Best z of the round 1.06 (SPOTLED); best in the fair histories 1.12, 2.29, 1.22, 1.22, 0.79.
+- **SPOTLED is not a signal.** It met every general condition except the fair histories, and its own control shows why: turnover ratios from the wrong dates do better. Inside START the signals it keeps are worse than those it skips (+0.27 against +0.68). It can only skip coins with a perpetual, whose START signals average +0.49, against +2.20 for coins without one; dropping some of them at random lifts the mean by itself.
+- **No filter recognises false signals:** all / false signals removed: ABSORB 54.3 / 54.0%, SPOTLED 28.2 / 27.5%, PEERCONF 68.5 / 68.4%. In all three the skipped signals were better than the kept ones.
+- **The three ways to teach the model differently are worse** than START and than the plain five-seed mean (BAG -0.15). WITHIN has the highest net but almost no excess (+0.12): it signals more in rising markets, it does not choose better coins.
+- Post hoc, not judged: OWNTRAIL gives +1.40 against +0.39 on the core coins and -0.01 against +1.69 on the others. Not to be re-cut on 2020-23.
+- No look at 2024-26 is proposed; the bot does not change. These seven count in condition 7 of every later round and are not to be re-tested on 2020-23.
