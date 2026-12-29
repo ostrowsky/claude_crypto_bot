@@ -15,7 +15,12 @@ Each step of the trend rule stores `last`, `level`, `asof` for every held coin. 
 
 Not changed: the ordinary rules, their positions, limits, events, learning, readouts. No trading decision changes, so neither a maximum-period backtest nor a shadow stage applies.
 
+## How close the next signal is (operator, 2026-12-29: «Да, показывать»)
+An empty screen did not tell a quiet market from a fault (STRK, 12-29: score 0.009 at a floor of 0.359). The screen now also shows the floor of the last calculation and the five coins not held with the highest scores,
+each with its share of the floor. The figures come from the last row of `.runtime/trend/journal.jsonl` and only if that row is of the same bar as the state; otherwise the block is left out. A coin at or above the floor that is not held is marked:
+it was not bought because the calculation was late or the coin had no fresh price. The score is not a probability of a rise, and the screen says so. Display only, no decision reads it. Rollback: revert the commit + restart.
+
 **Rollback:** `ORDINARY_TRADE_MESSAGES_ENABLED = True` + restart brings back the old screen together with the messages.
 
 ## Tests (`files/test_portfolio_1228.py`)
-Ordinary positions absent from the screen and the counter; trend signals with price, result and level; empty, stale and unreadable state; 4096 characters; flag on: the old screen; the level equals the trail of exit B and a close below it sells; a step stores the three fields; no screen of `bot.py` counts `state.positions` itself.
+Ordinary positions absent from the screen and the counter; trend signals with price, result and level; empty, stale and unreadable state; 4096 characters; flag on: the old screen; the level equals the trail of exit B and a close below it sells; a step stores the three fields; the floor and the nearest coins without the held ones, only from the row of the same bar; no screen of `bot.py` counts `state.positions` itself.

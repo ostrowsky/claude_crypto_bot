@@ -54,6 +54,42 @@ class T_(unittest.TestCase):
         self.assertIn("200", t)
         self.assertIn("ещё", t)
 
+    def log(self, *rows):
+        (self.dir / "journal.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+    def row(self, bar=NOW - C.BAR_MS, **kw):
+        return {"event": "step", "bar": bar, "floor": .4, "best": [["AAAUSDT", .3], ["BBBUSDT", .2]] + [[f"C{i}USDT", .1 - i / 100] for i in range(8)], **kw}
+
+    def test_nearest_coins(self):
+        self.put(HELD)
+        self.log(self.row(best=[["OLDUSDT", .39]]), self.row(), {"event": "learn"})
+        t = T.portfolio_text(NOW)
+        for x in ("0.400", "BBBUSDT", "0.200", "50%", "C3USDT"):
+            self.assertIn(x, t)
+        self.assertEqual(t.count("AAAUSDT"), 1)                    # held: not among the nearest
+        self.assertNotIn("OLDUSDT", t)
+        self.assertNotIn("C4USDT", t)                              # five coins
+        self.put({})
+        self.assertIn("AAAUSDT", T.portfolio_text(NOW))
+
+    def test_nearest_left_out(self):
+        self.put({})
+        for rows in ([], [self.row(bar=NOW - 2 * C.BAR_MS)], [self.row(floor=float("nan"))], [{"event": "step", "bar": NOW - C.BAR_MS, "best": [["BBBUSDT", .2]]}]):
+            self.log(*rows)
+            self.assertNotIn("Порог", T.portfolio_text(NOW))
+        (self.dir / "journal.jsonl").write_text("{broken\n", encoding="utf-8")
+        self.assertIn("Открытых сигналов нет", T.portfolio_text(NOW))
+
+    def test_above_the_floor_is_explained(self):
+        self.put({})
+        self.log(self.row(best=[["BBBUSDT", .41]]))
+        self.assertIn("не куплена", T.portfolio_text(NOW))
+
+    def test_length_with_everything(self):
+        self.put({f"COIN{i}USDT": {"ms": NOW - T.DAY, "price": 1.} for i in range(200)}, NOW - C.BAR_MS)
+        self.log(self.row(best=[[f"LONGNAME{i}USDT", .41] for i in range(10)]))
+        self.assertLess(len(T.portfolio_text(NOW + 10 * 3_600_000)), 4096)
+
     def test_level_is_the_trail(self):
         b = bars(3)
         g = {k: v[:700] for k, v in b.items()}

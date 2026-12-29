@@ -485,6 +485,34 @@ def open_count() -> int:
     return len((_state() or {}).get("open", {}))
 
 
+def _nearest(st: dict, top: int = 5) -> str:
+    """The floor and the best coins not held, from the journal row of the same bar as the state; "" if there is none."""
+    try:
+        with open(FOLDER / "journal.jsonl", "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 65536))
+            lines = f.read().splitlines()
+    except OSError:
+        return ""
+    for x in reversed(lines):
+        try:
+            r = json.loads(x)
+        except ValueError:
+            continue
+        if r.get("event") == "step":
+            break
+    else:
+        return ""
+    floor = r.get("floor")
+    if r.get("bar") != st.get("last_bar") or not floor or not np.isfinite(floor):
+        return ""
+    near = [(c, s) for c, s in r.get("best", []) if c not in st.get("open", {})][:top]
+    if not near:
+        return ""
+    rows = "".join(f"  {c}: {s:.3f} ({100 * s / floor:.0f}% порога{', не куплена: расчёт опоздал или не было свежей цены' if s >= floor else ''})\n" for c, s in near)
+    return f"\nПорог покупки сейчас {floor:.3f}. Ближе всех к нему:\n{rows}Оценка модели — не вероятность роста.\n"
+
+
 def portfolio_text(now=None) -> str:
     """The screen "Позиции" (HTML)."""
     now = int(time.time() * 1000) if now is None else now
@@ -495,7 +523,7 @@ def portfolio_text(now=None) -> str:
     at, held = st.get("last_bar", 0) + C.BAR_MS, st.get("open", {})
     note = f"\n⚠️ Последний расчёт был {utc(at)} UTC, данные устарели." if now - at > 9 * 3_600_000 else ""
     if not held:
-        return head + f"\nОткрытых сигналов нет. Последний расчёт {utc(at)} UTC, следующий — после закрытия 4-часовой свечи." + note
+        return head + f"\nОткрытых сигналов нет. Последний расчёт {utc(at)} UTC, следующий — после закрытия 4-часовой свечи.\n" + _nearest(st) + note
     out = head + f"Открыто: {len(held)}\n"
     foot = "\nПродажа — когда 4-часовая свеча закроется ниже уровня выхода, или раньше, если цена дошла до верхней части движения. Бот пришлёт сообщение."
     for i, (sym, p) in enumerate(sorted(held.items(), key=lambda x: x[1]["ms"])):
@@ -504,11 +532,11 @@ def portfolio_text(now=None) -> str:
             b += f"  Сейчас: {_price(p['last'])} (<b>{100 * (p['last'] / p['price'] * C.KEEP - 1):+.1f}%</b> после комиссий), {(p['asof'] - p['ms']) / DAY:.1f} дн., на {utc(p['asof'])} UTC\n"
         if p.get("level"):
             b += f"  Уровень выхода: {_price(p['level'])}\n"
-        if len(out) + len(b) > 3600:
+        if len(out) + len(b) > 3100:
             out += f"\n…и ещё {len(held) - i}\n"
             break
         out += b
-    return out + foot + note
+    return out + foot + "\n" + _nearest(st) + note
 
 
 def report_block(now=None) -> str:
