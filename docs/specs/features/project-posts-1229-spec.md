@@ -1,6 +1,6 @@
 # Own posts of the projects before missed rises: a count without prices (2026-12-29)
 
-- **Status: rules written before any post was counted.** Offline research in `trader/`; nothing in the bot changes. Rollback: not needed.
+- **Status: NOT DECIDED by the rule, no sign of a use (2026-12-29).** Rules written before any post was counted beside an outcome. Offline research in `trader/`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-29:** «Да, собрать» (section 8 of `missed-rises-1229-spec.md`).
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%.
 - **Data:** the 80 cases of 2020-21 and the other alarms of the same coins in 2020-21. 2022-26 is not touched. No return is computed, only whether the alarm became a rise.
@@ -36,3 +36,26 @@
 The other lines are printed and decide nothing.
 
 Tests, `trader/test_project_posts.py`: a page is parsed into number, time and text; kinds; nothing after the close counts; no feed is "no data"; a planted difference inside coins is found and a difference between coins is not; the three verdicts.
+
+## 5. Result
+Single run on code 3a6be6a, `docs/audit/results/PROJECT_POSTS.json`; posts in `trader/runtime/project_posts/`.
+
+**The 80 cases:** 23 covered. A strong event in the 14 days before the alarm: 3 of 11 rises, 5 of 12 failures. Releases on GitHub: 8 of 15 against 5 of 12.
+
+**All alarms of the 18 coins:** 688, of them 31.1% became a rise.
+
+| Before the alarm | Alarms with it | Success with / without | Inside a coin, points [80%] | P | 2020 / 2021 |
+|---|---|---|---|---|---|
+| **Strong event, 14 days (main)** | 160 | 29 / 32% | **-1.2 [-8.3, +7.2]** | 42% | -4.5 / -0.5 |
+| Listing on another exchange, 14 days | 96 | 24 / 32% | -9.5 [-18.1, -1.8] | 6% | -15.9 / -11.2 |
+| Partner, 14 days | 323 | 32 / 31% | +4.4 [-1.8, +9.1] | 83% | +0.1 / +3.7 |
+| Launch in the wide sense, 14 days | 461 | 31 / 31% | +7.4 [-3.6, +14.3] | 80% | -13.8 / +11.4 |
+| Money, 14 days | 132 | 26 / 32% | -3.5 [-9.9, +3.0] | 24% | +3.5 / -5.0 |
+| Release on GitHub, 14 days (1 001 alarms) | 490 | 31 / 32% | +1.2 [-5.5, +5.0] | 50% | -3.9 / +6.1 |
+
+The main line stands above 55% of the shifted histories: an ordinary place. By section 4 it is NOT DECIDED, because the interval ends at +7.2 and not below +6. None of the other lines was corrected for there being 16 of them; a fresh listing elsewhere looks bad, as headlines did before, and is an observation only.
+
+## 6. What follows
+- No test by money, the bot does not change. Do not re-test these kinds and windows on these channels in 2020-21.
+- To decide the last point more channels would be needed; with an estimate below zero that is not recommended.
+- Limits: 18 coins with a living channel; Medium and X unseen; kinds are given by words, about 7 of 10 right in a sample.
