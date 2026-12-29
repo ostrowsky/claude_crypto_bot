@@ -22,13 +22,23 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-DAY, BACK, STRONG = 86_400_000, 14, ("listing", "launch", "money")
+DAY, BACK = 86_400_000, 14
 SINCE, UNTIL = "2019-11-01", "2022-01-01"
 KINDS = (("listing", r"\b(now |gets? |been |officially )?list(ed|s|ing)\b.{0,60}\b(on|at)\b|\b(trading|available|live) on (coinbase|kraken|huobi|okex|kucoin|binance|bithumb|upbit|ftx|gate|crypto\.com|gemini|bitfinex)"),
          ("launch", r"main ?net|hard ?fork|\bupgrade|\blaunch(es|ed|ing)?\b|\b(is|are|goes|now) (now )?live\b|\breleas(e|ed|ing)\b"),
          ("money", r"\brais(e|ed|es)\b.{0,40}(\$|million|round)|\binvest(s|ed|ment)\b|buy-?back|\bburn(s|ed|ing|t)?\b|\bgrants?\b|\bfunding round"),
          ("partner", r"partner|collaborat|integrat|joins? forces|teams? up"),
          ("programme", r"staking|farming|\byield|airdrop|reward|giveaway|contest|competition|liquidity mining|\bama\b"))
+
+# a strong event: named in the first 200 signs of the post, by words that a channel does not use every week
+VENUE = r"(binance|coinbase|kraken|huobi|okex|kucoin|bithumb|upbit|ftx|gemini|bitfinex|bitstamp|crypto\.com|robinhood|revolut|bittrex|gate\.io)"
+NET = r"(main ?net|hard ?fork|(network|protocol|major) upgrade|\b[2-9]\.0\b)"
+DONE = r"(\blive\b|launch|releas|complet|activat|is here|arriv|success|\bgoes\b|rolled out|deployed)"
+RARE = {"listing": rf"\b(list(ed|s|ing)|trading|available|added)\b.{{0,80}}\b{VENUE}\b|\b{VENUE}\b.{{0,40}}\b(lists|listing|listed|adds)\b",
+        "launch": rf"{NET}.{{0,80}}{DONE}|{DONE}.{{0,80}}{NET}",
+        "money": r"\brais(e|ed|es)\b.{0,40}(\$|million|round)|\bfunding round|\binvest(s|ed)\b.{0,30}(\$|million)|\$ ?\d+ ?(m|mm|million)\b.{0,60}\b(fund|investment)|\bbuy-?back|\b(token|coin) burn|\bburn(s|ed|ing) "}
+DIGEST = r"last week in|digest|update report|recap|competition|tournament|giveaway|campaign|community update"
+EXCHANGES = ("WRX", "FTT")        # their channels tell of other coins
 
 
 def ms(day: str) -> int:
@@ -49,6 +59,11 @@ def parse(page: str) -> list:
 
 def kind(t: str) -> str:
     return next((k for k, w in KINDS if re.search(w, t, re.I)), "talk")
+
+
+def strong(t: str) -> bool:
+    t = t[:200]
+    return not re.search(DIGEST, t, re.I) and any(re.search(w, t, re.I) for w in RARE.values())
 
 
 def has(p, close: int, days: int) -> bool:
@@ -161,7 +176,7 @@ def series(q: dict) -> dict:
     out = {"post": np.array([x[1] for x in q["posts"]], np.int64), "release": np.array([x[0] for x in q["releases"]], np.int64)}
     for k in [k for k, _ in KINDS]:
         out[k] = np.array([x[1] for x in q["posts"] if kind(x[2]) == k], np.int64)
-    out["strong"] = np.sort(np.concatenate([out[k] for k in STRONG]))
+    out["strong"] = np.array([x[1] for x in q["posts"] if strong(x[2])], np.int64)
     return out
 
 
@@ -174,7 +189,7 @@ def main() -> int:
     import missed_rises as M
     import provenance as PV
     PV.require_clean()
-    S = {s: series(json.loads((root / f"{s}.json").read_text(encoding="utf-8"))) for s in json.loads((root / "channels.json").read_text(encoding="utf-8"))}
+    S = {s: series(json.loads((root / f"{s}.json").read_text(encoding="utf-8"))) for s in json.loads((root / "channels.json").read_text(encoding="utf-8")) if s not in EXCHANGES}
     empty = series({"posts": [], "releases": []})
     lines = [(k, d) for d in (14, 3) for k in ("strong", "listing", "launch", "money", "partner", "programme", "post", "release")]
     base = {k: "release" if k == "release" else "post" for k, _ in lines}

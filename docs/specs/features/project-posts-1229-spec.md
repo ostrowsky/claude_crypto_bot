@@ -19,7 +19,9 @@
 ## 2. What counts
 - **Covered case:** the feed has a post at least 14 days before the alarm and at least one in the 90 days before it. All other cases are "no data", never "no event" (TH-05).
 - **Kind** by words of the text, the first that fits: listing, launch (mainnet, upgrade, hard fork, product live), money (raise, investment, buyback, burn, grant), partner, programme (staking, farming, airdrop, contest). Everything else is talk.
-- **Strong event** = listing, launch or money. A post counts only if published before the close of the alarm bar.
+- **Strong event** (changed after the collection and before any count beside an outcome; seen were the numbers of posts by kind, 110 random posts without coin dates, and the share of ordinary weeks with an event): the first draft, listing or launch or money, was in almost every fortnight of a busy channel and separates nothing. Now only what is named in the first 200 signs: a listing on a named large exchange; a mainnet, hard fork or major upgrade going live; money raised, buyback or burn. Digests, contests and campaigns are left out. On a weekly grid such an event is in the last 14 days in 0-70% of the weeks, median about 20%. In a sample of 40 about 7 of 10 were what the name says.
+- **WRX and FTT are left out:** these are channels of exchanges and tell of other coins. 18 coins stay, with 11 rises and 12 failures of the 80 cases.
+- A post counts only if published before the close of the alarm bar.
 
 ## 3. Questions
 1. **The 80 cases.** Share of covered rises and of covered failures with a strong event in the 14 days before the alarm. Also 3 days, each kind, any post, and releases on GitHub.

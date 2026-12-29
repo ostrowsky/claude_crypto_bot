@@ -29,6 +29,13 @@ class Kinds(unittest.TestCase):
             self.assertEqual(O.kind(t), k, t)
 
 
+    def test_strong_is_rare_news_and_not_a_digest(self):
+        for t in ("XYZ is now listed on Coinbase Pro", "Mainnet 2.0 is live", "We raised $5M led by Fund", "Token burn completed"):
+            self.assertTrue(O.strong(t), t)
+        for t in ("Our new wallet is live", "Last week in XYZ: mainnet upgrade is live", "Binance trading competition: XYZ trading, $100K", "Good morning", "x" * 220 + " mainnet is live"):
+            self.assertFalse(O.strong(t), t)
+
+
 class Window(unittest.TestCase):
     def test_nothing_after_the_close(self):
         p = np.array([0, 100 * DAY, 200 * DAY])
