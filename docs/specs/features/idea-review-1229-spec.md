@@ -94,3 +94,20 @@ A new source of signals can be useful **beside** START without being better than
 - Where fair histories cannot carry the data of an idea (it reads no price), its data are moved in time as one block for all coins instead, five times; the reviewer names this per idea before the run.
 - The two questions are two chances, and this is why both share one luck pool. Question B does not lower the bar: it adds the comparison with ordinary coins.
 - "Refused on paper" and "no good idea" are valid ends of the round. A pass is a proposal of one look at 2024-26 by the operator.
+
+## 9. Round 2: decisions on paper (2026-12-29, before any price was joined)
+The author sent two ideas for question B, both from dated Binance notices (public list, catalogs 49 and 157, 5 220 titles, data in `trader/runtime/notices/`), and gave up seven other classes with reasons: a new Coinbase / Upbit market, the Korean premium of a coin, a perp on an older coin, trapped shorts by funding, airdrops / halvings / swaps, tokens locked in contracts, trading contests.
+
+**LOCKUP (buy when Binance opens locked staking of a coin): REFUSED on paper, no price read.** Its own stop needs 25 first events in each of 2020-22, section 3 needs three years of 25. The exact title rule names 17 coins in 2020 and none in 2023; before 2020-07-31 that staking had no lock, so the cause was absent. Not to be saved by wider titles.
+
+**UPGRADE (hold a coin from the notice of its network upgrade until deposits stop): RUN, question B.**
+- Paper stop of the author: refuse if the median time from purchase to the stop is under 48 h. Over all 277 coin events it is 35 h, over those the rule may buy (24 h or more) 72 h. The rule buys only the latter, so it stays; the first number is stated because a reader may expect it.
+- Rule: titles "Binance will support ... network upgrade / hard fork"; purchase at the first 4h open at least 5 minutes after the release, if the deposit suspension is at least 24 h after that open; sale at the last 4h open at or before the suspension; no trail. Cost 0.30%.
+- Settled by the reviewer: ETH, BNB and BTC out (whole notices when fetched by title); distributions, migrations and swaps out; notices marked as updated later out, since their time may not be the first one; a coin without its own clear time out; purchase and sale before 2024. A coin held already is not bought again.
+- Counted years 2021-23 (61, 46 and 55 events before the eligibility test); 2020 has 7 and is not counted. All three years must be positive.
+- **Condition 1** compares with all eligible coins at the same bars and hours. As the end is fixed by the calendar, this already is "ordinary coins with the same exit", so **condition 2** is made stricter: the 20 eligible coins nearest by places in 7-day return, 30-day deviation of 4h returns and 30-day turnover.
+- **Own controls:** the calendar moved by -28, -14, +14, +28, +42 days as one block, the real excess above at least 4 of 5; excess above zero without the three best coins.
+- **Luck:** the rule reads no price, so the same five moves stand for the five fair histories: z above the larger of the moved calendar's z and the best z of round 1, in at least 4 of 5.
+- The reviewer's view before the run: the hold is about three days and the cause is weak; an effect below about 0.7-1.0 pp a trade cannot be seen.
+
+Tests, `trader/test_idea_round2.py`: every coin gets its own time, unclear ones none; older 12-hour clocks; what is left out; purchase and sale bars; no sale beyond the data and no second purchase of a held coin; neighbours; features read no later bar; every condition of the judgement can fail the idea alone.
