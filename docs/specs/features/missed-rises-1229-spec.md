@@ -1,6 +1,6 @@
 # Which multi-day rises START missed, and what was known before them (2026-12-29)
 
-- **Status:** rules written before any difference between successes and failures was computed. Offline research in `trader/`; nothing in the bot changes. Rollback: not needed.
+- **Status: NO RULE FORMED (2026-12-29), 2022-23 not opened.** Rules written before any difference between successes and failures was computed. Offline research in `trader/`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-29:** «Да, разобрать» (third round of ideas, from the cases and not from general reasoning).
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%.
 - **Data:** causes are looked for in **2020-21 only**; one rule at most is then checked on **2022-23**. 2024-26 stays closed. 2022-23 has been used by earlier tests, so a pass is a reason for a look at 2024-26, not a proof.
@@ -52,3 +52,34 @@ Question B of `idea-review-1229-spec.md` section 8, both years positive in place
 - BTC and market lines say WHEN and not which coin; their excess over the coins of the same bar is reported, and a rule from them must also hold for the net result.
 
 Tests, `trader/test_missed_rises.py`: the alarm is the first crossing, one per swing, and reads no later bar; success, failure and open swings; kinds and tickers of notices, nothing released after the close; fifths of a bar; a planted difference is found, pure noise is not; the verdict needs every condition.
+
+## 7. Result
+Single run on code 36bb6f4, `docs/audit/results/MISSED_RISES.json`; the 80 cases in `trader/runtime/missed_rises/reading.txt`. Lines marked * come from an extra descriptive script after the run and decide nothing.
+
+**Alarms.** 7 724 in 2020-21, 30.1% became a multi-day rise. Net +2.56% in a rising market, but **-2.06 pp against all coins of the same bar** (averaged by bars; -0.75 by alarms). Random coins at the same bars give +0.03 (sd 0.57)*, so this is not an error of the bench: coins just off their low do worse than the rest.
+- A success earns +8.76 pp over the market, a failure loses 4.84: zero excess needs 35.6% of successes, there are 30.1%*. This is the size of the task for any filter at the earliest moment.
+
+**Anatomy.** 2 344 rises, 270 caught early. Missed large ones (50% or more): 1 461; 58% began in a wave (at least 20% of the coins gave an alarm within 24 h), median gain 98%, of it 35% above the market. The large ones that START caught look the same (49% in a wave, own part 41%). START did see the missed ones: its best score there stands at the 87th percentile (median), under the floor.
+
+**Table.** Best z 1.62; needed 2.44. No line fits.
+
+| Line | Flagged | Gain, pp [80%] | P | 2020 / 2021 | Success, flagged / rest |
+|---|---|---|---|---|---|
+| Many alarms in the last 24 h | 5 577 | +1.54 [+0.21, +2.70] | 93% | +1.91 / +1.31 | 31 / 28% |
+| Strong net buying, 3 days | 1 514 | +1.44 [-0.34, +3.19] | 83% | +0.29 / +1.82 | 28 / 31% |
+| BTC falling, 3 days | 4 608 | +0.71 [-0.62, +2.28] | 77% | +1.55 / +0.36 | 25 / 38% |
+| Perp turnover outgrows spot | 753 | +0.35 [-0.55, +1.34] | 69% | +0.75 / +0.23 | 32 / 32% |
+| Funding low / high | 630 / 589 | +0.08 / -1.53 | 54 / 17% | | 31 / 32, 31 / 32% |
+| Listed under 90 days / over 2 years | 426 / 1 544 | -0.18 / -0.33 | 50 / 39% | | 32 / 30, 30 / 30% |
+| Notice: earning, new pair, upgrade, contest | 34, 208, 119, 77 | -0.19, -1.60, -2.49, -3.86 | 47, 20, 15, 6% | | 24, 30, 20, 30 / 30% |
+| Any headline / event headline, 3 days | 464 / 174 | -2.82 / -3.22 | 0% | -1.50 / -3.63 | 34 / 32, 36 / 32% |
+
+- The first two lines also fail by excess over all coins (-1.35 and -0.62 pp): they only choose the less bad alarms.
+- First 10% of a wave against the later ones*: +0.72 pp [-1.04, +2.51], success 25 against 31%. Leaders of a wave are not better, and they are known only afterwards.
+- Headlines before a purchase are again a bad sign, as in `outside-sources-1225-spec.md`; not a rule for buying.
+
+**Reading of 40 rises and 40 failures (by the author of this text, not blind).** An event published before the alarm: about 5 of 40 rises (CHZ expansion, IOTX upgrade 6 minutes before, SOL, SHIB on Coinbase, SAND funding round) and about 8 of 40 failures (DOT twice, EOS staking, OMG on Coinbase, CHZ, SUSHI, SNX, ALGO pairs). No difference. But the news archive follows only 14 and 17 of these coins at all, and the largest rises (WRX, CHR, AXS, NU, WIN, DENT, STMX, BTT) have not one dated line. Many share a date: 17 March 2020, 23 February - 1 March 2021, 21-22 July 2021.
+
+## 8. What follows
+- No rule, no look at 2022-23 for this question, the bot does not change. Do not re-test these lines or their mixes at the alarm on 2020-21.
+- Proposal, not started: our sources are blind to small coins. Own posts of the projects (blogs, releases) are public and dated. First only a count, without prices: for these 80 cases, how many rises and how many failures had an own event published in the 14 days before the alarm. If the shares do not differ, the line "a published cause" is closed.
