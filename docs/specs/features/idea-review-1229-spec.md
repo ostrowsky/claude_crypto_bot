@@ -1,6 +1,6 @@
 # Ideas of a separate author, judged on the championship bench (2026-12-29)
 
-- **Status: ROUND 1 CLOSED, NONE_PASSED (2026-12-29)**, 0 of 7. Rules written while the author was still working, before any idea was read. Offline research in `trader/`; nothing in the bot changes. Rollback: not needed.
+- **Status: ROUNDS 1 AND 2 CLOSED, NONE_PASSED (2026-12-29)**: 0 of 7 and 0 of 2. Rules written while the author was still working, before any idea was read. Offline research in `trader/`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-29:** «запусти субагента генерирующего новые идеи, с учетом проверенных ранее и пропускай их через этот стенд как независимый ревьюер».
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%. **Only data before 2024 is read.**
 
@@ -111,3 +111,22 @@ The author sent two ideas for question B, both from dated Binance notices (publi
 - The reviewer's view before the run: the hold is about three days and the cause is weak; an effect below about 0.7-1.0 pp a trade cannot be seen.
 
 Tests, `trader/test_idea_round2.py`: every coin gets its own time, unclear ones none; older 12-hour clocks; what is left out; purchase and sale bars; no sale beyond the data and no second purchase of a held coin; neighbours; features read no later bar; every condition of the judgement can fail the idea alone.
+
+## 10. Result of round 2
+**UPGRADE: NOT_PASSED, not refuted.** Single run on code 2029e62, `docs/audit/results/IDEA_ROUND_2.json`. 139 trades on 123 bars, median hold 76 h, 47% won, net +0.25%, median trade -0.38%.
+
+| Condition | Result | |
+|---|---|---|
+| Excess over all coins of the same hours | +0.44 pp [-0.42, +1.35], P 74%; 2021 +1.45, 2022 -0.53, 2023 +0.33 | fails |
+| Excess over the 20 nearest coins | +0.94 pp [+0.03, +1.91], P 91%; +2.33, -0.07, +0.51 | fails by 2022 |
+| Net > 0; without the best 1% | +0.25%; +0.27 pp | passes |
+| Signals a year; near a START signal | 54, 39, 46; 6% | passes |
+| Calendar moved by five shifts | -0.17, +0.09, +0.36, +0.39, +0.32: real dates above 5 of 5 | passes |
+| Without the three best coins | -0.33 pp | fails |
+| Luck, z 0.64 | needed above 1.12, 2.29, 1.22, 1.22, 0.79 | fails |
+
+- The real dates are the best of six, but the lead over the +28 day calendar is 0.05 pp and three coins make all of it. The interval still allows up to about +1.3 pp.
+- The signals are really new to START (6% overlap), but short: about three days, 45 a year.
+- Do not re-test other lead times, holds or coin groups on 2021-23. No look at 2024-26 is proposed. The bot does not change.
+- LOCKUP stays refused for lack of events; its price outcome was never computed, so the cause is untested, not refuted.
+- Both rounds together: nine ideas, eight run, none passed.

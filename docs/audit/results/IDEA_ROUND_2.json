@@ -1,0 +1,133 @@
+{
+ "spec": "idea-review-1229-spec.md",
+ "verdict": "NOT_PASSED",
+ "notices": 239,
+ "events_read": 256,
+ "trades": 139,
+ "hours_held_median": 76.0,
+ "won": 46.76258992805755,
+ "UPGRADE": {
+  "passed": false,
+  "checks": {
+   "excess": false,
+   "ordinary coins": false,
+   "net": true,
+   "without best 1%": true,
+   "signals": true,
+   "not START": true,
+   "other dates": true,
+   "without three coins": false,
+   "luck": false
+  },
+  "excess": {
+   "mean": 0.438754342457271,
+   "p": 0.73625,
+   "80": [
+    -0.42,
+    1.35
+   ],
+   "z": 0.6355156868144695,
+   "events": 123
+  },
+  "near": {
+   "mean": 0.9381746656807223,
+   "p": 0.9083,
+   "80": [
+    0.03,
+    1.91
+   ],
+   "z": 1.2732761664042753,
+   "events": 123
+  },
+  "net": 0.2454898516578265,
+  "median": -0.3827024060566453,
+  "years": {
+   "net": {
+    "2021": 1.39,
+    "2022": -2.98,
+    "2023": 1.96
+   },
+   "excess": {
+    "2021": 1.45,
+    "2022": -0.53,
+    "2023": 0.33
+   },
+   "near": {
+    "2021": 2.33,
+    "2022": -0.07,
+    "2023": 0.51
+   }
+  },
+  "signals": {
+   "2021": 54,
+   "2022": 39,
+   "2023": 46
+  },
+  "without_best_1%": 0.2712273311622348,
+  "without_three_coins": -0.3325660291930625,
+  "z": 0.6355156868144695,
+  "luck": [
+   1.1190224029067353,
+   2.292103944616649,
+   1.2187522677126699,
+   1.2194988459237739,
+   0.7928728404223859
+  ],
+  "near_START": 0.06474820143884892,
+  "shifts": [
+   {
+    "days": -28,
+    "n": 136,
+    "excess": -0.17493874447103244,
+    "near": -0.205361803848911,
+    "z": -0.40410725383708934
+   },
+   {
+    "days": -14,
+    "n": 135,
+    "excess": 0.08523995045372766,
+    "near": 0.4402575781649895,
+    "z": 0.13831117732630754
+   },
+   {
+    "days": 14,
+    "n": 143,
+    "excess": 0.3587337536304987,
+    "near": 0.1071200203552048,
+    "z": 0.09659060486394842
+   },
+   {
+    "days": 28,
+    "n": 133,
+    "excess": 0.3924775676119631,
+    "near": 0.3391783876602083,
+    "z": 0.4872580571702605
+   },
+   {
+    "days": 42,
+    "n": 134,
+    "excess": 0.3171592266428964,
+    "near": 0.15557794635878963,
+    "z": 0.1659474479540581
+   }
+  ]
+ },
+ "provenance": {
+  "code": {
+   "head": "2029e62bc8fe6dc1763fab184b63981e24b6b065",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "1a1ab3023a59d228",
+     "files/exit_validator.py": "0979bfc8008e9043",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-29T12:29:51.496489+00:00"
+ }
+}
