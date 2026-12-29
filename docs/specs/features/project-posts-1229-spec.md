@@ -10,6 +10,9 @@
 ## 1. Sources
 - **Used:** public web feeds of the projects' Telegram announcement channels (`t.me/s/...`), with the minute of each post; releases of the projects' repositories on GitHub (`published_at`). Channels come from the links on CoinGecko, or from the usual names of such channels, and are taken only if the title names the project.
 - **Not used:** Medium, where many of these blogs live. Its robots.txt shuts the site to AI crawlers, ClaudeBot among them, so it was dropped after a few probe requests; its copies in the Wayback Machine are not used to get round that, and the Wayback Machine itself answered 429. X needs an account.
+- **Channels taken (titles, subscribers and dates seen, no text read; at least 100 subscribers and a history through the cases), 20 coins:** WRX, CHR, ONE, STMX, XVS, IOTX, SOL, ERD, BAND, HBAR, CTSI, HOT, FTT, ROSE, DIA, DOT, CTK, ONT, ALGO (two), WAVES. 47 other coins of the cases have no open channel with that history (closed groups, wiped channels, copies with a few readers); football clubs post matches and are left out.
+- **GitHub:** the main repository of the protocol, one or two a coin, for 41 coins. Releases have their own line and their own coverage (same rule).
+- With these channels 12 rises and 14 failures of the 80 cases are covered: question 1 is only an illustration.
 - One request in 2 seconds; the collection stops at the first 429.
 - **Bias (TH-05):** only channels alive today are seen, and deleted posts are not. A post can be edited later; its time cannot.
 
@@ -20,7 +23,7 @@
 
 ## 3. Questions
 1. **The 80 cases.** Share of covered rises and of covered failures with a strong event in the 14 days before the alarm. Also 3 days, each kind, any post, and releases on GitHub.
-   With about 25 covered cases a side only a difference near 35 points could be shown, so this count alone can neither prove nor close anything. It is printed with its interval.
+   With 12-14 covered cases a side only a difference near 45 points could be shown, so this count alone can neither prove nor close anything. It is printed with its interval.
 2. **All alarms of the covered coins in 2020-21**, same rule. Main line: strong event within 14 days. Success share with an event minus without, inside each coin, coins weighted by the flagged alarms; interval from draws of whole calendar months; luck: posts of all coins moved by one common shift of 30-335 days round the two years, 200 times.
    The coins were picked by outcome, therefore only differences inside a coin are used.
 

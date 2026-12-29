@@ -44,6 +44,13 @@ class Window(unittest.TestCase):
         self.assertFalse(O.covered(p, 200 * DAY))
 
 
+class Series(unittest.TestCase):
+    def test_releases_stay_apart_and_cases_are_read(self):
+        s = O.series({"posts": [[1, 5, "Mainnet is live", "c"], [2, 9, "hello", "c"]], "releases": [[7, "v1.0 mainnet", "r"]]})
+        self.assertEqual((s["strong"].tolist(), s["post"].tolist(), s["release"].tolist()), ([5], [5, 9], [7]))
+        self.assertEqual(O.cases("ROSE WRX alarm 1970-01-02 00:00 gain 5%\n  -1 h x\nFAILED CHR alarm 1970-01-01 01:00 gain 0%"), [("ROSE", "WRX", O.DAY), ("FAILED", "CHR", 3_600_000)])
+
+
 class Difference(unittest.TestCase):
     def make(self, inside, between, seed=0):
         g = np.random.default_rng(seed)

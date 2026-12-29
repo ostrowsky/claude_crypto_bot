@@ -176,13 +176,13 @@ def main() -> int:
     PV.require_clean()
     S = {s: series(json.loads((root / f"{s}.json").read_text(encoding="utf-8"))) for s in json.loads((root / "channels.json").read_text(encoding="utf-8"))}
     empty = series({"posts": [], "releases": []})
-    lines = [(k, d) for d in (14, 3) for k in ("strong", "listing", "launch", "money", "partner", "programme", "post")]
+    lines = [(k, d) for d in (14, 3) for k in ("strong", "listing", "launch", "money", "partner", "programme", "post", "release")]
+    base = {k: "release" if k == "release" else "post" for k, _ in lines}
     # 1. the 80 cases
     Q = [(a, S.get(c, empty), t) for a, c, t in cases((X.DATA / "missed_rises" / "reading.txt").read_text(encoding="utf-8"))]
-    Q = [x for x in Q if covered(x[1]["post"], x[2])]
     first, g = {}, np.random.default_rng(1229)
     for k, d in lines:
-        v = {a: np.array([has(s[k], t, d) for b, s, t in Q if b == a], float) for a in ("ROSE", "FAILED")}
+        v = {a: np.array([has(s[k], t, d) for b, s, t in Q if b == a and covered(s[base[k]], t)], float) for a in ("ROSE", "FAILED")}
         x = [g.choice(v["ROSE"], len(v["ROSE"])).mean() - g.choice(v["FAILED"], len(v["FAILED"])).mean() for _ in range(2000)]
         first[f"{k} {d}d"] = {"rose": [int(v["ROSE"].sum()), len(v["ROSE"])], "failed": [int(v["FAILED"].sum()), len(v["FAILED"])], "80": (100 * np.percentile(x, [10, 90])).round(1).tolist()}
     # 2. all alarms of the covered coins
@@ -193,11 +193,12 @@ def main() -> int:
     names = [str(s)[:-4] for s in D["names"]]
     j, c, y = A["j"][k], A["coin"][k], A["good"][k].astype(float)
     t = z + (j.astype(np.int64) + 1) * M.P.BAR_MS
-    w = np.array([names[a] in S and covered(S[names[a]]["post"], b) for a, b in zip(c, t)])
-    j, c, y, t = j[w], c[w], y[w], t[w]
-    year, month = D["year"][j], D["month"][j]
-    second = {}
-    for q, d in lines:
+    every, second = (j, c, y, t), {}
+    for q, d in lines[::-1]:         # the posts come last, so that the shifted histories below use their alarms
+        j, c, y, t = every
+        w = np.array([names[a] in S and covered(S[names[a]][base[q]], b) for a, b in zip(c, t)])
+        j, c, y, t = j[w], c[w], y[w], t[w]
+        year, month = D["year"][j], D["month"][j]
         f = np.array([has(S[names[a]][q], b, d) for a, b in zip(c, t)])
         r = inside(f, y, c, month)
         r["success"] = [round(100 * float(y[f].mean()), 1) if f.any() else None, round(100 * float(y[~f].mean()), 1) if (~f).any() else None]
@@ -210,7 +211,7 @@ def main() -> int:
         luck.append(_cells(np.array([has(moved[names[a]], b, BACK) for a, b in zip(c, t)]), y, c, np.ones(len(y))))
     main_ = second["strong 14d"]
     main_["luck"] = float((np.array(luck) < main_["diff"]).mean())
-    out = {"spec": "project-posts-1229-spec.md", "coins": len(S), "with_posts": sum(len(s["post"]) > 0 for s in S.values()), "covered_cases": len(Q), "alarms": len(y), "alarm_coins": len(set(c.tolist())), "success_pct": 100 * float(y.mean()),
+    out = {"spec": "project-posts-1229-spec.md", "coins": len(S), "with_posts": sum(len(s["post"]) > 0 for s in S.values()), "covered_cases": sum(covered(s["post"], t) for _, s, t in Q), "alarms": len(y), "alarm_coins": len(set(c.tolist())), "success_pct": 100 * float(y.mean()),
            "cases": first, "alarms_lines": second, "luck_mean": float(np.mean(luck)), "verdict": verdict(main_), "provenance": PV.block()}
     (M.T.RES / "PROJECT_POSTS.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps({q: v for q, v in out.items() if q not in ("provenance", "cases", "alarms_lines")}, indent=1))
