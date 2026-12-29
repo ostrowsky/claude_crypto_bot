@@ -77,3 +77,20 @@ Reported, not judged: core and other coins, coins that ended before 2024 and coi
 - **The three ways to teach the model differently are worse** than START and than the plain five-seed mean (BAG -0.15). WITHIN has the highest net but almost no excess (+0.12): it signals more in rising markets, it does not choose better coins.
 - Post hoc, not judged: OWNTRAIL gives +1.40 against +0.39 on the core coins and -0.01 against +1.69 on the others. Not to be re-cut on 2020-23.
 - No look at 2024-26 is proposed; the bot does not change. These seven count in condition 7 of every later round and are not to be re-tested on 2020-23.
+
+## 8. Round 2: rules, written before its ideas were read (2026-12-29)
+**Operator:** «Да, второй круг». The author now knows the results of round 1 and is asked for other causes of a rise and other data, not for more filters, targets or trails on START. Sections 1-3 hold unless changed here; still only data before 2024.
+
+A new source of signals can be useful **beside** START without being better than it, and section 3 cannot see that. So each idea is assigned, on paper and before its run, to one of two questions; it cannot change the question later.
+- **A. Instead of START:** all conditions of section 3.
+- **B. Beside START** (only a new entry rule with its own cause), exit B unless the cause dictates another end. All needed:
+  1. excess over all eligible coins at the same moments: P(> 0) >= 80%, positive in at least 3 of 4 years and without its best year;
+  2. the same against **ordinary coins bought at the same bars with the same exit** (exit B alone gives random coins about +0.40): P >= 80%, at least 3 of 4 years;
+  3. net > 0; excess without the best 1% of trades > 0;
+  4. at least 25 signals in each counted year, and less than half of them within 3 days of a START signal of the same coin;
+  5. the idea's own control, named before the run;
+  6. luck: the smaller z of conditions 1 and 2 above the best z in at least 4 of 5 fair histories. The best is taken over all ideas of both rounds, each with its own question.
+- Signals of one bar are one event; the draws keep months together, as on the bench.
+- Where fair histories cannot carry the data of an idea (it reads no price), its data are moved in time as one block for all coins instead, five times; the reviewer names this per idea before the run.
+- The two questions are two chances, and this is why both share one luck pool. Question B does not lower the bar: it adds the comparison with ordinary coins.
+- "Refused on paper" and "no good idea" are valid ends of the round. A pass is a proposal of one look at 2024-26 by the operator.
