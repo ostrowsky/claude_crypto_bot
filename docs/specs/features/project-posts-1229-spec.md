@@ -1,0 +1,33 @@
+# Own posts of the projects before missed rises: a count without prices (2026-12-29)
+
+- **Status: rules written before any post was counted.** Offline research in `trader/`; nothing in the bot changes. Rollback: not needed.
+- **Operator, 2026-12-29:** «Да, собрать» (section 8 of `missed-rises-1229-spec.md`).
+- **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%.
+- **Data:** the 80 cases of 2020-21 and the other alarms of the same coins in 2020-21. 2022-26 is not touched. No return is computed, only whether the alarm became a rise.
+
+**Seen before this text:** the 80 cases, the success share of all alarms (30.1%) and the share needed to equal the market (35.6%). No post was read beside a case.
+
+## 1. Sources
+- **Used:** public web feeds of the projects' Telegram announcement channels (`t.me/s/...`), with the minute of each post; releases of the projects' repositories on GitHub (`published_at`). Channels come from the links on CoinGecko, or from the usual names of such channels, and are taken only if the title names the project.
+- **Not used:** Medium, where many of these blogs live. Its robots.txt shuts the site to AI crawlers, ClaudeBot among them, so it was dropped after a few probe requests; its copies in the Wayback Machine are not used to get round that, and the Wayback Machine itself answered 429. X needs an account.
+- One request in 2 seconds; the collection stops at the first 429.
+- **Bias (TH-05):** only channels alive today are seen, and deleted posts are not. A post can be edited later; its time cannot.
+
+## 2. What counts
+- **Covered case:** the feed has a post at least 14 days before the alarm and at least one in the 90 days before it. All other cases are "no data", never "no event" (TH-05).
+- **Kind** by words of the text, the first that fits: listing, launch (mainnet, upgrade, hard fork, product live), money (raise, investment, buyback, burn, grant), partner, programme (staking, farming, airdrop, contest). Everything else is talk.
+- **Strong event** = listing, launch or money. A post counts only if published before the close of the alarm bar.
+
+## 3. Questions
+1. **The 80 cases.** Share of covered rises and of covered failures with a strong event in the 14 days before the alarm. Also 3 days, each kind, any post, and releases on GitHub.
+   With about 25 covered cases a side only a difference near 35 points could be shown, so this count alone can neither prove nor close anything. It is printed with its interval.
+2. **All alarms of the covered coins in 2020-21**, same rule. Main line: strong event within 14 days. Success share with an event minus without, inside each coin, coins weighted by the flagged alarms; interval from draws of whole calendar months; luck: posts of all coins moved by one common shift of 30-335 days round the two years, 200 times.
+   The coins were picked by outcome, therefore only differences inside a coin are used.
+
+## 4. Verdict, on question 2
+- **WORTH A TEST BY MONEY:** difference > 0 with P >= 80%, positive in both years, above 80% of the shifted histories, at least 100 flagged alarms.
+- **CLOSED:** the upper end of the 80% interval is below +6 points, the gap between 30% and the 36% needed: even the best case would not pay.
+- **NOT DECIDED:** anything else.
+The other lines are printed and decide nothing.
+
+Tests, `trader/test_project_posts.py`: a page is parsed into number, time and text; kinds; nothing after the close counts; no feed is "no data"; a planted difference inside coins is found and a difference between coins is not; the three verdicts.
