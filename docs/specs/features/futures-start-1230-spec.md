@@ -1,6 +1,6 @@
 # Futures positioning as an input of START (2026-12-30)
 
-- **Status: REGISTERED before the first run.** Offline research in `trader/futures_start.py`; nothing in the bot changes. Rollback: not needed.
+- **Status: NOT_PASSED (2026-12-30), not refuted.** Registered in b028b67 before the run. Offline research in `trader/futures_start.py`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-30:** «Да, проверить».
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%. **Only data before 2024 is read.**
 - **Why:** START reads price and turnover only. Open interest, funding and the long / short ratios tell whether a rise is carried by new futures positions or by closed ones. They exist for most coins of the bench.
@@ -24,3 +24,23 @@ Beside it: rank correlation of scores and money inside a bar, early share, false
 
 ## Tests before the code (`trader/test_futures_start.py`)
 Features read nothing after the close of the bar and use the 5-minute delay; shifting keeps the values and the unknown places and moves known ones by at least 180 days; quarters do not overlap and their training ends 120 days before; no day after 2023 can be fetched; every condition is needed.
+
+## Result (`docs/audit/results/FUTURES_START.json`): NOT_PASSED, two of the conditions fail
+Download: 63 879 day files, 37 677 absent from the archive (no perp on that day), no errors. A first start failed on a wrong folder before any computation.
+
+| | Now | Futures |
+|---|---|---|
+| signals, 15 months | 1 214 | 1 208 |
+| money a trade minus all coins of the bar | +0.35 pp [-0.45, +1.08] | +0.66 pp [+0.24, +1.02] |
+| the same without the best 1% | -0.32 | +0.17 |
+| net a trade | +2.55% | +1.14% |
+| won / early purchases | 38% / 22.4% | 32% / 18.7% |
+
+- **Gain +0.31 pp [-0.42, +1.07] (80%), P 67%: fails (80% needed).** Quarters -0.26 / -0.43 / -0.36 / -0.45 / **+1.02**: one of five, fails (three needed). The whole gain is 2023 Q4.
+- Above 5 of 5 fair histories (-0.46..+0.17) and 4 of 5 shifted ones (-0.30..+0.37): both conditions hold. The new model alone is above the market (P 97%) with a positive net.
+- False signals: 0.5% fewer signals in all, 6.5% MORE false ones. Early purchases fall. This is against the purpose of the input.
+- Rank correlation inside a bar 0.080 against 0.072, gain +0.007 [-0.00, +0.02], P 88%, but shifted positioning gives as much in three of five histories (+0.004..+0.011), so the numbers themselves add no visible ordering.
+- The model does use them (13-20% of the importance), mostly the market mean of funding, which is a statement about the moment and not about the coin.
+- Limits: 15 months, top-trader ratio nearly absent in 2022, open interest known for about 59% of the rows. A useful gain up to about 1 pp is not excluded.
+
+**Decision:** START stays as it is, no look at 2024-26 is proposed. Do not re-test these features for START on these quarters.
