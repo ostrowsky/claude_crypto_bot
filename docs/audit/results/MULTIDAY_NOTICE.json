@@ -1,0 +1,73 @@
+{
+ "spec": "multiday-notice-1231-spec.md",
+ "days_after": 14,
+ "n": 898,
+ "up": 42.53897550111358,
+ "median": -5.522248145084552,
+ "mean": 4.092002695700097,
+ "others": 10.861091300609026,
+ "plus20_first": 32.85077951002227,
+ "minus10_first": 61.69265033407573,
+ "difference": -6.769088604908933,
+ "difference_80": [
+  -12.233448113779035,
+  -1.9321457173034289
+ ],
+ "coins": 294,
+ "years": {
+  "2020": {
+   "n": 116,
+   "up": 50.0,
+   "median": -0.618746616129856,
+   "mean": 4.49627097632753,
+   "others": 5.783434131355243,
+   "plus20_first": 32.758620689655174,
+   "minus10_first": 62.93103448275862
+  },
+  "2021": {
+   "n": 378,
+   "up": 48.41269841269841,
+   "median": -0.8643106910940779,
+   "mean": 13.022860422518278,
+   "others": 22.87191032812927,
+   "plus20_first": 36.507936507936506,
+   "minus10_first": 59.78835978835979
+  },
+  "2022": {
+   "n": 167,
+   "up": 25.748502994011975,
+   "median": -13.10776385625032,
+   "mean": -11.658101780719576,
+   "others": -4.940957059287457,
+   "plus20_first": 21.55688622754491,
+   "minus10_first": 71.25748502994011
+  },
+  "2023": {
+   "n": 237,
+   "up": 41.35021097046413,
+   "median": -4.7280307375144766,
+   "mean": 0.748155042839465,
+   "others": 5.324638622691306,
+   "plus20_first": 35.0210970464135,
+   "minus10_first": 57.383966244725734
+  }
+ },
+ "provenance": {
+  "code": {
+   "head": "2beca97daf1811c0da05bb79e3cc003e571c7959",
+   "dirty": false,
+   "bot": {
+    "files": {
+     "files/config.py": "1a1ab3023a59d228",
+     "files/exit_validator.py": "b10ac62fbc0818d5",
+     "files/_backtest_trend_start_detector.py": "5b56efa89f8e3a8c",
+     "files/_compute_early_capture.py": "f21dd6307c55e8d6",
+     ".runtime/release/runtime_overrides.json": null,
+     "files/watchlist.json": "87d009d8a73b601f"
+    },
+    "dirty": false
+   }
+  },
+  "utc": "2026-12-30T17:06:41.763491+00:00"
+ }
+}

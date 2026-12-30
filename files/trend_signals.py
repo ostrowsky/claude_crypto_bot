@@ -282,7 +282,19 @@ def step(now=None) -> list:
     new = advance(st, bars, coins, S, t0, floor, meta["files"][arm], now % C.BAR_MS > LATE_MS, core)
     save_json(FOLDER / "state.json", st)
     journal({"event": "step", "bar": last, "coins": sum(int(b["t"][-1]) == last for b, _ in bars.values()), "scored": int(np.isfinite(S[-1]).sum()), "floor": round(float(floor), 4), "arm": arm, "best": [[coins[c], round(float(S[-1, c]), 4)] for c in np.argsort(-np.nan_to_num(S[-1], nan=-1e9))[:10]], "open": sorted(st["open"]), "new": new})
+    notices(bars, core, last)
     return new
+
+
+def notices(bars: dict, core: list, last: int) -> None:
+    """Information about coins that rise for days against the market (multiday-notice-1231-spec.md); an error never stops the signals."""
+    if not getattr(config, "MULTIDAY_NOTICE_ENABLED", False):
+        return
+    try:
+        import multiday_notice
+        multiday_notice.update(bars, core, last)
+    except Exception as e:
+        print(f"multiday_notice: {e!r}", file=sys.stderr)
 
 
 # ------------------------------------------------------------------ learning
@@ -592,6 +604,11 @@ async def run_once(send, now_ms=None) -> None:
     if (FOLDER / "model.json").exists():
         await child("step", 900)
     await deliver(send)
+    try:
+        import multiday_notice
+        await multiday_notice.deliver(send)
+    except Exception as e:
+        log.warning("multiday_notice: %r", e)
     if learn_due(now):
         await child("learn", 5400)
 

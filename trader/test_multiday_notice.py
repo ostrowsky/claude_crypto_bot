@@ -30,8 +30,10 @@ class Rule(unittest.TestCase):
         jump = np.r_[np.zeros(100), np.full(100, .5)]
         self.assertFalse(M.rule(*world(jump)).any())
         self.assertFalse(M.rule(*world(self.up, market=.2)).any())
-        back = np.r_[np.zeros(60), np.linspace(0, .27, 36), np.linspace(.27, .1, 104)]
-        self.assertFalse(M.rule(*world(back)).any())
+        back = np.r_[np.zeros(60), np.linspace(0, .5, 30), np.full(110, .37)]      # still +45% in the week, but 12% below the top
+        m = M.candidates(*world(back))[:, 0]
+        self.assertTrue(m[85:90].any())
+        self.assertFalse(m[90:].any())
         c, ok = world(self.up)
         ok[:, 0] = False
         self.assertFalse(M.rule(c, ok).any())

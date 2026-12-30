@@ -1648,6 +1648,12 @@ Reason: -0.44% a trade in 2026-03..12, no better than ordinary coins; cost: no m
 Rollback: True + restart. Spec: `docs/specs/features/ordinary-messages-off-1227-spec.md`.
 **Since 2026-12-28 the screen «Позиции» and all counters of open signals show trend signals only** (price, result, exit level from `.runtime/trend/state.json`); the ordinary positions are only counted in /test. Since 12-29 the screen also shows the floor of START and the five nearest coins (display only). Same flag. Spec: `docs/specs/features/portfolio-trend-only-1228-spec.md`.
 
+### Notice: a coin rises for days against the market (2026-12-31, operator)
+
+`files/multiday_notice.py`, `MULTIDAY_NOTICE_ENABLED = True`: a coin up 30% in 7 days while the median coin rose at most 5%, not in one jump, at most once in 14 days. Information, not a signal: no position, no gate reads it.
+About 0.8 a day; STRK would have come on 12-20 at 0.0504. What followed 898 such cases in 2020-23 is printed in the message: higher after 14 days in 43%, median -5.5%, 6.8 pp worse than the other coins [-12.2, -1.9] (80%), -10% before +20% in 62%.
+Computed in the step of `trend_signals.py`, own state `.runtime/trend/notices.json`, sent by the bot (needs one restart to begin). Rollback: False, no restart. Spec: `docs/specs/features/multiday-notice-1231-spec.md`.
+
 ### Trial message at a market-wide crash (2026-12-27, operator)
 
 `files/crash_alert.py`, `CRASH_ALERT_ENABLED = True`: when at least half of the watchlist (>= 50 coins with data) lost 10% (log) in 4 h at a
@@ -1996,6 +2002,7 @@ TREND_SIGNALS_ARM = "START"                   # only this model sends trend sign
 TREND_ALL_COINS_ENABLED = True                # trend signals score every Binance spot coin; outside the 93 only at >= 1 M USDT a day (2026-12-28, all-spot-coins-1228-spec.md)
 TREND_SIGNALS_ENABLED = True                  # trial signals of multi-day trends with weekly learning, no position (2026-12-27, trend-signals-1227-spec.md)
 IMPULSE_15M_ENABLED = False                   # impulse on 15m off, logged as impulse_15m_shadow (2026-12-27, trend-signals-1227-spec.md)
+MULTIDAY_NOTICE_ENABLED = True               # information about a coin that rises for days against the market, not a buy (2026-12-31, multiday-notice-1231-spec.md)
 CRASH_ALERT_ENABLED = True                    # trial message when half of the watchlist lost 10% in 4 h, result after 24 h; not a buy (2026-12-27, crash-alert-1227-spec.md)
 FORCED_EXIT_LABEL_ENABLED = True              # prune / rotation exits carry their real reason, not "ATR-трейл пробит" (2026-11-26, forced-exit-label-1126-spec.md)
 ```

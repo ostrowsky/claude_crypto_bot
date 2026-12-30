@@ -26,3 +26,19 @@ No shadow period: the message is marked as information. **Flag** `MULTIDAY_NOTIC
 
 ## Tests before the code
 `files/test_multiday_notice.py`, `trader/test_multiday_notice.py`: a steady rise against a flat market fires once and again after 14 days only; a jump of one day, a rise with the market, a rise already given back do not; later bars change nothing; an old notice is not sent, a failed one waits, nothing is sent twice; the switch works; an error does not break the step; the text says that it is not a signal and contains the history.
+
+## Log
+**2026-12-31, history** (single run, `docs/audit/results/MULTIDAY_NOTICE.json`).
+
+| 14 days after | cases | higher | median | mean | other coins, mean | -10% before +20% | +20% first |
+|---|---|---|---|---|---|---|---|
+| 2020 | 116 | 50% | -0.6% | +4.5% | +5.8% | 63% | 33% |
+| 2021 | 378 | 48% | -0.9% | +13.0% | +22.9% | 60% | 37% |
+| 2022 | 167 | 26% | -13.1% | -11.7% | -4.9% | 71% | 22% |
+| 2023 | 237 | 41% | -4.7% | +0.7% | +5.3% | 57% | 35% |
+| **all** | **898** | **43%** | **-5.5%** | +4.1% | +10.9% | 62% | 33% |
+
+- Worse than the other coins by 6.8 pp [-12.2, -1.9] (80%), in all four years: such a rise is on average late. It is the reason why this is a notice and not a signal, and the message says it.
+- Price change without costs; 17 cases at the end of 2023 have no 14 days and are left out.
+- One test of the research copy was wrong when the history ran (its path did meet the rule on the way up). The test was corrected, the rule was not changed.
+- Replay on the live candles of the last 31 days: 24 notices, the same as the count above; STRK 12-20 08:00 UTC, 0.05043. The first live step only notes the coins that were due before, so STRK is not repeated.
