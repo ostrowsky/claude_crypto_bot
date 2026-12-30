@@ -130,3 +130,11 @@ Tests, `trader/test_idea_round2.py`: every coin gets its own time, unclear ones 
 - Do not re-test other lead times, holds or coin groups on 2021-23. No look at 2024-26 is proposed. The bot does not change.
 - LOCKUP stays refused for lack of events; its price outcome was never computed, so the cause is untested, not refuted.
 - Both rounds together: nine ideas, eight run, none passed.
+
+## 11. Round 3 of the author: rules, written before its ideas were read (2026-12-30)
+**Operator:** «передай результаты субагенту пусть примет их во внимание и выдвинет новые с учетом результатоы». The author gets the results of rounds 1 and 2 and of every test since (missed rises, project posts, futures inputs, continuation, partner of START, hourly impulse). Sections 1-3 and 8 hold unless changed here. TH-01, TH-03, TH-05, TH-08, TH-10, TH-12.
+- **2020-23 is nearly used up** (nine ideas of the author, 240 pairs of the championship, dozens of rules). So each idea names its place of proof first: **N** = data nobody here has looked at with this question (coins of OKX / Bybit never on Binance, a source not yet joined with prices, a journal that starts today), or **O** = the old years, only with a cause and a source not tried before. N is preferred.
+- Question A or B as in section 8. For B the comparison with ordinary coins is by 100 draws of random eligible coins at the same bars with the same exit: the excess above at least 80 of them, in the whole and in at least 3 of 4 years (all, if there are three).
+- For a filter: the mean of the removed trades below the mean of the kept ones, and false signals removed at least 10 points more than all removed.
+- The luck pool counts all earlier ideas. 2024-26 stays closed.
+- At most five ideas; "no good idea" is a valid end. This round ends with the review on paper; a run needs the operator.
