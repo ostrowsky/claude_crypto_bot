@@ -101,7 +101,7 @@ class T_(unittest.TestCase):
         ctx, W = {"days": ["d"] * 200}, 7 * T.DAY
         r = {"window_from": "2026-12-27", "criteria": {"net_floor": -1.5}}
         ev = [{"net": 2. + (i % 3), "market": .5, "buy_ms": i * W} for i in range(50)]
-        with mock.patch.object(R, "scan_events", return_value=ev):
+        with mock.patch.object(R, "scan_events", return_value=ev), mock.patch("random_twins.compare", return_value={"above": .9}):
             self.assertEqual(R.readout_trend_signals(r, ctx)["_verdict"], "KEEP")
         ev = [{"net": -4. + (i % 3), "market": .5, "buy_ms": i * W} for i in range(50)]
         with mock.patch.object(R, "scan_events", return_value=ev):

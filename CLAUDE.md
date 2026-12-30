@@ -1635,6 +1635,12 @@ Readout TREND-SIGNALS-ALL due 2027-06-28. Rollback: flag False, no restart. Spec
 Profit is net of 0.2% a round trip (30 days: ordinary rules -23.9% against -15.7% for holding the list; gross was printed before), a block about trend signals, the gate that decided is named (`ml_goal_gate`), anomalies carry a reason,
 the acting goal model is judged (AUC 0.755 [0.61, 0.87] on 10 days, 23 of 25 early candidates admitted), refuted steps and proposals on the replaced ML filter are gone, ML-ADMISSION-MATCH closed. Spec: `docs/specs/features/report-truth-1228-spec.md`.
 
+### The live check of START against random coins (2026-12-30)
+
+`files/random_twins.py`, called by the readouts TREND-SIGNALS and TREND-SIGNALS-ALL: every purchase, also those still held, against 100 draws of random coins of the same bar and group with exit B. Fixed before the first purchase.
+KEEP now also needs START above 80 of 100 draws. `sees` = the smallest true advantage the check would show; June 2027 decides in only ~46% of cases, so an undecided look does not close the check: second and last look 2029-06 (`looks` in the registry).
+Measurement only, no signal changes. Spec: `docs/specs/features/start-random-twins-1230-spec.md`.
+
 ### Morning report: one source of facts, no conclusion without an interval, self-check (2026-12-30)
 
 `files/report_facts.py` counts the main block once, on the last 14 completed days (journal, label store, 15m candles). A verdict needs two disjoint windows and a 95% interval that leaves zero out: now 12.4 against 11.3, +1.2 [-7.6, +10.3], "not proven" (printed as "developing" before).

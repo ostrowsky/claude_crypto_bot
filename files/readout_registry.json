@@ -394,6 +394,10 @@
    "switched_on_utc": "2026-12-27T20:00:00Z",
    "window_from": "2026-12-27",
    "due": "2027-06-27",
+   "looks": [
+    "2027-06-27",
+    "2029-06-27"
+   ],
    "min_days": 150,
    "min_trades": 40,
    "spec": "docs/specs/features/trend-signals-1227-spec.md",
@@ -403,7 +407,7 @@
     "against_same_bar": "-0.17 [-0.89, +0.63] (2026), +0.86 [-0.08, 1.84] (2024-25)"
    },
    "criteria": {
-    "keep": "lower 80% bound of net minus all coins > 0 and mean net > 0",
+    "keep": "lower 80% bound of net minus all coins > 0, mean net > 0 and above at least 80 of 100 random draws (start-random-twins-1230-spec.md)",
     "rollback": "upper 80% bound < 0, or mean net below net_floor",
     "net_floor": -1.5,
     "otherwise": "inconclusive"
@@ -419,6 +423,10 @@
    "switched_on_utc": "2026-12-28T12:00:00Z",
    "window_from": "2026-12-28",
    "due": "2027-06-28",
+   "looks": [
+    "2027-06-28",
+    "2029-06-28"
+   ],
    "min_days": 150,
    "min_trades": 40,
    "spec": "docs/specs/features/all-spot-coins-1228-spec.md",
@@ -428,7 +436,7 @@
     "signals_a_day": "about 1.7"
    },
    "criteria": {
-    "keep": "lower 80% bound of net minus all coins > 0 and mean net > 0",
+    "keep": "lower 80% bound of net minus all coins > 0, mean net > 0 and above at least 80 of 100 random draws (start-random-twins-1230-spec.md)",
     "rollback": "upper 80% bound < 0, or mean net below net_floor",
     "net_floor": -1.5,
     "otherwise": "inconclusive",
