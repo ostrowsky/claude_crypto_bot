@@ -81,6 +81,8 @@ class Verdict(unittest.TestCase):
         self.assertTrue(M.passed(self.good, [0, 0, 0, 0, 2.]))
         self.assertFalse(M.passed(self.good, [0, 0, 0, 2., 2.]))
         self.assertFalse(M.passed({**self.good, "random": 2.}, [0] * 5))
+        self.assertFalse(M.passed({**self.good, "p": .85}, [0] * 5, .9))
+        self.assertEqual(M.ADDED, {"CASCADE|B": .9})
         with self.assertRaises(SystemExit):
             M.need({"chosen": None})
 

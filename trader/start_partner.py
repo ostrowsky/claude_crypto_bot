@@ -26,6 +26,7 @@ FIRST, SECOND, LEAST, SEEDS, RANDOM = (2020, 2021), (2022, 2023), 25, (42, 1, 2)
 QUIET, DAYS, LEAST_DAYS, PER_DAY = 6, 90, 15, 1.5
 UP, DOWN, REACH = 1.25, .90, 180
 SOLO = ("SPECIAL", "OWN", "AHEAD")
+ADDED = {"CASCADE|B": .90}                                          # section 8 of the spec, before 2022-23 was opened
 PARTNERS = (*SOLO, "CASCADE", "STACK")
 GRID = {f"{p}|{x}": (p, x) for p in PARTNERS for x in ("B", "X8")}
 
@@ -226,8 +227,8 @@ def choose(R: dict):
     return max(ok, key=lambda n: R[n]["80"][0], default=None)
 
 
-def passed(r: dict, fair) -> bool:
-    return bool(r["p"] >= LEVEL and all(v > 0 for v in r["years"].values()) and r["net"] > 0 and r["excess"] > r["random"] and sum(r["excess"] > v for v in fair) >= 4)
+def passed(r: dict, fair, level: float = LEVEL) -> bool:
+    return bool(r["p"] >= level and all(v > 0 for v in r["years"].values()) and r["net"] > 0 and r["excess"] > r["random"] and sum(r["excess"] > v for v in fair) >= 4)
 
 
 def need(q: dict) -> str:
@@ -285,26 +286,28 @@ def first() -> None:
 
 
 def fair(w: int, q: dict) -> None:
-    n, f = need(q), folder() / f"w{w}.json"
+    names, f = [need(q), *ADDED], folder() / f"w{w}.json"
     if f.exists():
         return
-    p, x = GRID[n]
-    D, M = history(w, (p,))
-    f.write_text(json.dumps({str(y): TC.stats(D, C.play(D, TC.inside(D, M[p], y), x, {}), y) for y in (FIRST, SECOND)}), encoding="utf-8")
+    D, M = history(w, tuple(dict.fromkeys(GRID[n][0] for n in names)))
+    f.write_text(json.dumps({n: {str(y): TC.stats(D, C.play(D, TC.inside(D, M[GRID[n][0]], y), GRID[n][1], {}), y) for y in (FIRST, SECOND)} for n in names}), encoding="utf-8")
     print("fair", w, "done", flush=True)                            # no number is shown before the check
 
 
 def check(q: dict) -> None:
-    n = need(q)
+    levels = {need(q): LEVEL, **ADDED}
     F = [json.loads((folder() / f"w{w}.json").read_text(encoding="utf-8")) for w in WORLDS]
-    D, cache = E.load(), {}
+    D, cache, out = E.load(), {}, {}
     with np.load(folder() / "masks0.npz") as z:
         M = {k: np.unpackbits(z[k], axis=0, count=E.N).astype(bool) for k in z.files}
-    r = measure(D, M[GRID[n][0]], GRID[n][1], SECOND, cache)[0]
-    fairs = [f[str(SECOND)]["excess"] for f in F]
-    out = {"verdict": "PASSED" if passed(r, fairs) else "NOT_PASSED", "chosen": n, "check": r, "fair": fairs, "fair_first": [f[str(FIRST)]["excess"] for f in F], "together": together(D, M, n, SECOND, cache)}
-    write({**out, "first": q["first"], "together_first": q["together"]})
-    print(json.dumps(out, indent=1))
+    for n, level in levels.items():
+        r = measure(D, M[GRID[n][0]], GRID[n][1], SECOND, cache)[0]
+        fairs = [f[n][str(SECOND)]["excess"] for f in F]
+        out[n] = {"verdict": "PASSED" if passed(r, fairs, level) else "NOT_PASSED", "level": level, "check": r, "fair": fairs, "fair_first": [f[n][str(FIRST)]["excess"] for f in F],
+                  "together": together(D, M, n, SECOND, cache)}
+    more = {n: together(D, M, n, FIRST, cache) for n in ADDED}
+    write({"candidates": out, "first": q["first"], "together_first": {q["chosen"]: q["together"], **more}})
+    print(json.dumps({**out, "together_first": more}, indent=1))
 
 
 def main(argv=None) -> int:

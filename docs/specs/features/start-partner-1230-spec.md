@@ -40,3 +40,8 @@ A pass = a proposal of one look at 2024-26 (the operator's decision). A failure 
 
 ## 7. Tests before the code (`trader/test_start_partner.py`)
 Silence needs six quiet bars and does not read later ones; the floor uses earlier silent days only and gives nothing with too few; AHEAD takes the first of the two levels, and is unknown when the series ends before the answer; the cross-fit never scores a year by a model that saw it; the choice and the check need every condition; the check cannot run without a choice; a rise counts as caught only in its first half.
+
+## 8. Amendment before 2022-23 was opened (2026-12-30, after the choice)
+The choice by section 5 is **STACK|X8** (+29.1 pp a trade [+10.1, +49.4], random +14.6). The largest lower bound in points a trade compares holdings of 32 days with holdings of 8 days, so a long exit wins by scale: an error of section 5.
+**CASCADE|B** also meets every condition there: +2.23 pp [+1.22, +3.35], P 100%, both years, random +0.14, without the best 1% +1.05. It is checked beside the chosen one. The price of the second candidate: it needs P >= 90%, all other conditions of section 6 unchanged.
+Known at this moment: 2020-21 only. No fair history and no number of 2022-23 has been computed or printed. Code change: `ADDED` in `trader/start_partner.py`.
