@@ -295,6 +295,42 @@ class SelfCheck(unittest.TestCase):
         with mock.patch.object(PN, "report_problems", return_value=[]):
             self.assertEqual(PN._message_parts(TODAY, health_text="h", review_block=None, agent_blocks=[]), ["h"])
 
+    CHECKS = ("<b>Проверки изменений</b>\n• A-1: идёт сбор (3/60 дн., срок 2027-03-27)\n"
+              "• ML-GOAL-GATE: АНОМАЛИЯ (23/28 дн., срок 2027-01-01): пропустил в 1.75 раза больше (допуск 0.5–1.5)\n"
+              "• B-2: ошибка расчёта (срок 2027-02-01)")
+
+    def parts(self, head):
+        with mock.patch.object(PL, "read_json", return_value={}):
+            return PN._message_parts(TODAY, health_text=head, review_block=None, agent_blocks=[self.CHECKS])
+
+    def test_anomalies_of_the_checks_are_alarms(self):
+        p = self.parts("🩺\n\n🚨 <b>Тревоги: 1</b> (1 серьёзн.)\n  • старая\n\n🧠 <b>Обучение</b>")
+        self.assertNotIn("Самопроверка", p[0])
+        self.assertIn("Тревоги: 3</b> (1 серьёзн.)\n  • старая\n  • проверка ML-GOAL-GATE: аномалия — пропустил в 1.75 раза больше (допуск 0.5–1.5)\n"
+                      "  • проверка B-2: ошибка расчёта\n\n🧠", p[0])
+        self.assertEqual(p[1], self.CHECKS)
+
+    def test_no_alarms_before_becomes_an_alarm_and_an_action(self):
+        p = self.parts("🩺 👉 от тебя ничего не требуется\n\n✅ Тревог нет\n\n🧠 x")
+        self.assertNotIn("Тревог нет", p[0])
+        self.assertNotIn("ничего не требуется", p[0])
+        self.assertIn("🚨 <b>Тревоги: 2</b>\n  • проверка ML-GOAL-GATE", p[0])
+        self.assertNotIn("Самопроверка", p[0])
+
+    def test_quiet_checks_add_nothing(self):
+        self.assertEqual(RC.add_check_alarms("✅ Тревог нет", "• A-1: идёт сбор (3/60 дн., срок 2027-03-27)"), "✅ Тревог нет")
+
+    def test_a_lost_anomaly_and_a_wrong_count_are_found(self):
+        p = " | ".join(RC.problems("🚨 <b>Тревоги: 2</b>\n  • одна\n\n" + self.CHECKS, None, None))
+        self.assertIn("тревог объявлено 2, перечислено 1", p)
+        self.assertIn("ML-GOAL-GATE", p)
+        self.assertIn("ML-GOAL-GATE", " | ".join(RC.problems("✅ Тревог нет\n\n" + self.CHECKS, None, None)))
+
+    def test_worse_than_chance_is_not_called_better(self):
+        self.assertEqual(H._lift_text(2.4), "в 2.4 раза лучше")
+        self.assertEqual(H._lift_text(.5), "в 2.0 раза хуже")
+        self.assertEqual(H._lift_text(1.02), "столько же")
+
 
 if __name__ == "__main__":
     unittest.main()

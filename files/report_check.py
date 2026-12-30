@@ -27,6 +27,29 @@ def repeated_names(text: str) -> list:
     return out
 
 
+ALARMS = re.compile(r"🚨 <b>Тревоги: (\d+)</b>[^\n]*((?:\n  • [^\n]*)*)")
+
+
+def check_alarms(text: str) -> list:
+    """[(check id, alarm line)] for every registered check marked as an anomaly or a failed calculation."""
+    found = re.findall(r"^• (\S+): (АНОМАЛИЯ|ошибка расчёта) \([^)\n]*\)(?:: ([^\n]*))?", text, re.M)
+    return [(i, f"проверка {i}: {s.lower()}" + (f" — {why}" if why else "")) for i, s, why in found]
+
+
+def add_check_alarms(head: str, blocks: str) -> str:
+    """The checks run after the alarms were counted: bring their anomalies into the list and the count."""
+    new = [f"  • {line}" for _, line in check_alarms(blocks)]
+    if not new:
+        return head
+    head = head.replace("👉 от тебя ничего не требуется", "👉 требуется проверка данных/метрик")
+    m = ALARMS.search(head)
+    if m:
+        block = m[0].replace(f"Тревоги: {m[1]}<", f"Тревоги: {int(m[1]) + len(new)}<", 1)
+        return head[:m.start()] + "\n".join([block, *new]) + head[m.end():]
+    block = "\n".join([f"🚨 <b>Тревоги: {len(new)}</b>", *new])
+    return head.replace("✅ Тревог нет", block, 1) if "✅ Тревог нет" in head else head + "\n\n" + block
+
+
 def problems(text: str, facts: dict | None, curtail: dict | None) -> list:
     """What in the report contradicts the data or itself."""
     p, f = [], facts or {}
@@ -44,6 +67,13 @@ def problems(text: str, facts: dict | None, curtail: dict | None) -> list:
         p.append(f"агент: вызовов {a[0]}, перечислено {a[1]}")
     if l and l[0] != l[1]:
         p.append(f"лидеров объявлено {l[0]}, перечислено {l[1]}")
+    m = ALARMS.search(text)
+    listed = m[2].count("\n  • ") if m else 0
+    if m and int(m[1]) != listed:
+        p.append(f"тревог объявлено {m[1]}, перечислено {listed}")
+    lost = [i for i, line in check_alarms(text) if not m or line not in m[2]]
+    if lost:
+        p.append("аномалии проверок нет в тревогах: " + ", ".join(lost))
     if repeated_names(text):
         p.append("повтор имён: " + ", ".join(repeated_names(text)))
     if re.search(r"\b(?:nan|None|inf)\b", text):

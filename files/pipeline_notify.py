@@ -1322,6 +1322,11 @@ def _message_parts(
     if review_block:
         parts.append(review_block)
     try:
+        import report_check
+        parts[0] = report_check.add_check_alarms(parts[0], "\n\n".join(parts[1:]))
+    except Exception as e:
+        print(f"[notify] alarms of the checks not added: {e}")
+    try:
         bad = report_problems("\n\n".join(parts), target_date)
     except Exception as e:
         bad = [f"сама проверка не выполнилась ({type(e).__name__})"]

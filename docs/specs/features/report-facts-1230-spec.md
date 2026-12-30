@@ -28,12 +28,14 @@
 | 18 | time to signal from the label store | its deadline is the OPEN of the hour whose high touched +2.5%, up to an hour too early | the first 15m close at +2.5%, at its closing time; 11 of 17 purchases came before it (6 of 16 by the old one) |
 | 19 | mode alarms from the last file of each mode | a mode without trades keeps its old file (`impulse`: 3 days) | files older than 36 h are ignored |
 | 20 | the old metrics row hides behind new facts | | its alarm and its next step stay (`RF_metrics_daily_stale`); facts that cannot be computed raise `RF_facts_unavailable` |
+| 21 | a registered check marked ANOMALY stood only in the block "checks" (ML-GOAL-GATE, 1.75 times the old admission) | the alarms are counted before the checks run | `pipeline_notify` adds every check marked as an anomaly or a failed calculation to the alarms, with its reason, and to their count (added 2026-12-30, operator) |
+| 22 | "in N times better than chance" printed for any ratio | | "worse" below 1 |
 
 ## The pause rule of impulse_speed is left as it is
 It reads `critic_dataset`, where the mode is the one of the first selection, and sees half of the trades. The obvious repair was tested on the maximum period (3 141 trades, 2026-03-11..12-30, pause decided from the 14 days before): days paused by the full journal -0.10% a trade against -0.13% on active days (no separation); by the present source -0.22% against -0.01%. The decision differs on 57 of 295 days. The repair would make the rule worse, so only the report changes. Post hoc, not evidence for the present source either.
 
 ## Self-check
-`files/report_check.py` reads the finished message before it is sent: the verdict against the interval, sums against totals, listed cases against their number, the pause state against the state file, the count of decisions against the next-step block, duplicate names, "unknown" without a reason, empty values. A contradiction puts a warning naming it at the top of the message; the report is still sent. If the facts cannot be computed, the report says so and prints no verdict.
+`files/report_check.py` reads the finished message before it is sent: the verdict against the interval, sums against totals, listed cases against their number, the pause state against the state file, the count of decisions against the next-step block, duplicate names, the number of alarms against the alarms listed, every anomaly of the checks against the alarms, "unknown" without a reason, empty values. A contradiction puts a warning naming it at the top of the message; the report is still sent. If the facts cannot be computed, the report says so and prints no verdict.
 
 ## Tests
 `files/test_report_facts_1230.py`, written before the code.

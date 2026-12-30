@@ -1581,6 +1581,13 @@ def _alarm_text(x: dict) -> str:
         return f"{i}: {x.get('root_cause_hypothesis') or x.get('metric')}"
 
 
+def _lift_text(x: float) -> str:
+    """Precision against chance in words."""
+    if .95 <= x <= 1.05:
+        return "столько же"
+    return f"в {x:.1f} раза лучше" if x > 1 else f"в {1 / x:.1f} раза хуже"
+
+
 def render_telegram(r: dict) -> str:
     """Plain-language daily summary: in a few lines the operator sees if
     the bot is developing, where it loses, what past decisions did, and
@@ -1639,7 +1646,7 @@ def render_telegram(r: dict) -> str:
                       f"(до них {alpha.get('bot_gross_pct', 0):+.1f}%) против {alpha.get('buy_and_hold_pct', 0):+.1f}% у удержания списка, "
                       f"{alpha.get('window', '')}, равные слоты (у бота нет размера позиций)")
         out.append(f"  прибыль портфеля vs buy-and-hold: {_v(alpha, '%')} (цель &gt; 0%){a_note}")
-        lift = (f" ({f['hits']} из {f['entries']} покупок; случайный выбор дал бы {f['base_pct']:.1f}%, то есть в {f['lift']:.1f} раза лучше)"
+        lift = (f" ({f['hits']} из {f['entries']} покупок; случайный выбор дал бы {f['base_pct']:.1f}%, то есть {_lift_text(f['lift'])})"
                 if f.get("available") and f.get("lift") else "")
         out.append(f"  precision входов: {_v(precision, '%')} / 35%{_old(precision)}{lift}; "
                    f"входов обычных правил: {_v(msg, '/д')}{'' if _ordinary_messages_on() else ' (только в журнале, сообщения выключены)'}")
