@@ -298,26 +298,23 @@ def _mean80(v: list, groups: list) -> list:
 
 def readout_trend_signals(r: dict, ctx: dict) -> dict:
     """Finished trial trend signals: net a trade and net minus an equal purchase of all coins (trend-signals-1227-spec.md);
-    every purchase against 100 random coins of the same bars (start-random-twins-1230-spec.md)."""
+    every purchase against the eligible coins of the same bar decides (start-random-twins-1230-spec.md)."""
     ev = [e for e in scan_events(r["window_from"], {"trend_signal_sell"}) if bool(e.get("outside")) == bool(r.get("outside"))]
     k = [e for e in ev if e.get("market") is not None and e["market"] == e["market"]]
     out = {"days": len(ctx["days"]), "sold": len(ev), "_n_trades": len(k), "_verdict": "INCONCLUSIVE"}
     if len(k) >= 2:
         net, gap, week = [e["net"] for e in k], [e["net"] - e["market"] for e in k], [e["buy_ms"] // (7 * 86_400_000) for e in k]
         out.update(net=round(sum(net) / len(net), 3), won=sum(x > 0 for x in net), gap=round(sum(gap) / len(gap), 3), gap80=_mean80(gap, week))
-        out["sees"] = round(1.683 * (out["gap80"][1] - out["gap80"][0]) / 2 / 1.2816, 3)      # smallest true advantage shown with 80% chance
-        try:
-            import config
-            import random_twins
-            import trend_signals as TS
-            buys = [(e["sym"], int(e["ms"]), bool(e.get("outside"))) for e in scan_events(r["window_from"], {"trend_signal_buy"})
-                    if e.get("sym") and e.get("ms") and bool(e.get("outside")) == bool(r.get("outside"))]
-            out["random"] = random_twins.compare(buys, config.load_watchlist(), TS.FOLDER / "bars")
-        except Exception as x:
-            out["random"], out["random_error"] = None, repr(x)[:200]
-        above = (out["random"] or {}).get("above", 0)
-        out["_verdict"] = ("KEEP" if out["gap80"][0] > 0 and out["net"] > 0 and above >= .8 else
-                           "ROLLBACK_SUGGESTED" if out["gap80"][1] < 0 or out["net"] < r["criteria"]["net_floor"] else "INCONCLUSIVE")
+        import config
+        import random_twins
+        import trend_signals as TS
+        buys = [(e["sym"], int(e["ms"]), bool(e.get("outside"))) for e in scan_events(r["window_from"], {"trend_signal_buy"})
+                if bool(e.get("outside")) == bool(r.get("outside"))]
+        t = out["random"] = random_twins.compare(buys, config.load_watchlist(), TS.FOLDER / "bars", min_turnover=config.TREND_OUTSIDE_MIN_TURNOVER)
+        if t is None:
+            raise RuntimeError("finished trades, but no purchase can be compared")      # an ERROR is tried again and uses up no look
+        out["_verdict"] = ("KEEP" if t["p"] >= .8 and out["net"] > 0 else
+                           "ROLLBACK_SUGGESTED" if t["edge80"][1] < 0 or out["net"] < r["criteria"]["net_floor"] else "INCONCLUSIVE")
     return out
 
 
@@ -1350,6 +1347,14 @@ def llm_summary(r: dict, res: dict, status: str) -> str | None:
         return None
 
 
+LOOK_GAP_DAYS = 365          # between two looks of one check
+
+
+def _day_after(day: str, n: int) -> str:
+    from datetime import timedelta
+    return (datetime.strptime(day, "%Y-%m-%d") + timedelta(days=n)).strftime("%Y-%m-%d")
+
+
 def run(today: str | None = None, registry: Path = REGISTRY, out_dir: Path = OUT_DIR,
         use_llm: bool = True) -> list:
     import _compute_early_capture as E
@@ -1366,8 +1371,8 @@ def run(today: str | None = None, registry: Path = REGISTRY, out_dir: Path = OUT
             results.append(prev)
             continue
         looked = prev.get("looked", [])
-        ahead = [d for d in r.get("looks", [r["due"]]) if d not in looked]
-        r = {**r, "due": ahead[0] if ahead else r["due"]}
+        ahead = r.get("looks", [r["due"]])[len(looked):] or [r["due"]]
+        r = {**r, "due": max(ahead[0], _day_after(looked[-1]["date"], LOOK_GAP_DAYS)) if looked else ahead[0]}
         try:
             if r.get("kind") == "delegated":
                 days = [d for d in comparable_days(r["window_from"], today, full)] if r["id"] != "LEADER-POSITIONING" else []
@@ -1379,7 +1384,8 @@ def run(today: str | None = None, registry: Path = REGISTRY, out_dir: Path = OUT
         except Exception as e:
             res, status = {"error": repr(e)[:300]}, "ERROR"
         if status == "INCONCLUSIVE" and len(ahead) > 1:             # an undecided look is not the last one: the check goes on
-            looked, status, r = [*looked, r["due"]], "COLLECTING", {**r, "due": ahead[1]}
+            looked = [*looked, {"date": today, "verdict": status, "result": {k: v for k, v in res.items() if not k.startswith("_")}}]
+            status, r = "COLLECTING", {**r, "due": max(ahead[1], _day_after(today, LOOK_GAP_DAYS))}
         rec = {"id": r["id"], "title": r["title"], "date": today, "due": r["due"], "status": status,
                "min_days": r.get("min_days"), "min_trades": r.get("min_trades"), "n_trades": res.get("_n_trades"), "result": {k: v for k, v in res.items() if not k.startswith("_")},
                "final": status in FINAL_STATUSES, **({"closed": r["closed"]} if r.get("closed") else {}), **({"looked": looked} if looked else {})}
@@ -1423,6 +1429,8 @@ def render_block(results: list, today: str | None = None) -> str | None:
         if late:
             tail += _missing(x)
         line = f"• {x['id']}: {STATUS_RU.get(x['status'], x['status'])} ({tail})"
+        for k in x.get("looked", []):
+            line += f"; взгляд {k['date']}: {STATUS_RU.get(k['verdict'], k['verdict'])}, проверка продолжается"
         if x["status"] == "ANOMALY":
             line += ": " + ("; ".join(res.get("anomalies", [])[:3]) or "причина в файле проверки")
         if x["status"] == "CLOSED":

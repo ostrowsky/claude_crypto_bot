@@ -1637,8 +1637,8 @@ the acting goal model is judged (AUC 0.755 [0.61, 0.87] on 10 days, 23 of 25 ear
 
 ### The live check of START against random coins (2026-12-30)
 
-`files/random_twins.py`, called by the readouts TREND-SIGNALS and TREND-SIGNALS-ALL: every purchase, also those still held, against 100 draws of random coins of the same bar and group with exit B. Fixed before the first purchase.
-KEEP now also needs START above 80 of 100 draws. `sees` = the smallest true advantage the check would show; June 2027 decides in only ~46% of cases, so an undecided look does not close the check: second and last look 2029-06 (`looks` in the registry).
+`files/random_twins.py`, called by the readouts TREND-SIGNALS and TREND-SIGNALS-ALL. Every purchase, also those still held, minus the mean of all eligible coins of the same bar and group with exit B (`edge`). Fixed before the first purchase, corrected the same day after an independent review.
+KEEP: above zero in at least 80% of draws of weeks and mean net > 0. The gap over the core basket and the 100 random draws are description. Chance to show the advantage of 2024-26: core coins 52% after 6 months, 88% after 30; other coins 30% and 43%. An undecided look does not close the check: second and last look 2029-06 (`looks`), its numbers stay in the result file. A failed calculation is an ERROR and uses up no look.
 Measurement only, no signal changes. Spec: `docs/specs/features/start-random-twins-1230-spec.md`.
 
 ### Morning report: one source of facts, no conclusion without an interval, self-check (2026-12-30)

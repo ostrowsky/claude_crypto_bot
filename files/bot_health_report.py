@@ -1380,7 +1380,8 @@ def _registered_checks() -> dict[str, dict]:
     """Pre-registered checks of live changes by id (readout_registry.json)."""
     try:
         import readouts as RO
-        return {r["id"]: r for r in RO.load_registry() if not r.get("closed")}
+        due = {x["id"]: x["due"] for x in RO.load_latest() if x.get("looked")}         # an undecided look moved the date
+        return {r["id"]: {**r, "due": due.get(r["id"], r["due"])} for r in RO.load_registry() if not r.get("closed")}
     except Exception:
         return {}
 

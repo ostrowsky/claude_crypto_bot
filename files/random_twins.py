@@ -4,13 +4,14 @@ Reads the closed 4h candles of .runtime/trend/bars; decides nothing, sends nothi
 """
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import numpy as np
 
 import trend_core as C
 
-DRAWS, SEED, BEFORE, YOUNG, MIN_TURNOVER = 100, 1230, 2600, 100 * C.BPD, 1_000_000.0
+DRAWS, SEED, BEFORE, YOUNG, MIN_TURNOVER, WEEK = 100, 1230, 2600, 100 * C.BPD, 1_000_000.0, 7 * 86_400_000
 
 
 class Table:
@@ -20,7 +21,7 @@ class Table:
         self.core, self.turn, self.s, self._r, self._pool = set(core), min_turnover, {}, {}, {}
         last = 0
         for f in sorted(Path(folder).glob("*USDT.npz")):
-            with np.load(f) as z:
+            with np.load(io.BytesIO(f.read_bytes())) as z:         # not held open: the live step replaces these files
                 b = {k: z[k] for k in ("t", "o", "h", "l", "c", "q")}
             k = b["t"] >= first_ms - BEFORE * C.BAR_MS
             if not k.any():
@@ -75,11 +76,20 @@ class Table:
         return self._r[coin, ms]
 
 
-def compare(buys: list, core, folder: Path, draws: int = DRAWS, seed: int = SEED):
+def weekly(v, weeks, seed: int = SEED, n: int = 4000) -> dict:
+    """Mean over draws of whole weeks: its 80% interval, share above zero, and the true advantage shown with 80% chance at the 80% level."""
+    v, (_, w) = np.asarray(v, float), np.unique(weeks, return_inverse=True)
+    total, count = np.bincount(w, v), np.bincount(w)
+    k = np.random.default_rng(seed).integers(0, len(total), (n, len(total)))
+    m = total[k].sum(1) / count[k].sum(1)
+    return {"edge80": [round(float(x), 3) for x in np.quantile(m, (.1, .9))], "p": round(float((m > 0).mean()), 3), "sees": round(1.683 * float(m.std()), 3)}
+
+
+def compare(buys: list, core, folder: Path, draws: int = DRAWS, seed: int = SEED, min_turnover: float = MIN_TURNOVER):
     """buys = [(coin, ms of the purchase bar, outside)]. None if nothing can be compared yet."""
     if not buys:
         return None
-    z = Table(core, folder, min(b[1] for b in buys))
+    z = Table(core, folder, min(b[1] for b in buys), min_turnover)
     own = [(b, z.result(b[0], b[1])) for b in buys]
     own = [(b, r) for b, r in own if r is not None]
     if not own:
@@ -87,16 +97,15 @@ def compare(buys: list, core, folder: Path, draws: int = DRAWS, seed: int = SEED
     groups: dict = {}
     for b, _ in own:
         groups[b[1], bool(b[2])] = groups.get((b[1], bool(b[2])), 0) + 1
-    rng, total, count = np.random.default_rng(seed), np.zeros(draws), np.zeros(draws)
+    rng, total, count, all_ = np.random.default_rng(seed), np.zeros(draws), np.zeros(draws), {}
     for (ms, out), n in sorted(groups.items()):
         v = np.array([r[0] for r in (z.result(c, ms) for c in z.pool(ms, out)) if r is not None])
-        if not len(v):
-            continue
+        all_[ms, out] = v.mean()                                    # never empty: the purchase itself was eligible or fell below the turnover
         for d in range(draws):
             q = rng.choice(v, min(n, len(v)), replace=False)
             total[d] += q.sum()
             count[d] += len(q)
-    if not count.all():
-        return None
+    edge = [r[0] - all_[b[1], bool(b[2])] for b, r in own]
     mean, w = float(np.mean([r[0] for _, r in own])), total / count
-    return {"n": len(own), "held": sum(r[1] for _, r in own), "own": round(mean, 3), "mean": round(float(w.mean()), 3), "above": round(float((w < mean).mean()), 3)}
+    return {"n": len(own), "not_counted": len(buys) - len(own), "edge": round(float(np.mean(edge)), 3), **weekly(edge, [b[1] // WEEK for b, _ in own]),
+            "held": sum(r[1] for _, r in own), "own": round(mean, 3), "mean": round(float(w.mean()), 3), "above": round(float((w < mean).mean()), 3)}

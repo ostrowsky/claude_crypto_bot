@@ -407,8 +407,8 @@
     "against_same_bar": "-0.17 [-0.89, +0.63] (2026), +0.86 [-0.08, 1.84] (2024-25)"
    },
    "criteria": {
-    "keep": "lower 80% bound of net minus all coins > 0, mean net > 0 and above at least 80 of 100 random draws (start-random-twins-1230-spec.md)",
-    "rollback": "upper 80% bound < 0, or mean net below net_floor",
+    "keep": "purchase minus the eligible coins of the same bar and group, exit B: above zero in at least 80% of draws of weeks, and mean net > 0 (start-random-twins-1230-spec.md)",
+    "rollback": "upper bound of its 80% interval < 0, or mean net below net_floor",
     "net_floor": -1.5,
     "otherwise": "inconclusive"
    },
@@ -436,11 +436,11 @@
     "signals_a_day": "about 1.7"
    },
    "criteria": {
-    "keep": "lower 80% bound of net minus all coins > 0, mean net > 0 and above at least 80 of 100 random draws (start-random-twins-1230-spec.md)",
-    "rollback": "upper 80% bound < 0, or mean net below net_floor",
+    "keep": "purchase minus the eligible coins of the same bar and group, exit B: above zero in at least 80% of draws of weeks, and mean net > 0 (start-random-twins-1230-spec.md)",
+    "rollback": "upper bound of its 80% interval < 0, or mean net below net_floor",
     "net_floor": -1.5,
     "otherwise": "inconclusive",
-    "note": "the benchmark is an equal purchase of the 93 core coins"
+    "note": "the gap over the 93 core coins is description only"
    },
    "rollback": "TREND_ALL_COINS_ENABLED = False",
    "outside": true

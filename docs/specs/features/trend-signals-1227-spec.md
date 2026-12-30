@@ -48,7 +48,7 @@ The outcome of an arm is known for every bar whether or not its message was sent
 - More frequent training is not proven to help: START got worse, MONEY better.
 
 ## 5. Readouts, fixed now
-- `TREND-SIGNALS`, due 2027-06-27, at least 150 days and 40 sales. KEEP: lower 80% bound of net minus all coins > 0 and mean net > 0. ROLLBACK_SUGGESTED: upper bound < 0 or mean net < -1.5%. Otherwise inconclusive. At 0.35 signals a day only a large advantage can be shown by then.
+- `TREND-SIGNALS`, due 2027-06-27, at least 150 days and 40 sales. KEEP: lower 80% bound of net minus all coins > 0 and mean net > 0. ROLLBACK_SUGGESTED: upper bound < 0 or mean net < -1.5%. Otherwise inconclusive. At 0.35 signals a day only a large advantage can be shown by then. **Replaced 2026-12-30, before the first purchase, by the criteria of `start-random-twins-1230-spec.md`** (same for TREND-SIGNALS-ALL).
 - `IMPULSE-15M-OFF`, due 2027-03-27, at least 60 days and 60 candidates: 24 h return minus all coins; the switch stays off while the upper 80% bound is below zero; ROLLBACK_SUGGESTED if the lower one is above.
 Rollback: the two flags back + restart.
 

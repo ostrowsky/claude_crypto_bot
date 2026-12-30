@@ -68,6 +68,48 @@ class Twins(unittest.TestCase):
         self.assertGreater(np.mean(v), .2)
         self.assertLess(np.mean(v), .8)
 
+    def test_edge_by_hand(self):
+        ms = [self.ms, self.ms + 60 * BAR]
+        x, z = self.run_([("UPUSDT", ms[0], False), ("X3USDT", ms[0], True), ("C4USDT", ms[1], False)]), W.Table(self.core, self.d, self.ms)
+        d = [z.result(c, m)[0] - np.mean([z.result(k, m)[0] for k in z.pool(m, o)]) for c, m, o in (("UPUSDT", ms[0], False), ("X3USDT", ms[0], True), ("C4USDT", ms[1], False))]
+        self.assertAlmostEqual(x["edge"], np.mean(d), 2)
+        self.assertEqual((x["n"], x["not_counted"]), (3, 0))
+        self.assertLessEqual(x["edge80"][0], x["edge80"][1])
+
+    def test_level_and_what_it_sees(self):
+        g, hit = np.random.default_rng(3), {0.: 0, 1.: 0}
+        for _ in range(400):
+            v = g.normal(0, 1, 60)
+            see = W.weekly(v, np.arange(60))["sees"]
+            for k in hit:
+                hit[k] += W.weekly(v + k * see, np.arange(60))["p"] >= .8
+        self.assertAlmostEqual(hit[0.] / 400, .2, delta=.06)
+        self.assertAlmostEqual(hit[1.] / 400, .8, delta=.06)
+
+    def test_waves_widen_the_interval(self):
+        g = np.random.default_rng(4)
+        v = np.repeat(g.normal(0, 1, 30), 10)
+        a, b = W.weekly(v, np.arange(300)), W.weekly(v, np.repeat(np.arange(30), 10))
+        self.assertGreater(b["sees"], 2 * a["sees"])
+
+    def test_same_sale_as_the_live_rule(self):
+        import trend_signals as TS
+        z = W.Table(self.core, self.d, self.ms)
+        for s in self.core[:12] + ["X1USDT", "DOWNUSDT"]:
+            with np.load(self.d / f"{s}.npz") as q:
+                b = {k: q[k] for k in q.files}
+            g = z.s[s]
+            e = z._at(s, self.ms)
+            r, live = W.C.exit_b(g, e), TS.sale(b, None, self.ms, float(g["o"][e]))
+            self.assertEqual(int(g["t"][r["x"]]) if r["x"] >= 0 else None, live["ms"] if live else None)
+
+    def test_a_lost_purchase_is_counted(self):
+        b = coin(3)
+        k = np.r_[np.arange(920), np.arange(960, N)]                # a gap of 40 bars after the purchase
+        self.put("C3USDT", {q: v[k] for q, v in b.items()})
+        x = self.run_([("C3USDT", self.ms, False), ("UPUSDT", self.ms, False)])
+        self.assertEqual((x["n"], x["not_counted"]), (1, 1))
+
     def test_groups(self):
         z = W.Table(self.core, self.d, self.ms)
         self.assertEqual(set(z.pool(self.ms, False)), set(self.core))
@@ -87,43 +129,83 @@ class Twins(unittest.TestCase):
         self.assertIsNone(self.run_([("UPUSDT", T0 + N * BAR, False)]))        # its first bar is not closed yet
 
 
+def twins(**k):
+    return {"n": 50, "not_counted": 0, "held": 3, "own": 1., "edge": .6, "edge80": [.1, 1.1], "p": .85, "sees": .8, "mean": .4, "above": .85, **k}
+
+
 class Readout(unittest.TestCase):
-    r = {"window_from": "2026-12-27", "criteria": {"net_floor": -1.5}}
+    r = {"id": "Z", "title": "z", "kind": "computed", "fn": "readout_trend_signals", "window_from": "2026-12-27", "criteria": {"net_floor": -1.5},
+         "due": "2027-06-27", "looks": ["2027-06-27", "2029-06-27"], "min_days": 0, "min_trades": 1}
 
-    def verdict(self, twins, net=2.):
-        ev = [{"sym": "AUSDT", "ms": 1, "net": net + i % 3, "market": .5, "buy_ms": i * 7 * 86_400_000} for i in range(50)]
-        k = {"side_effect": twins} if isinstance(twins, Exception) else {"return_value": twins}
-        with mock.patch.object(R, "scan_events", return_value=ev), mock.patch.object(W, "compare", **k):
-            return R.readout_trend_signals(self.r, {"days": []})
+    def res(self, tw, net=2., market=.5, r=None, compare=None):
+        ev = [{"sym": "AUSDT", "ms": 1, "net": net + i % 3, "market": market, "buy_ms": i * 7 * 86_400_000} for i in range(50)]
+        ev += [{**ev[0], "sym": "BUSDT", "outside": True}]
+        k = compare or ({"side_effect": tw} if isinstance(tw, Exception) else {"return_value": tw})
+        with mock.patch.object(R, "scan_events", return_value=ev), mock.patch.object(W, "compare", **k) as c:
+            out = R.readout_trend_signals(r or self.r, {"days": []})
+        self.buys = c.call_args[0][0]
+        return out
 
-    def test_keep_needs_the_draws(self):
-        t = {"n": 50, "held": 3, "own": 1., "mean": .4, "above": .85}
-        x = self.verdict(t)
-        self.assertEqual((x["_verdict"], x["random"]), ("KEEP", t))
-        self.assertGreater(x["sees"], 0)
-        self.assertEqual(self.verdict({**t, "above": .79})["_verdict"], "INCONCLUSIVE")
-        self.assertEqual(self.verdict(None)["_verdict"], "INCONCLUSIVE")
-        y = self.verdict(ValueError("no candles"))
-        self.assertEqual(y["_verdict"], "INCONCLUSIVE")
-        self.assertIn("no candles", y["random_error"])
-        self.assertEqual(self.verdict(None, net=-4.)["_verdict"], "ROLLBACK_SUGGESTED")
+    def test_edge_decides(self):
+        x = self.res(twins())
+        self.assertEqual((x["_verdict"], x["random"], x["sold"]), ("KEEP", twins(), 50))
+        self.assertEqual({b[0] for b in self.buys}, {"AUSDT"})
+        self.assertEqual(self.res(twins(), market=9.)["_verdict"], "KEEP")                      # behind the core basket, ahead of its own group
+        self.assertEqual(self.res(twins(p=.79))["_verdict"], "INCONCLUSIVE")
+        self.assertEqual(self.res(twins(), net=-1.2)["_verdict"], "INCONCLUSIVE")               # mean net -0.2
+        self.assertEqual(self.res(twins(edge80=[-1., -.1], p=.02))["_verdict"], "ROLLBACK_SUGGESTED")
+        self.assertEqual(self.res(twins(), net=-4.)["_verdict"], "ROLLBACK_SUGGESTED")
+        with self.assertRaises(RuntimeError):
+            self.res(None)
+        with self.assertRaises(PermissionError):
+            self.res(PermissionError("busy"))
+
+    def runs(self, answers, days):
+        """Runs of consecutive days in one folder; an answer is a verdict or an exception."""
+        import json
+        out, it = [], iter(answers)
+
+        def fn(*_):
+            a = next(it)
+            if isinstance(a, Exception):
+                raise a
+            return {"days": 9, "_n_trades": 50, "net": .3, "_verdict": a}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(R, "load_registry", return_value=[self.r]), mock.patch.object(R, "comparable_days", return_value=[]), \
+                mock.patch("_compute_early_capture.load_uptime", return_value=(None, None, None)), mock.patch.dict(R.FNS, {"readout_trend_signals": fn}):
+            for day in days:
+                x = R.run(day, Path(d) / "r.json", Path(d) / "out", use_llm=False)[0]
+                out.append((json.loads(json.dumps(x)), R.render_block([x], day) or ""))
+        return out
 
     def test_an_undecided_look_goes_on(self):
-        import json
-        with tempfile.TemporaryDirectory() as d:
-            q = Path(d) / "reg.json"
-            r = {**self.r, "id": "Z", "title": "z", "kind": "computed", "fn": "readout_trend_signals", "due": "2027-06-27", "looks": ["2027-06-27", "2029-06-27"], "min_days": 0, "min_trades": 1}
-            q.write_text(json.dumps({"readouts": [r]}), encoding="utf-8")
-            res = {"days": 9, "_n_trades": 50, "_verdict": "INCONCLUSIVE"}
-            with mock.patch.object(R, "load_registry", return_value=[r]), mock.patch.object(R, "comparable_days", return_value=[]), \
-                    mock.patch("_compute_early_capture.load_uptime", return_value=(None, None, None)), mock.patch.dict(R.FNS, {"readout_trend_signals": lambda *_: dict(res)}):
-                go = lambda day: R.run(day, q, Path(d) / "out", use_llm=False)[0]       # noqa: E731
-                self.assertEqual((go("2027-06-26")["status"], go("2027-06-26")["due"]), ("COLLECTING", "2027-06-27"))
-                x = go("2027-06-28")
-                self.assertEqual((x["status"], x["due"], x["final"]), ("COLLECTING", "2029-06-27", False))
-                self.assertEqual(go("2027-06-29")["due"], "2029-06-27")
-                x = go("2029-06-27")
-                self.assertEqual((x["status"], x["final"]), ("INCONCLUSIVE", True))
+        I = "INCONCLUSIVE"
+        x = self.runs([I] * 4, ["2027-06-26", "2027-06-28", "2027-06-29", "2029-06-27"])
+        self.assertEqual([(a["status"], a["due"], a["final"]) for a, _ in x],
+                         [("COLLECTING", "2027-06-27", False), ("COLLECTING", "2029-06-27", False), ("COLLECTING", "2029-06-27", False), (I, "2029-06-27", True)])
+        k = x[2][0]["looked"]
+        self.assertEqual((len(k), k[0]["date"], k[0]["verdict"], k[0]["result"]["net"]), (1, "2027-06-28", I, .3))
+        self.assertNotIn("взгляд", x[0][1])
+        self.assertIn("взгляд 2027-06-28: не доказано", x[1][1])
+        self.assertIn("взгляд 2027-06-28: не доказано", x[2][1])
+
+    def test_an_error_uses_up_no_look(self):
+        x = self.runs([PermissionError("busy"), "KEEP"], ["2027-06-27", "2027-06-28"])
+        self.assertEqual([a["status"] for a, _ in x], ["ERROR", "KEEP"])
+
+    def test_second_look_a_year_later(self):
+        x = self.runs(["INCONCLUSIVE", "KEEP", "KEEP"], ["2029-01-10", "2029-06-28", "2030-01-10"])
+        self.assertEqual([(a["status"], a["due"]) for a, _ in x], [("COLLECTING", "2030-01-10"), ("COLLECTING", "2030-01-10"), ("KEEP", "2030-01-10")])
+
+    def test_report_names_the_next_look(self):
+        import bot_health_report as H
+        with mock.patch.object(R, "load_registry", return_value=[self.r]), mock.patch.object(R, "load_latest", return_value=[{"id": "Z", "due": "2029-06-27", "looked": [{}]}]):
+            self.assertEqual(H._registered_checks()["Z"]["due"], "2029-06-27")
+
+    def test_registry(self):
+        reg = {r["id"]: r for r in R.load_registry()}
+        for i in ("TREND-SIGNALS", "TREND-SIGNALS-ALL"):
+            self.assertEqual((len(reg[i]["looks"]), reg[i]["looks"][0]), (2, reg[i]["due"]))
+            self.assertIn("80%", reg[i]["criteria"]["keep"])
 
 
 if __name__ == "__main__":
