@@ -165,13 +165,7 @@ class StaleGuardTests(unittest.TestCase):
         self.assertIn("restore_metrics_daily", ids)
         self.assertNotIn("restore_eod_ground_truth", ids)
 
-    def test_stale_progress_verdict_says_so(self):
-        emoji, head, trend = H._progress_verdict(ground_truth_verified=True,
-                                                 stale_as_of="2026-10-11")
-        self.assertIn("УСТАРЕЛ", head)
-        self.assertIn("2026-10-11", trend)
-
-    def test_telegram_names_the_date_of_a_stale_value(self):
+    def test_telegram_never_passes_a_stale_value_off_as_the_result(self):
         md = _collect([{"ts": "2026-10-11T07:00:04+00:00",
                         "_compute_early_capture.py": _ns()}], NOW)
         report = {
@@ -185,8 +179,8 @@ class StaleGuardTests(unittest.TestCase):
         with mock.patch.object(H, "_action_needed_count", return_value=0), \
              mock.patch.object(H, "_past_decisions_resume", return_value=[]):
             text = H.render_telegram(report)
-        self.assertIn("2026-10-11", text)
-        self.assertIn("устарел", text.lower())
+        self.assertIn("НЕ ПОСЧИТАНО", text)      # 2026-12-30: the main block comes from report_facts only
+        self.assertNotIn("из 100", text)
 
 
 if __name__ == "__main__":

@@ -268,6 +268,18 @@ def paired(diffs: list, rnd: random.Random):
             "lo95": round(bs[int(0.025 * BOOT)], 3), "hi95": round(bs[int(0.975 * BOOT) - 1], 3)}
 
 
+def month_agreement(months: dict) -> float:
+    """Share of months that gained. A month without any change does not agree with a gain (2026-12-30: 5 -> 8 was
+    accepted with 4 gaining months of 10, because two zero months counted for it)."""
+    v = [x["mean"] for x in months.values() if x["n"] >= MONTH_MIN]
+    return sum(x > 0 for x in v) / len(v) if v else 0.0
+
+
+def still_accepted(res: dict) -> bool:
+    """An accept written before that correction is read by the corrected rule."""
+    return res.get("validator") != "exit_validator" or not res.get("rocket_months") or month_agreement(res["rocket_months"]) >= MONTH_AGREE
+
+
 def decide(all_d: dict, rocket_d: dict, agree: float, changed: int) -> str:
     if changed == 0:
         return "reject"
@@ -369,7 +381,7 @@ def validate(hyp: dict, since: str = SINCE_DEFAULT, cfg_module=None, grid=None, 
             bym[t["day"][:7]].append(y - x)
     months = {m: {"mean": round(sum(v) / len(v), 3), "n": len(v)} for m, v in sorted(bym.items())}
     scored = [m for m, x in months.items() if x["n"] >= MONTH_MIN]
-    agree = (sum(1 for m in scored if months[m]["mean"] >= 0) / len(scored)) if scored else 0.0
+    agree = month_agreement(months)
     rk_now = [x for t, x, _ in rows if (t["day"], t["sym"]) in rockets]
     rk_new = [y for t, _, y in rows if (t["day"], t["sym"]) in rockets]
     report = {**base, "from": cur_v, "to": new_v, **detail,

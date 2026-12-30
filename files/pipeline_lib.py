@@ -221,6 +221,11 @@ def inactive_key(key) -> bool:
     return str(key or "").startswith("ML_GENERAL_HARD_BLOCK_") and bool(live_config_value("ML_GOAL_GATE_ENABLED"))
 
 
+def _still_accepted(res: dict) -> bool:
+    import exit_validator
+    return exit_validator.still_accepted(res)
+
+
 def awaiting_decision() -> list[dict]:
     """Proposals L3 accepted and nobody has decided yet, newest per (key, direction).
 
@@ -239,8 +244,8 @@ def awaiting_decision() -> list[dict]:
     for p in sorted(HYPOTHESES.glob("h-*.json")):
         h = read_json(p) or {}
         key, diff = h.get("config_key"), h.get("diff") or {}
-        verdict = ((h.get("validation_report") or {}).get("result") or {}).get("verdict")
-        if h.get("status") != "validated" or verdict != "accept" or key in locked or inactive_key(key) \
+        res = (h.get("validation_report") or {}).get("result") or {}
+        if h.get("status") != "validated" or res.get("verdict") != "accept" or not _still_accepted(res) or key in locked or inactive_key(key) \
                 or h.get("hypothesis_id") in decided:
             continue
         if str((h.get("validation_report") or {}).get("generated_at") or "") < oldest:

@@ -1631,6 +1631,12 @@ Readout TREND-SIGNALS-ALL due 2027-06-28. Rollback: flag False, no restart. Spec
 Profit is net of 0.2% a round trip (30 days: ordinary rules -23.9% against -15.7% for holding the list; gross was printed before), a block about trend signals, the gate that decided is named (`ml_goal_gate`), anomalies carry a reason,
 the acting goal model is judged (AUC 0.755 [0.61, 0.87] on 10 days, 23 of 25 early candidates admitted), refuted steps and proposals on the replaced ML filter are gone, ML-ADMISSION-MATCH closed. Spec: `docs/specs/features/report-truth-1228-spec.md`.
 
+### Morning report: one source of facts, no conclusion without an interval, self-check (2026-12-30)
+
+`files/report_facts.py` counts the main block once, on the last 14 completed days (journal, label store, 15m candles). A verdict needs two disjoint windows and a 95% interval that leaves zero out: now 12.4 against 11.3, +1.2 [-7.6, +10.3], "not proven" (printed as "developing" before).
+Share of the leaders' move to the peak 17%, losses included (26% before); score from the start of the move 2.2 of 100. The crossing of +2.5% is the first 15m close; the label store's deadline is the OPEN of the hour, up to an hour too early.
+`report_check.py` reads the finished message; a contradiction is named at its top. A zero month no longer agrees with a gain in `exit_validator`. The pause source of impulse_speed is NOT changed: reading the whole journal makes the rule worse on 3 141 trades. Spec: `docs/specs/features/report-facts-1230-spec.md`.
+
 ### Ordinary purchase and sale messages off (2026-12-27, operator)
 
 `ORDINARY_TRADE_MESSAGES_ENABLED = False` (`files/trade_messages.py`): messages of `_poll_coin` are not sent. Entries, exits, events and learning are unchanged,

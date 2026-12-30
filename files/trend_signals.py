@@ -551,7 +551,8 @@ def report_block(now=None) -> str:
     new = [e for r in rows for e in r["new"]]
     buy, sell = [e["coin"] for e in new if e["kind"] == "buy"], [f"{e['coin']} {e['net']:+.1f}%" for e in new if e["kind"] == "sell"]
     y = st.get("year") or {}
-    return (f"{head}\nЗа сутки расчётов {len({r['bar'] for r in rows})} из 6, монет {rows[-1]['coins']}{', с оценкой ' + str(rows[-1]['scored']) if 'scored' in rows[-1] else ''}. Покупки: {', '.join(buy) or 'нет, порог никто не прошёл'}. "
+    passed = any(r.get("best") and r["best"][0][1] >= r["floor"] for r in rows)
+    return (f"{head}\nЗа сутки расчётов {len({r['bar'] for r in rows})} из 6, монет {rows[-1]['coins']}{', с оценкой ' + str(rows[-1]['scored']) if 'scored' in rows[-1] else ''}. Покупки: {', '.join(buy) or ('нет' if passed else 'нет, порог никто не прошёл')}. "
             f"Продажи: {', '.join(sell) or 'нет'}. Открыто: {', '.join(sorted(st.get('open', {}))) or 'ничего'}."
             + (f"\nНа истории последнего года: {y['n']} сделок, {y['net']:+.1f}% после комиссий, {y['gap']:+.1f} п. к среднему по основным монетам." if y.get("n") else ""))
 

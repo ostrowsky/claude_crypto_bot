@@ -1364,7 +1364,7 @@ def run(today: str | None = None, registry: Path = REGISTRY, out_dir: Path = OUT
         except Exception as e:
             res, status = {"error": repr(e)[:300]}, "ERROR"
         rec = {"id": r["id"], "title": r["title"], "date": today, "due": r["due"], "status": status,
-               "min_days": r.get("min_days"), "result": {k: v for k, v in res.items() if not k.startswith("_")},
+               "min_days": r.get("min_days"), "min_trades": r.get("min_trades"), "n_trades": res.get("_n_trades"), "result": {k: v for k, v in res.items() if not k.startswith("_")},
                "final": status in FINAL_STATUSES, **({"closed": r["closed"]} if r.get("closed") else {})}
         if rec["final"] and status != "CLOSED" and use_llm and r.get("kind") != "delegated":
             rec["summary_ru"] = llm_summary(r, res, status)
@@ -1382,6 +1382,16 @@ STATUS_RU = {"COLLECTING": "идёт сбор", "TOO_EARLY": "рано суди�
              "SUPPORTED": "гипотеза подтверждена", "REFUTED": "гипотеза опровергнута", "CLOSED": "закрыта"}
 
 
+def _missing(x: dict) -> str:
+    """What an overdue check still lacks."""
+    if x.get("min_trades") and x.get("n_trades") is not None and x["n_trades"] < x["min_trades"]:
+        return f", нужных случаев {x['n_trades']} из {x['min_trades']}"
+    a, d = ((x.get("result") or {}).get(k) or {} for k in ("A", "D"))
+    if x["id"] == "LEADER-POSITIONING-OI" and "pos_pop" in a and "n_rule" in d:
+        return f", продолжений роста {a['pos_pop']} из 30, входов по правилу {d['n_rule']} из 60"
+    return ", данных не хватает"
+
+
 def render_block(results: list, today: str | None = None) -> str | None:
     """One line per open readout; final verdicts appear on the day they are reached."""
     today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -1391,7 +1401,10 @@ def render_block(results: list, today: str | None = None) -> str | None:
             continue
         res = x.get("result") or {}
         days = res.get("days")
-        tail = f"{days}/{x.get('min_days')} дн., срок {x['due']}" if days is not None else f"срок {x['due']}"
+        late = x["status"] == "TOO_EARLY" and x["due"] <= today
+        tail = (f"{days}/{x.get('min_days')} дн., " if days is not None else "") + (f"срок прошёл {x['due']}" if late else f"срок {x['due']}")
+        if late:
+            tail += _missing(x)
         line = f"• {x['id']}: {STATUS_RU.get(x['status'], x['status'])} ({tail})"
         if x["status"] == "ANOMALY":
             line += ": " + ("; ".join(res.get("anomalies", [])[:3]) or "причина в файле проверки")

@@ -1,4 +1,10 @@
 """Matched-admission ML promotion (ml-admission-match-1009-spec.md)."""
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import json
 import random
 import tempfile

@@ -1,4 +1,10 @@
 """exit_validator.py -- L3 for exit / leader-mode keys (agent-tasks-0929-spec.md, task 3)."""
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import types
 import unittest
 from datetime import datetime, timedelta, timezone

@@ -3,6 +3,12 @@
 2026-10-01: the report grew past the limit, the old truncation cut through an
 HTML tag and Telegram rejected the whole message (HTTP 400) -- no report that day.
 """
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import re
 import unittest
 from datetime import date

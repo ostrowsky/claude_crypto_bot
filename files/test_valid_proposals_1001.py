@@ -1,5 +1,11 @@
 """Report steps of 2026-10-01 researched on the maximum period (valid-proposals-1001-spec.md):
 gate locks re-judged by the goal, and alert-budget ranking."""
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import json
 import os
 import tempfile

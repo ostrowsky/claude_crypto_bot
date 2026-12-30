@@ -150,7 +150,8 @@ def buy_and_hold_pct(days: list[str], *, watchlist: set[str],
 def compute(days_window: int = 30, *, slots: int = 10) -> dict[str, Any]:
     since = (datetime.now(timezone.utc) - timedelta(days=days_window)
              ).strftime("%Y-%m-%d")
-    trades = load_closed_trades(since)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    trades = [t for t in load_closed_trades(since) if t["day"] < today]    # the basket is known to yesterday's close
     if not trades:
         return {"available": False, "reason": f"no closed trades since {since}"}
 

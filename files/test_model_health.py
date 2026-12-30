@@ -1,5 +1,11 @@
 """model_health.py -- input drift by PSI, quality vs the model's own target, run manifests
 (model-health-1005-spec.md)."""
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import json
 import random
 import tempfile

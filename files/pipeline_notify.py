@@ -983,41 +983,10 @@ def build_progress_block() -> str | None:
     generator has gone quiet.
     """
     md = _latest_metrics_row()
-    ns = md.get("_compute_early_capture.py") or {}
-    fn = md.get("_backtest_top20_coverage_funnel.py") or {}
-    if not ns and not fn:
+    if not md:
         return None
 
     out = ["🎯 <b>ЧТО ДАЛЬШЕ</b>"]
-
-    ec = ns.get("early_capture")
-    if isinstance(ec, (int, float)):
-        per100 = ec * 100
-        pct_of_goal = min(100.0, per100 / 25.0 * 100)
-        out.append(f"📊 <b>Путь к цели:</b> {per100:.0f} из 100 при цели 25 — "
-                   f"пройдено ~{pct_of_goal:.0f}%.")
-
-    cov = ns.get("decomp_coverage")
-    cap = ns.get("decomp_capture_mean")
-    lead = ns.get("decomp_time_lead_mean")
-    weakest = None
-    if all(isinstance(v, (int, float)) for v in (cov, cap, lead)):
-        weakest = min((cov, "coverage"), (cap, "capture"), (lead, "lead"))[1]
-        if weakest == "capture":
-            out.append(f"🔍 <b>Главная потеря:</b> из пойманных берём лишь "
-                       f"1/{max(2, round(1/cap))} их роста — выходим слишком рано.")
-        elif weakest == "coverage":
-            out.append(f"🔍 <b>Главная потеря:</b> доходим только до "
-                       f"{cov*10:.0f} ракет из 10 — остальные проходят мимо.")
-        else:
-            out.append(f"🔍 <b>Главная потеря:</b> заходим поздно — в среднем "
-                       f"успеваем застать {lead*100:.0f}% движения.")
-
-    n = fn.get("n_top20_winners")
-    if isinstance(n, int) and n:
-        out.append(f"<i>Разбор {n} ракет: вошли {fn.get('entered', 0)} · "
-                   f"зарезали фильтры {fn.get('blocked_only', 0)} · "
-                   f"не увидели {fn.get('no_event', 0)}.</i>")
 
     # Today's red flags are the real "next step" when the queue is empty: they
     # carry concrete evidence (a named coin and the gate that blocked it), and
@@ -1114,15 +1083,13 @@ def build_next_step_block(top_n: int = 5) -> str | None:
 
     cmd = f"▶️ <code>pyembed\\python.exe files\\pipeline_approve.py --hypothesis {hid}</code>"
     out = ["🎯 <b>ЧТО ДАЛЬШЕ</b>"]
-    if rank <= 1:  # actionable (✅ or ⚠️)
+    if hid in {x.get("hypothesis_id") for x in PL.awaiting_decision()}:  # only a passed criterion gets a command
         out.append(f"{emoji} <b>{head_plain}</b>: {title}")
         out.append(f"<i>Почему: {plain}</i>")
         out.append(cmd)
     else:  # nothing data-backed to approve
         out.append(f"⏸ Пока одобрять нечего — идей на проверке: "
                    f"{len(cands)}. Вслепую не применять.")
-        out.append(f"<i>Лучшая: {title} — {plain}</i>")
-        out.append(cmd)
 
     others = sum(x.get("hypothesis_id") != hid for x in PL.awaiting_decision())   # only passed criteria wait for the operator
     if others > 0:
@@ -1312,6 +1279,13 @@ def split_for_telegram(parts: list, limit: int = None) -> list:
     return out
 
 
+def report_problems(text: str, target_date: date) -> list:
+    """Contradictions of the finished message (report_check.py)."""
+    import report_check
+    r = PL.read_json(PL.HEALTH / f"health-{target_date.isoformat()}.json") or {}
+    return report_check.problems(text, r.get("facts"), r.get("mode_curtail"))
+
+
 def _message_parts(
     target_date: date,
     *,
@@ -1347,6 +1321,12 @@ def _message_parts(
         parts.append(rollback_block)
     if review_block:
         parts.append(review_block)
+    try:
+        bad = report_problems("\n\n".join(parts), target_date)
+    except Exception as e:
+        bad = [f"сама проверка не выполнилась ({type(e).__name__})"]
+    if bad:
+        parts[0] = "⚠️ <b>Самопроверка отчёта нашла ошибки, этим строкам не верить:</b> " + "; ".join(bad) + "\n\n" + parts[0]
     return [escape_stray_lt(p) for p in parts]
 
 

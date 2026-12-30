@@ -173,6 +173,9 @@ def collect_per_mode_signals() -> dict:
         data = PL.read_json(rpt)
         if not data:
             continue
+        age = _row_age_hours((data.get("config") or {}).get("window_end"), datetime.now(timezone.utc))
+        if age is None or age > METRICS_DAILY_MAX_AGE_HOURS:
+            continue            # a mode without trades keeps its old file; it is not today's result
         s = data.get("summary", {})
         modes[mode_dir.name] = {
             "miss_rate":               s.get("miss_rate"),
@@ -606,6 +609,21 @@ def build_canonical_scorecard(metrics_daily: dict) -> dict:
     return card
 
 
+def apply_facts(card: dict, f: dict) -> None:
+    """The report has one source of numbers: what report_facts counted replaces the same value of metrics_daily."""
+    if not f.get("available"):
+        return
+    base = {"as_of": f["to"], "source": "report_facts", "provenance": IMMUTABLE}
+    if f["n"]:
+        card["north_star"].update(base, value=f["score"], n=f["n"], days_window=f["days_window"], days_full=f["days_full"], metric=f["metric"],
+                                  status="verified", v2_value=card["north_star"].get("value"),
+                                  definition="v4: own result of the first purchase, completed days; coverage * realized_capture * time_lead")
+    card["signal_precision"].update(base, value=f["precision_pct"], n=f["entries"], hits=f["hits"], base_rate_pct=f["base_pct"], lift=f["lift"], status="measured")
+    card["message_rate"].update(base, value=f["entries_per_day"], days=f["days_full"], status="measured")
+    card["time_to_signal"].update(base, value=f["tts_median_h"], n=f["tts_n"], status="measured",
+                                  definition="first entry of the day minus the first 15m close at +2.5% above the UTC open")
+
+
 def _alert_budget_tested(today):
     """The alert-budget ranking result if it was run, else None. No age limit: a refuted test stays refuted.
 
@@ -1022,20 +1040,27 @@ def build_report(today: date) -> dict:
     deployment_diagnostic = compute_north_star(deploy, baseline)
     dnt = PL.load_do_not_touch()
     scorecard = build_canonical_scorecard(metrics_daily)
-    next_steps = derive_next_steps(scorecard, training, dnt, today)
+    import report_facts
+    facts = report_facts.collect(today)
+    before = json.loads(json.dumps(scorecard, default=str))
+    row_is_stale = before["north_star"].get("status") == "stale"      # the facts replace the value, not the alarm
+    apply_facts(scorecard, facts)
+    next_steps = derive_next_steps(before if row_is_stale else scorecard, training, dnt, today)
     red_flags = detect_red_flags(
         deploy, per_mode, gap, scout, critic_raw, metrics_daily,
         training=training, do_not_touch=dnt, today=today,
     )
-    if scorecard["north_star"].get("status") == "stale":
+    if not facts.get("available"):
+        red_flags.append({"id": "RF_facts_unavailable", "metric": "report_facts", "value": 0.0, "threshold": 1.0, "severity": "critical", "evidence": {},
+                          "root_cause_hypothesis": f"главный показатель не посчитан: {facts.get('reason')}"})
+    if row_is_stale:
         red_flags.append({
             "id": "RF_metrics_daily_stale",
             "metric": "metrics_daily_age_hours",
             "value": metrics_daily.get("age_hours"),
             "threshold": metrics_daily.get("max_age_hours"),
             "severity": "critical",
-            "evidence": {"north_star_as_of": scorecard["north_star"].get("as_of"),
-                         "latest_row_ts": metrics_daily.get("ts")},
+            "evidence": {"latest_row_ts": metrics_daily.get("ts")},
             "root_cause_hypothesis": (
                 "L0 report_metrics_daily.py не записал строку (timeout/сбой шага "
                 "оркестратора) — см. .runtime/pipeline/orch/*.json"
@@ -1076,6 +1101,7 @@ def build_report(today: date) -> dict:
             "as_of": scorecard["north_star"].get("as_of"),
         },
         "canonical_scorecard": scorecard,
+        "facts": facts,
         "deployment_critic_diagnostic": deployment_diagnostic,
         "training_health": {k: v for k, v in training.items() if k != "trend"} if training.get("available") else {"available": False},
         "training_health_trend": training.get("trend") if training.get("available") else [],
@@ -1284,101 +1310,32 @@ def render_markdown(r: dict) -> str:
     return "\n".join(lines)
 
 
-def _ns_history() -> list[tuple[str, float]]:
-    """Comparable (date, early_capture) series, oldest→newest.
-
-    Metrics before the uptime-adjusted 14-day schema used a different
-    denominator.  Prefer schema-marked records and de-duplicate repeated daily
-    pipeline runs.  A bounded legacy fallback keeps the report useful on a
-    fresh installation that has not accumulated two current-schema rows yet.
-    """
-    comparable: dict[str, float] = {}
-    legacy: dict[str, float] = {}
-    for row in PL.iter_jsonl(PL.METRICS_DAILY):
-        m = row.get("metrics") or row
-        ns = m.get("NS_EarlyCapture_top20") or m.get("_compute_early_capture.py") or {}
-        ec = ns.get("early_capture")
-        if ec is None or not ns_ground_truth_verified(ns):
-            continue                  # never compare across a label change (TH-04)
-        try:
-            day = str(row.get("ts", ""))[:10]
-            if not day:
-                continue
-            value = float(ec)
-            legacy[day] = value
-            if ns.get("days_window") == 14 and ns.get("days_full") is not None:
-                comparable[day] = value
-        except (TypeError, ValueError):
-            continue
-    chosen = comparable if len(comparable) >= 2 else legacy
-    return sorted(chosen.items())[-14:]
-
-
-def _ns_history_with_meta() -> list[tuple[str, float, int | None]]:
-    """(date, early_capture, days_full) — same series as _ns_history, but keeps
-    how many working days each point was computed over, so the verdict can
-    refuse to compare a 5-day window with a 10-day one."""
-    comparable: dict[str, tuple[float, int | None]] = {}
-    legacy: dict[str, tuple[float, int | None]] = {}
-    for row in PL.iter_jsonl(PL.METRICS_DAILY):
-        m = row.get("metrics") or row
-        ns = m.get("NS_EarlyCapture_top20") or m.get("_compute_early_capture.py") or {}
-        ec = ns.get("early_capture")
-        if ec is None or not ns_ground_truth_verified(ns):
-            continue                  # never compare across a label change (TH-04)
-        day = str(row.get("ts", ""))[:10]
-        if not day:
-            continue
-        try:
-            value = float(ec)
-        except (TypeError, ValueError):
-            continue
-        df = ns.get("days_full")
-        legacy[day] = (value, df if isinstance(df, int) else None)
-        if ns.get("days_window") == 14 and df is not None:
-            comparable[day] = (value, df)
-    chosen = comparable if len(comparable) >= 2 else legacy
-    return [(d, v, f) for d, (v, f) in sorted(chosen.items())[-14:]]
-
-
 def _per100(frac: float) -> int:
     """0.106 -> 11  (North-Star points per 100)."""
     return max(0, round(frac * 100))
 
 
-def _progress_verdict(*, ground_truth_verified: bool = False,
-                      stale_as_of: str | None = None) -> tuple[str, str, str]:
-    """Line-1 answer in PLAIN words: developing / flat / worse.
-    Judged only on the North Star over the longest history (§0).
+MIN_LEADERS, MIN_FULL_DAYS = 20, 10      # a side of the comparison
 
-    Endpoints must cover a comparable number of WORKING days. After the 8-day
-    outage the 14-day window refilled gradually (days_full 5 -> 10, n 13 -> 26)
-    and the average simply regressed toward its true level; comparing those
-    endpoints produced "СТАЛО ХУЖЕ ~11 -> ~7" out of pure window growth. A
-    headline verdict built on incomparable samples is worse than none.
+
+def _progress_verdict(f: dict) -> tuple[str, str, str]:
+    """(emoji, headline, words). Two disjoint windows; a direction only when the 95% interval leaves zero out.
+
+    Until 2026-12-30 two overlapping points of the series were compared and a gain of 2.7 with an
+    interval of [-8, +13] was announced as "РАЗВИВАЕТСЯ" (report-facts-1230-spec.md).
     """
-    if stale_as_of:
-        return ("❔", "ДАННЫЕ УСТАРЕЛИ",
-                f"метрики не пересчитаны с {stale_as_of}; тренд не оценивается")
-    if not ground_truth_verified:
-        return ("❔", "МЕТРИКА ПРЕДВАРИТЕЛЬНАЯ",
-                "тренд не оценивается до пересчёта на immutable later-EOD labels")
-    h = _ns_history_with_meta()
-    if len(h) < 2:
-        return ("❔", "ПОКА НЕ ЯСНО", "мало истории, чтобы судить")
-    (d0, first_v, f0), (d1, last_v, f1) = h[0], h[-1]
-    if f0 is not None and f1 is not None and abs(f0 - f1) > 2:
-        return ("❔", "РАНО СУДИТЬ",
-                f"окно ещё наполняется после простоя: {d0} считалось по {f0} "
-                f"рабочим дням, {d1} — по {f1}. Сравнивать их нельзя")
-    delta_pp = (last_v - first_v) * 100
-    trend = (f"за сопоставимый период {h[0][0]}–{h[-1][0]}: "
-             f"North Star ~{_per100(first_v)} → ~{_per100(last_v)} из 100")
-    if delta_pp > 1.0:
-        return ("📈", "РАЗВИВАЕТСЯ (медленно)", trend)
-    if delta_pp < -1.0:
-        return ("📉", "СТАЛО ХУЖЕ", trend)
-    return ("➖", "СТОИТ НА МЕСТЕ", trend)
+    if not f.get("available"):
+        return ("❔", "НЕ ПОСЧИТАНО", str(f.get("reason") or "нет данных"))
+    t = f["trend"]
+    if min(f["n"], t["n_prev"]) < MIN_LEADERS or min(f["days_full"], t["days_prev"]) < MIN_FULL_DAYS:
+        return ("❔", "РАНО СУДИТЬ", f"лидеров {f['n']} сейчас и {t['n_prev']} в предыдущие 14 дней — для сравнения мало")
+    words = (f"предыдущие 14 дней: {100 * t['prev']:.1f} (лидеров {t['n_prev']}), "
+             f"разница {100 * t['diff']:+.1f} [{100 * t['lo95']:+.1f}; {100 * t['hi95']:+.1f}]")
+    if t["lo95"] > 0:
+        return ("📈", "СТАЛО ЛУЧШЕ", words)
+    if t["hi95"] < 0:
+        return ("📉", "СТАЛО ХУЖЕ", words)
+    return ("➖", "ИЗМЕНЕНИЕ НЕ ДОКАЗАНО", words)
 
 
 def _superseded_hyps() -> set[str]:
@@ -1419,6 +1376,23 @@ def _rule_plain(rule: str, hid: str) -> str:
     return (rule or hid or "изменение").replace("_", " ")
 
 
+def _registered_checks() -> dict[str, dict]:
+    """Pre-registered checks of live changes by id (readout_registry.json)."""
+    try:
+        import readouts as RO
+        return {r["id"]: r for r in RO.load_registry() if not r.get("closed")}
+    except Exception:
+        return {}
+
+
+def _check_of(s: dict, checks: dict) -> dict | None:
+    """The check named in the decision, else the one registered for its setting."""
+    named = re.search(r"[Rr]eadout ([A-Z0-9][A-Z0-9-]+)|readout ([A-Z0-9][A-Z0-9-]+) due", str(s.get("reason") or ""))
+    if named and (named[1] or named[2]) in checks:
+        return checks[named[1] or named[2]]
+    return next((r for r in checks.values() if s.get("config_key") and r.get("flag") == s["config_key"]), None)
+
+
 def _past_decisions_resume() -> list[str]:
     """Per-decision plain-language outcome: helped / worsened / too
     early / rolled back / held. Dedup by hypothesis (terminal wins).
@@ -1427,6 +1401,7 @@ def _past_decisions_resume() -> list[str]:
 
     now = datetime.now(timezone.utc)
     superseded = _superseded_hyps()
+    checks = _registered_checks()
 
     state: dict[str, dict] = {}
     for d in sorted(PL.iter_jsonl(PL.DECISIONS_LOG), key=lambda d: str(d.get("ts") or "")):
@@ -1441,7 +1416,7 @@ def _past_decisions_resume() -> list[str]:
             age = None
         state.pop(hid, None)            # newest last
         state[hid] = {"stage": st, "rule": d.get("rule"), "age": age,
-                      "decision_id": d.get("decision_id")}
+                      "decision_id": d.get("decision_id"), "config_key": d.get("config_key"), "reason": d.get("reason")}
 
     # Per-decision attribution: the pipeline already computes a verdict PER
     # decision_id (attribution results[]). Use each decision's OWN verdict — not
@@ -1484,9 +1459,13 @@ def _past_decisions_resume() -> list[str]:
         if "shadow" in str(s["rule"] or "").lower() or "shadow" in hid.lower():
             lines.append(f"  • {name} — 🔍 shadow (сбор данных, без влияния на решения)")
             continue
+        check = _check_of(s, checks)
+        if check:
+            lines.append(f"  • {name} — применили {age} дн назад · ⏳ рано судить, проверка {check['due']}"
+                         if check["due"] > now.strftime("%Y-%m-%d") else f"  • {name} — срок проверки {check['due']}, итог в блоке «Проверки изменений»")
+            continue
         if age is not None and age < 14:
-            lines.append(f"  • {name} — применили {age} дн назад · "
-                         f"⏳ рано судить (ещё ~{14 - age} дн)")
+            lines.append(f"  • {name} — применили {age} дн назад · отдельной проверки нет")
             continue
         res = results_by_id.get(s.get("decision_id") or "")
         status = _attribution_status(res)
@@ -1546,25 +1525,9 @@ def _attribution_status(result: dict | None) -> str:
 
 
 def _action_needed_count() -> int:
-    """How many hypotheses are ACTUALLY actionable for the operator —
-    i.e. validated with a real verdict (accept/needs_review), not held,
-    not still waiting for a validator. Avoids over-promising "N decisions
-    for you" when those N have no data to decide on."""
-    superseded = _superseded_hyps()
-    n = len(PL.awaiting_decision())     # accepted by L3 (status "validated"), no decision yet
-    for p in PL.HYPOTHESES.glob("h-*.json"):
-        h = PL.read_json(p) or {}
-        if h.get("status") != "pending_validation":
-            continue
-        if h.get("hypothesis_id") in superseded:
-            continue
-        res = (h.get("validation_report") or {}).get("result") or {}
-        v = res.get("verdict")
-        if v == "needs_review" and res.get("validator") in ("exit_validator", "goal_validator"):
-            continue                    # the criterion was not met: nothing to decide
-        if v in ("accept", "needs_review"):
-            n += 1
-    return n
+    """Proposals that passed their criterion and wait for the operator -- exactly those the
+    next-step block offers with a command."""
+    return len(PL.awaiting_decision())
 
 
 def _ordinary_messages_on() -> bool:
@@ -1572,22 +1535,59 @@ def _ordinary_messages_on() -> bool:
     return bool(getattr(config, "ORDINARY_TRADE_MESSAGES_ENABLED", True))
 
 
+def _main_lines(f: dict, trend: str) -> list[str]:
+    """How early and how much of the leaders' moves: every number from report_facts, with its count."""
+    if not f.get("available"):
+        return [f"⚠️ <b>Главный показатель не посчитан:</b> {trend}. Вывода о прогрессе нет."]
+    st, n = f["stages"], f["n"]
+    if not n:
+        return [f"<b>Главное:</b> с {f['from']} по {f['to']} среди монет списка не было лидеров дня."]
+    out = [f"<b>Главное:</b> ранний захват = {100 * f['score']:.1f} из 100 за {f['from']}–{f['to']} (цель 40, минимум 25); {trend}.",
+           "Это составной показатель, а не доля пойманных монет: вошли × взятая часть роста × ранний час суток. "
+           f"Если мерить раннесть от начала роста монеты, он {100 * f['score_move']:.1f} из 100."]
+    held = st.get("held_from_before", 0)
+    lost = n - f["entered"] - held
+    gates = ", ".join(f"{k} {v}" for k, v in f["gates"].items())
+    out.append(f"<b>Лидеры дня:</b> {n}; вошли {f['entered']}, из них до +2.5% — {st.get('caught_early', 0)}"
+               + (f"; держали раньше {held}" if held else "")
+               + (f"; не вошли {lost}" + (f" (первым остановил: {gates})" if gates else "") if lost else "") + ".")
+    if f["n_closed"]:
+        out.append(f"<b>Сколько берём:</b> в среднем {100 * f['share_of_peak']:.0f}% роста до пика дня с учётом убытков, "
+                   f"{f['mean_pnl']:+.1f}% до комиссий на первую сделку в лидере ({f['n_closed']} закрытых, в минусе {f['lost_share']:.0%}).")
+    if not _ordinary_messages_on():
+        out.append("<i>Это сделки обычных правил из журнала: сообщения о них выключены.</i>")
+    if f["days_full"] < f["days_window"]:
+        out.append(f"⚠️ <b>Покрытие работы: {f['days_full']} полных дней из {f['days_window']}</b>; считаются только полные дни.")
+    if f.get("no_candles"):
+        out.append(f"⚠️ Не учтено лидеров без свечей: {f['no_candles']}.")
+    return out
+
+
+ALARM_RU = {"RF_false_positive": "за сутки доля купленных монет вне дневного списка лидеров — {v:.0%} (порог {t:.0%})",
+            "RF_early_capture": "за сутки рано взята доля лидеров {v:.0%} (порог {t:.0%})",
+            "RF_critic_unavailable": "нет дневного разбора лидеров", "RF_critic_partial": "дневной разбор лидеров неполный",
+            "RF_critic_stale": "дневной разбор лидеров устарел на {v:.0f} дн.", "RF_uptime_gap": "неполных дней работы сверх текущего: {v:.0f}",
+            "RF_gate_evidence_stale": "проверка фильтров старше срока: {v:.0f} дн. при {t:.0f}",
+            "RF_metrics_daily_stale": "ежедневные метрики не пересчитаны"}
+
+
+def _alarm_text(x: dict) -> str:
+    v, t, i = x.get("value"), x.get("threshold"), str(x.get("id"))
+    if i.startswith("RF_losing_mode_") and isinstance(v, (int, float)):
+        return f"режим {i[15:]} за последние сутки: сумма результатов сделок {v:+.1f}% (порог {t:+.0f}%)"
+    try:
+        return ALARM_RU[i].format(v=v, t=t)
+    except (KeyError, TypeError, ValueError):
+        return f"{i}: {x.get('root_cause_hypothesis') or x.get('metric')}"
+
+
 def render_telegram(r: dict) -> str:
     """Plain-language daily summary: in a few lines the operator sees if
     the bot is developing, where it loses, what past decisions did, and
     whether action is needed — zero jargon."""
-    md = (r.get("metrics_daily_latest") or {}).get("metrics") or {}
-    ns_md = _north_star_metric(md)
-    funnel = md.get("C1_C2_coverage_funnel") or {}
     rf = r.get("red_flags") or []
-
-    score_ns = ((r.get("canonical_scorecard") or {}).get("north_star") or {})
-    ns_stale_as_of = (str(score_ns.get("as_of") or "?")[:10]
-                      if score_ns.get("status") == "stale" else None)
-    p_emoji, p_head, p_trend = _progress_verdict(
-        ground_truth_verified=score_ns.get("status") == "verified",
-        stale_as_of=ns_stale_as_of,
-    )
+    f = r.get("facts") or {"available": False, "reason": "факты не собраны"}
+    p_emoji, p_head, p_trend = _progress_verdict(f)
     n_act = _action_needed_count()
     if n_act:
         act = f"👉 нужно твоё решение ({n_act})"
@@ -1608,66 +1608,7 @@ def render_telegram(r: dict) -> str:
         out.append(f"🧾 critic: {critic_day} · {phase}{suffix}")
         out.append("")
 
-    ec = ns_md.get("early_capture")
-    gt_ok = ns_ground_truth_verified(ns_md)
-    if ec is not None:
-        if ns_stale_as_of:
-            out.append(f"⚠️ <b>North Star устарел:</b> последний расчёт {ns_stale_as_of}, "
-                       f"ниже — значения того дня, а не сегодняшние.")
-        out.append(f"<b>Главное:</b> {'' if gt_ok else 'предварительный '}North Star раннего захвата "
-                   f"= {ec:.1%} ({p_trend}). Цель — 40%, минимально приемлемо 25%.")
-        out.append("Это составной score, а не доля пойманных монет: "
-                   "coverage × реализованная часть движения × своевременность.")
-        if not gt_ok:
-            out.append("⚠️ Ground truth пока provisional: label построен на rolling-24h snapshot, "
-                       "а не на неизменяемом later-EOD top-20.")
-        cov = funnel.get("coverage_pct_raw") if _metric_on_immutable(funnel) else None
-        sm = funnel.get("silent_miss_pct") if _metric_on_immutable(funnel) else None
-        if cov is None and isinstance(ns_md.get("decomp_coverage"), (int, float)):
-            cov = 100.0 * ns_md["decomp_coverage"]     # same denominator as the North Star
-        capm = ns_md.get("decomp_capture_mean")
-        if cov is not None and capm is not None:
-            caught = round(cov / 10.0)
-            fifth = max(1, round(1 / capm)) if capm > 0 else None
-            out.append(f"<b>Где теряем:</b> из 10 событий watchlist∩global-top20 "
-                       f"~{caught} имели вход, из доступного движения реализовано лишь "
-                       f"{'1/' + str(fifth) if fifth else '0%'} их роста.")
-        coverage = ns_md.get("decomp_coverage")
-        lead = ns_md.get("decomp_time_lead_mean")
-        components = {
-            "coverage": coverage,
-            "capture": capm,
-            "lead": lead,
-        }
-        components = {k: float(v) for k, v in components.items()
-                      if isinstance(v, (int, float))}
-        if components:
-            bottleneck = min(components, key=components.get)
-            value = components[bottleneck]
-            if bottleneck == "capture":
-                out.append(f"<b>Главный тормоз:</b> монетизация после входа — "
-                           f"бот реализует лишь ~{round(value * 100)}% доступного движения top-mover событий.")
-            elif bottleneck == "coverage":
-                out.append(f"<b>Главный тормоз:</b> покрытие — бот входит лишь "
-                           f"примерно в {round(value * 100)}% событий watchlist∩global-top20.")
-            else:
-                out.append(f"<b>Главный тормоз:</b> запаздывание — после входа "
-                           f"остаётся около {round(value * 100)}% времени движения.")
-        if sm is not None and sm > 0:
-            every = max(2, round(100 / sm))
-            out.append(f"<b>Совсем не видит:</b> примерно каждое {every}-е "
-                       f"top-mover событие в области наблюдения.")
-        # Uptime context: the numbers above count only days the bot actually ran.
-        # Without this line an outage reads as a performance collapse (2026-07-23:
-        # 8 days down -> report said "~2 из 100" while live days were at a record).
-        _dwin = ns_md.get("days_window")
-        _dfull = ns_md.get("days_full")
-        if _dwin and _dfull is not None and _dfull < _dwin:
-            out.append(f"⚠️ <b>Покрытие работы: {_dfull} полных дней из {_dwin}</b> — "
-                       f"{_dwin - _dfull} дня неполные или без данных; "
-                       f"метрики считают только полные дни.")
-    else:
-        out.append("<b>Главное:</b> результат за сегодня ещё считается.")
+    out.extend(_main_lines(f, p_trend))
     out.append("")
 
     score = r.get("canonical_scorecard") or {}
@@ -1677,12 +1618,14 @@ def render_telegram(r: dict) -> str:
         msg = score.get("message_rate") or {}
         tts = score.get("time_to_signal") or {}
         ex1 = score.get("realized_potential") or {}
+        note = ex1.get("top20_zigzag_n"), ex1.get("n")
+        why = f"размеченному росту соответствуют только {note[0]} из {note[1]} сделок" if None not in note else "нет данных"
         fr = score.get("fast_reversal") or {}
         wh = score.get("whipsaw") or {}
 
         def _v(item: dict, suffix: str = "", digits: int = 1) -> str:
             value = item.get("value")
-            return "неизвестно" if not isinstance(value, (int, float)) else f"{value:.{digits}f}{suffix}"
+            return "неизвестно (нет данных)" if not isinstance(value, (int, float)) else f"{value:.{digits}f}{suffix}"
 
         def _old(item: dict) -> str:
             if item.get("status") == "stale":
@@ -1696,10 +1639,16 @@ def render_telegram(r: dict) -> str:
                       f"(до них {alpha.get('bot_gross_pct', 0):+.1f}%) против {alpha.get('buy_and_hold_pct', 0):+.1f}% у удержания списка, "
                       f"{alpha.get('window', '')}, равные слоты (у бота нет размера позиций)")
         out.append(f"  прибыль портфеля vs buy-and-hold: {_v(alpha, '%')} (цель &gt; 0%){a_note}")
-        out.append(f"  precision входов: {_v(precision, '%')} / 35%{_old(precision)}; "
+        lift = (f" ({f['hits']} из {f['entries']} покупок; случайный выбор дал бы {f['base_pct']:.1f}%, то есть в {f['lift']:.1f} раза лучше)"
+                if f.get("available") and f.get("lift") else "")
+        out.append(f"  precision входов: {_v(precision, '%')} / 35%{_old(precision)}{lift}; "
                    f"входов обычных правил: {_v(msg, '/д')}{'' if _ordinary_messages_on() else ' (только в журнале, сообщения выключены)'}")
-        out.append(f"  время до сигнала: {_v(tts, 'ч', 2)} / ≤0.5ч{_old(tts)}; "
-                   f"реализованный потенциал: {_v(ex1, '', 3)} / 0.50{_old(ex1) if ex1.get('status') == 'stale' else ''}")
+        few = f" (медиана по {tts.get('n')} входам в лидеров)" if tts.get("n") else ""
+        h = tts.get("value")
+        when = (f"на {abs(h):.1f} ч {'раньше' if h < 0 else 'позже'}" if isinstance(h, (int, float)) else _v(tts))
+        out.append(f"  вход относительно роста монеты на +2.5%: {when}, цель — не позже чем через 0.5 ч{few}{_old(tts)}")
+        out.append("  реализованный потенциал: " + (f"{_v(ex1, '', 3)} / 0.50{_old(ex1) if ex1.get('status') == 'stale' else ''}"
+                                                    if isinstance(ex1.get("value"), (int, float)) else f"неизвестно ({why})"))
         out.append(f"  fast reversal: {_v(fr, '%')} / ≤8%{_old(fr)}; whipsaw: {_v(wh, '%')} / ≤5%{_old(wh)}")
         out.append("")
 
@@ -1709,20 +1658,19 @@ def render_telegram(r: dict) -> str:
 
     mc = r.get("mode_curtail") or {}
     if mc.get("available") and mc.get("enabled"):
-        tp = mc.get("trailing_mean_pnl")
-        tp_s = f"{tp:+.2f}%/сделку" if isinstance(tp, (int, float)) else "n/a"
-        wd = mc.get("window_days") or 14
-        if mc.get("curtailed"):
-            out.append(f"⏸️ <b>impulse_speed на паузе</b> (режим плох: "
-                       f"{wd}-дн pnl {tp_s}) — авто-возврат при плюсе")
-        else:
-            out.append(f"▶️ impulse_speed активен ({wd}-дн pnl {tp_s})")
+        tp, m = mc.get("trailing_mean_pnl"), f.get("mode_impulse_speed") or {}
+        rule = (f"правило паузы видит {mc.get('n_trades')} сделок, {tp:+.2f}% до комиссий" if isinstance(tp, (int, float))
+                else "правило паузы данных не имеет")
+        full = (f"; по журналу за {f['days_window']} дней все {m['n']} сделок: {m['gross']:+.2f}% до комиссий, {m['net']:+.2f}% после" if m.get("n") else "")
+        state = "⏸️ impulse_speed: пауза включена, кандидаты проходят условия trend" if mc.get("curtailed") else "▶️ impulse_speed: пауза выключена"
+        out.append(f"{state} ({rule}{full})")
         out.append("")
 
     if rf:
         crit = sum(1 for x in rf if x.get("severity") == "critical")
         tail = f" ({crit} серьёзн.)" if crit else ""
-        out.append(f"🚨 {len(rf)} сигнал(ов) тревоги{tail} — детали в полном отчёте")
+        out.append(f"🚨 <b>Тревоги: {len(rf)}</b>{tail}")
+        out.extend(f"  • {_alarm_text(x)}" for x in rf)
     elif not dh.get("available"):
         out.append("⚠️ статус тревог неизвестен: deployment evidence недоступен")
     else:
@@ -1795,6 +1743,16 @@ def _render_learning_block(r: dict) -> str | None:
     return "\n".join(lines)
 
 
+def _agent_purposes(counts) -> dict[str, int]:
+    """Every purpose under a readable name; what has no name is "прочее", so the sum is the total."""
+    ru = {"weekly_generation": "генерация", "approval_advice": "оценка одобрения", "blind_critique": "слепая критика", "incident_grouping": "разбор лидеров"}
+    out: dict[str, int] = {v: 0 for v in ru.values()}
+    for k, v in counts.items():
+        name = ru.get(k) or ("итоги проверок" if k.startswith("readout_") else "прочее")
+        out[name] = out.get(name, 0) + v
+    return out
+
+
 def _render_agent_block() -> str | None:
     """Is the LLM agent actually being used for hypotheses, and to what effect?
 
@@ -1818,9 +1776,7 @@ def _render_agent_block() -> str | None:
     last_ok = str(ok[-1].get("ts") or "")[:10] if ok else "никогда"
     lines = ["🤖 <b>Агент (LLM) в контуре гипотез</b>",
              f"  последний УСПЕШНЫЙ вызов {last_ok} · успешных {len(ok)}: "
-             f"генерация {purposes.get('weekly_generation', 0)}, "
-             f"оценка одобрения {purposes.get('approval_advice', 0)}, "
-             f"слепая критика {purposes.get('blind_critique', 0)}"]
+             + ", ".join(f"{k} {v}" for k, v in _agent_purposes(purposes).items())]
     streak = 0
     for c in reversed(calls):
         if not c.get("error"):

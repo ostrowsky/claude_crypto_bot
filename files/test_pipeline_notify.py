@@ -1138,11 +1138,11 @@ class FullMessageWithReviewTests(unittest.TestCase):
             write_hyp(t["hypotheses"], make_hyp(hid="h-x", severity="critical"))
             msg = N.build_full_message(date(2026, 5, 12))
             self.assertIn("🩺 ok", msg)
-            # Plain-language redesign: the verbose "Готовы к применению"
-            # wall is replaced by a single compact "ЧТО ДАЛЬШЕ" block that
-            # still surfaces the hypothesis id so it stays actionable.
+            # 2026-12-30: an idea that has not passed its criterion is only counted;
+            # it is never shown with a command to approve it (report-facts-1230-spec).
             self.assertIn("ЧТО ДАЛЬШЕ", msg)
-            self.assertIn("h-x", msg)
+            self.assertIn("идей на проверке: 1", msg)
+            self.assertNotIn("pipeline_approve", msg)
 
     def test_no_review_block_when_nothing_ready(self):
         with temp_tree() as t:

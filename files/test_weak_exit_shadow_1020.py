@@ -2,6 +2,12 @@
 
 Written from the spec before the code (operator rule: spec -> tests -> code).
 """
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import json
 import re
 import unittest

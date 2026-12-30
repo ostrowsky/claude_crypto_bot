@@ -398,7 +398,7 @@ def render_block(rep: dict, history: list | None = None, manifests: list | None 
         if g.get("auc") is not None:
             word = "работает" if g["lo95"] > .5 else "⚠ ранжирует ХУЖЕ случайного" if g["hi95"] < .5 else "сигнала не видно"
             lines.append(f"Действующая модель (ранний вход в лидера дня), {g['auc_days']} дн.: AUC {g['auc']:.3f} [{g['lo95']:.3f}; {g['hi95']:.3f}] — {word}; "
-                         f"пропустила {g['early_admitted']} из {g['early']} ранних кандидатов при общей доле пропуска {g['admitted'] / g['rows']:.0%}")
+                         f"за {g.get('days', g['auc_days'])} дн. пропустила {g['early_admitted']} из {g['early']} ранних кандидатов при общей доле пропуска {g['admitted'] / g['rows']:.0%}")
         else:
             lines.append(f"Действующая модель (ранний вход в лидера дня): мало данных ({g.get('auc_days', 0)} дн.)")
         lines.append("Прежняя модель (только запасная):")
@@ -423,8 +423,8 @@ def render_block(rep: dict, history: list | None = None, manifests: list | None 
     else:
         lines.append("Входы моделей: распределения стабильны (PSI < 0.25)")
     if manifests:
-        ch = [m["model"] for m in manifests if m.get("changed")]
-        same = [m["model"] for m in manifests if not m.get("changed") and not m.get("error")]
+        ch = list(dict.fromkeys(m["model"] for m in manifests if m.get("changed")))
+        same = list(dict.fromkeys(m["model"] for m in manifests if not m.get("changed") and not m.get("error") and m["model"] not in ch))
         lines.append("Ночное переобучение: " + (f"обновлены {', '.join(ch)}" if ch else "файлы моделей не изменились")
                      + (f"; без изменений {', '.join(same)}" if ch and same else ""))
     return "\n".join(lines)

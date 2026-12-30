@@ -474,6 +474,11 @@ def rollup(days: int = 14, until: str | None = None, out_dir: Path = OUT_DIR, to
             "llm_groups": [g for r in reps for g in r.get("llm_groups", [])][-8:]}
 
 
+def ordinary_messages_on() -> bool:
+    import config
+    return bool(getattr(config, "ORDINARY_TRADE_MESSAGES_ENABLED", True))
+
+
 def render_block(rep: dict) -> str | None:
     """Short Telegram-HTML block for the morning report."""
     if not rep or rep.get("status") != "ok" or not rep.get("cases"):
@@ -489,13 +494,17 @@ def render_block(rep: dict) -> str | None:
     st = ", ".join(f"{STAGE_RU.get(k, k)} {v}" for k, v in s["stages"].items() if k != "caught_early")
     if st:
         lines.append("Потери: " + st)
-    for c in rep["cases"][:3]:
-        if c["stage"] in ("bot_down", "caught_early") and not c.get("exit"):
-            continue
-        extra = c.get("first_gate") or (", ".join(c.get("rule_reasons", [])[:1])) or \
-            (c.get("exit", {}).get("class") if c.get("exit") else "") or ""
-        lines.append(f"• {c['sym']} +{c['move_pct']:.1f}%: {STAGE_RU.get(c['stage'], c['stage'])}"
-                     + (f" ({extra})" if extra else ""))
+    if not ordinary_messages_on():
+        lines.append("<i>Сделки обычных правил, только в журнале: сообщения о них выключены.</i>")
+    for c in rep["cases"]:
+        x = c.get("exit") or {}
+        what = [c.get("first_gate") or next(iter(c.get("rule_reasons", [])), "")]
+        if x.get("pnl_pct") is not None:
+            what = [f"первая сделка {x['pnl_pct']:+.1f}%", str(x.get("class") or "")]
+        elif x.get("open"):
+            what = ["ещё открыта"]
+        what = [w for w in what if w]
+        lines.append(f"• {c['sym']} +{c['move_pct']:.1f}%: {STAGE_RU.get(c['stage'], c['stage'])}" + (f" ({', '.join(what)})" if what else ""))
     return "\n".join(lines)
 
 
