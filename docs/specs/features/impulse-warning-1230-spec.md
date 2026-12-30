@@ -1,6 +1,6 @@
 # An hourly impulse as a warning for START (2026-12-30)
 
-- **Status: registered before the run.** Offline research in `trader/impulse_warning.py`; nothing in the bot changes. Rollback: not needed.
+- **Status: NOT_PASSED, both uses (2026-12-30).** Registered in 60a64cf before the run. Offline research in `trader/impulse_warning.py`; nothing in the bot changes. Rollback: not needed.
 - **Operator, 2026-12-30:** «проверь импульс как предупреждение на наших сигналах START».
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%. **Only data before 2024 is read.**
 - **Why:** GPT reports that coins with an hourly impulse lose 0.66 pp to other coins of the same hour in the next 72 h (`docs/reports/2026-12-30-review-gpt-hour-impulse.md`). A stable negative property could remove bad purchases or put them off.
@@ -24,3 +24,24 @@ A pass = a proposal of one look at 2024-26 (the operator's decision). A failure 
 
 ## Tests before the code (`trader/test_impulse_warning.py`)
 Each of the five conditions is needed; a missing hour gives no impulse; later hours change nothing; the warning covers exactly the 24 hours that end with the bar; turned hours add up to the fair 4h bar and keep their size when nothing is turned; WAIT buys later when the warning has gone, DELAY exactly 18 bars later and never twice; every condition of the judgement is needed.
+
+## Result (`docs/audit/results/IMPULSE_WARNING.json`, single run): NOT_PASSED
+START + B equal to the championship card. 105 000 impulses, 50-52 thousand in the fair histories.
+
+| | START + B | WAIT | DELAY |
+|---|---|---|---|
+| purchases | 3 747 | 3 412 | 3 671 |
+| money over all coins of the same moments | +1.30 pp | +1.41 | +1.33 |
+| gain (80%), P | - | +0.11 [-0.06, +0.28], 81% | +0.03 [-0.13, +0.20], 59% |
+| gain 2020 / 21 / 22 / 23 | - | -0.02 / -0.11 / +0.25 / +0.14 | -0.01 / +0.23 / -0.14 / +0.11 |
+| without its best year | - | 0.00 | -0.04 |
+| z above the best of a fair history | - | 3 of 5 | 2 of 5 |
+| net a trade | +1.84% | +1.93% | +1.80% |
+
+- **The warned purchases are not worse.** 556 with an impulse in the last day: +1.73 pp; 3 191 without: +1.22. Dropping them beats random dropping in 18% of draws (80% needed). By years -2.1 / +4.1 / +1.7 / -0.7 against -0.6 / +0.6 / +2.3 / +0.7: no stable sign. Without the best 1% +0.11 against +0.41: a few large winners.
+- False signals removed 15.2%, all removed 14.8%: no recognition.
+- WAIT is better than plain dropping because START often buys the same coin a little later. Its gain is within noise.
+- **GPT's claim holds for ordinary coins:** a fresh impulse is followed by -0.44 pp in 72 h against the other coins of the bar (95% [-0.64, -0.23], 35 315 cases; 2020 +0.16, 2021 -0.12, 2022 -0.98, 2023 -0.34) and by -0.28 with exit B [-0.57, +0.03]. START's choice does not carry this loss.
+- Removing as many trades by the largest 24h return is no better either (38% of draws).
+
+**Closed on 2020-23: an hourly impulse as a warning for START.** Do not re-test other windows or delays there. The advice to GPT to use it so is withdrawn (`docs/reports/2026-12-30-review-gpt-hd-cb.md`).
