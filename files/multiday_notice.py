@@ -1,4 +1,4 @@
-"""Notice: a coin rises for days against the market (multiday-notice-1231-spec.md). Information, not a signal: nothing is bought, no gate reads it.
+"""Notice: a coin rises for days against the market (multiday-notice-1230-spec.md). Information, not a signal: nothing is bought, no gate reads it.
 
 update() is called by the step of trend_signals.py (its own process), deliver() by the bot. State: .runtime/trend/notices.json.
 The rule is the same text as in trader/multiday_notice.py (the two applications do not import each other; a test compares them).

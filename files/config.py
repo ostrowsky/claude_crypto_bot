@@ -1443,7 +1443,7 @@ TREND_SIGNALS_ARM: str = "START"
 TREND_ALL_COINS_ENABLED: bool = True
 TREND_OUTSIDE_MIN_TURNOVER: float = 1_000_000.0
 
-# Information only: a coin rose 30% in 7 days while the median coin did not (multiday-notice-1231-spec.md). Not a signal, nothing
+# Information only: a coin rose 30% in 7 days while the median coin did not (multiday-notice-1230-spec.md). Not a signal, nothing
 # is bought. Computed by the step of trend_signals, sent by the bot. Rollback: False, no restart.
 MULTIDAY_NOTICE_ENABLED: bool = True
 # Leader exit mode (X-7b, operator 2026-09-27; leader_exit.py). A 15m position

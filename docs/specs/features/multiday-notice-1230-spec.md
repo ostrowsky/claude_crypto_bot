@@ -1,4 +1,4 @@
-# Notice: a coin rises for days against the market (2026-12-31)
+# Notice: a coin rises for days against the market (2026-12-30)
 
 - **Status: code and history; the bot shows it after its next restart.** Behaviour change in the messages only: no position, no gate, no signal, nothing learns from it.
 - **Operator, 2026-12-30:** «Да, добавить» to "add an informational message about a multi-day rise of a coin, without advice to buy".
@@ -28,7 +28,7 @@ No shadow period: the message is marked as information. **Flag** `MULTIDAY_NOTIC
 `files/test_multiday_notice.py`, `trader/test_multiday_notice.py`: a steady rise against a flat market fires once and again after 14 days only; a jump of one day, a rise with the market, a rise already given back do not; later bars change nothing; an old notice is not sent, a failed one waits, nothing is sent twice; the switch works; an error does not break the step; the text says that it is not a signal and contains the history.
 
 ## Log
-**2026-12-31, history** (single run, `docs/audit/results/MULTIDAY_NOTICE.json`).
+**2026-12-30, history** (single run, `docs/audit/results/MULTIDAY_NOTICE.json`).
 
 | 14 days after | cases | higher | median | mean | other coins, mean | -10% before +20% | +20% first |
 |---|---|---|---|---|---|---|---|

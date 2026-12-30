@@ -287,7 +287,7 @@ def step(now=None) -> list:
 
 
 def notices(bars: dict, core: list, last: int) -> None:
-    """Information about coins that rise for days against the market (multiday-notice-1231-spec.md); an error never stops the signals."""
+    """Information about coins that rise for days against the market (multiday-notice-1230-spec.md); an error never stops the signals."""
     if not getattr(config, "MULTIDAY_NOTICE_ENABLED", False):
         return
     try:

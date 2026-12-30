@@ -1,4 +1,4 @@
-"""What followed when a coin rose for days against the market (multiday-notice-1231-spec.md). Description for a message, no order.
+"""What followed when a coin rose for days against the market (multiday-notice-1230-spec.md). Description for a message, no order.
 
   (from trader/) ../pyembed/python.exe -X utf8 multiday_notice.py run     2020-23, writes docs/audit/results/MULTIDAY_NOTICE.json
 The rule is the same text as in files/multiday_notice.py (the two applications do not import each other).
@@ -73,7 +73,7 @@ def main(argv=None) -> int:
     z = C.draws(np.bincount(m, d, 48)[None], np.bincount(m, minlength=48)[None].astype(float))[:, 0]
     part = lambda q: {"n": int(q.sum()), "up": 100 * float((own[q] > 0).mean()), "median": float(np.median(own[q])), "mean": float(own[q].mean()), "others": float(rest[q].mean()),       # noqa: E731
                       "plus20_first": 100 * float((lev[q] == 1).mean()), "minus10_first": 100 * float((lev[q] == -1).mean())}
-    out = {"spec": "multiday-notice-1231-spec.md", "days_after": 14, **part(np.ones(len(j), bool)), "difference": float(d.mean()), "difference_80": np.percentile(z, [10, 90]).tolist(), "coins": len(np.unique(c)),
+    out = {"spec": "multiday-notice-1230-spec.md", "days_after": 14, **part(np.ones(len(j), bool)), "difference": float(d.mean()), "difference_80": np.percentile(z, [10, 90]).tolist(), "coins": len(np.unique(c)),
            "years": {int(v): part(y == v) for v in YEARS}, "provenance": PV.block()}
     (T.RES / "MULTIDAY_NOTICE.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps({q: v for q, v in out.items() if q != "provenance"}, indent=1))

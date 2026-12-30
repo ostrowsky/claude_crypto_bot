@@ -1,4 +1,4 @@
-"""Tests of trader/multiday_notice.py (multiday-notice-1231-spec.md), written before the code."""
+"""Tests of trader/multiday_notice.py (multiday-notice-1230-spec.md), written before the code."""
 import sys
 import unittest
 from pathlib import Path

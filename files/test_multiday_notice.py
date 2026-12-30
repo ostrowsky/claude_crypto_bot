@@ -1,4 +1,4 @@
-"""Tests of files/multiday_notice.py (multiday-notice-1231-spec.md), written before the code."""
+"""Tests of files/multiday_notice.py (multiday-notice-1230-spec.md), written before the code."""
 import asyncio
 import json
 import sys
