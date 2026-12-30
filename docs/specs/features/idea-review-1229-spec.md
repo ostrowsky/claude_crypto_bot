@@ -138,3 +138,20 @@ Tests, `trader/test_idea_round2.py`: every coin gets its own time, unclear ones 
 - For a filter: the mean of the removed trades below the mean of the kept ones, and false signals removed at least 10 points more than all removed.
 - The luck pool counts all earlier ideas. 2024-26 stays closed.
 - At most five ideas; "no good idea" is a valid end. This round ends with the review on paper; a run needs the operator.
+
+## 12. Round 3 of the author: decision on paper (2026-12-30)
+**No idea for a purchase signal.** One idea of another kind was sent, six classes were given up (votes for buybacks, stablecoins arriving on a chain, OKX borrow rates, on-chain buybacks, year-end tax selling, attention lists), and START on OKX / Bybit coins would be too few signals.
+
+**SUPPLY (do not buy a coin with 5% or more of its released supply unlocking in the next 30 days): NOT RUN, waits for the operator.** Source: three public copies of DefiLlama's once open schedule files. The cause is sound and dated, and it is new data here. Against it:
+- it cannot find a rise; about 3% of START's signals would be touched (the author's rough guess), so the bench cannot see a gain;
+- the original is closed and its interface is paid now, the copies state no licence: whether to use them is the operator's decision;
+- files were written from late 2022 on for projects alive then; 44 coins, 168 heavy coin-months in 2021-23 before the turnover test.
+
+**The author's criticism, checked by own calculation. It is right in five points:**
+1. *The filter condition of section 11 cannot be met by most filters.* START is early in 19.5% of cases: a perfect filter that removes 15% of the signals gains 3.6 points, 10 points need more than 40% removed without a mistake. **Replaced** (before any use): the share of the possible gap, (false removed - all removed) / (what a perfect filter of the same size reaches), at least 25%, and above random removal of the same months in 80% of draws. The hourly impulse reaches 0.3 of 3.6 points: 9%, its verdict stands. The advice of 15 points to GPT was an error and is withdrawn.
+2. *"Above zero without the best 1%" punishes every skewed result.* Random coins at START's bars have -0.45 where START has +0.38. **Replaced:** above the random coins of the same bars cut in the same way.
+3. *All conditions together are much stricter than 80%.* Simulation: an effect that alone passes P >= 80% in 80% of cases passes all four main conditions in 46%, mostly because of the pool of nine ideas in the fair histories; 87% need three standard errors. So nine failures do not show that nothing exists below about 1 pp. The conditions stay (the years are worn out), but **every verdict states the effect it could have seen**.
+4. *Futures inputs, UPGRADE and the rare lines of the missed rises* could not see an effect below about 1 pp: "not shown", not "refuted".
+5. *The live check of START has too little power.* With the +0.46 pp of 2024-26 it shows the advantage at 80% in 46% of cases after 6 months, 58% after 12, 79% after 30. An undecided readout in June 2027 is the likely result and no failure of the rule.
+
+No old verdict is changed by the new wording; closed rules are not judged again.

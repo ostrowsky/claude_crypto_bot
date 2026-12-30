@@ -27,3 +27,5 @@ Derived: early share and cycles of the added signals = (ensemble total - P6 tota
 3. **H1 as a warning.** It is reliably worse than the market for 72 h: compare P6 signals with an H1 impulse in the last 24 h against the other P6 signals, and a purchase put off by 72 h. Choose on 2020-21, check on 2022-23.
 4. **Rule for any filter:** false signals removed minus all signals removed >= 15 points, and cycles kept above random thinning of the same size in 80 of 100 draws. Without it do not train the third model further.
 5. Correct the STRK case: all H1 signals since 12-01, not one.
+
+**Correction, 2026-12-30:** the threshold of 15 points in item 4 of the task was my error: with 10% early signals even a perfect filter that removes 70% of them gains 8 points. Use the share of what a perfect filter of the same size could reach (at least 25%) and random removal of the same months.
