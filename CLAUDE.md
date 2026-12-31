@@ -1612,6 +1612,8 @@ The market over a holding time must end with the series of a pair: token exchang
 Three rules on a coin fallen against the calm market: none chosen on 2020-22, 2023 not opened. Do not lower START's floor for calm times; do not re-test these on 2020-23.
 **Work on the code and talk of the users (`work-and-talk-1231-spec.md`): NOT_PASSED on 2022-23.** Weekly pull requests and issues of 313 coins on GitHub, topics of 57 forums; signal = two weeks at least 1.5 times the twelve before and in the highest tenth. Chosen on 2020-21 of 18: pull requests + 8 ATR (+14.8 pp).
 Check: +0.29 pp a trade [-0.84, +1.50] (80%), P 60%, random coins +0.26, above 9 of 20 runs with moved counts, common book worse than START alone. These counts follow the price more than they lead it. Do not re-test on 2020-23; forums were never judged (too few before 2021). Counts in `trader/runtime/work_talk/`.
+**A surge of trading on the Korean exchanges (`korea-surge-0101-spec.md`): NO RULE on 2020-21, 2022-23 not opened.** Hourly turnover in won, Upbit + Bithumb, 25-57 coins a bar. The price comes first: around a tenfold hour the coin is +2.0% in the 24 h before, +3.0% in the hour, -0.55% in the next 4 h (t -5.5), like a surge on Binance but weaker.
+Four rules (surge, Korea ahead of Binance, crowd before the price, Koreans pay more) x 2 exits: at best above 68 of 100 random draws, 90 needed; B +0.25 / -0.77 / +0.04 / -2.73 pp. Do not re-test on 2020-23. Both exchanges delete the candles of closed markets: compare only with coins they still list.
 
 ### Waiting 4-12 h and buying only if the price is higher: not adopted (2026-12-27, `docs/reports/2026-12-27-review-gpt-confirmation.md`)
 
