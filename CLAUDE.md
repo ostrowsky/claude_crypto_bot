@@ -1610,6 +1610,8 @@ Cascade detector -> CatBoost + B: met its written conditions (+0.54 pp [+0.10, +
 The market over a holding time must end with the series of a pair: token exchanges (COCOS x3560) had spoiled the first run.
 **A lone riser in a calm market (`lone-riser-1231-spec.md`, from NEAR in December): NO RULE.** 11 rules on how a coin rises while START is silent (smoothness, strength on falling bars, turnover, buyers, open interest, crowd, breakout of the own path from a narrow range, a trained model). Chosen on 2020-21: the breakout + B; on 2022-23 -1.96 pp a trade against all coins [-2.28, -1.65] (80%), worse than 100 of 100 random draws. A visible lone rise goes back.
 Three rules on a coin fallen against the calm market: none chosen on 2020-22, 2023 not opened. Do not lower START's floor for calm times; do not re-test these on 2020-23.
+**Work on the code and talk of the users (`work-and-talk-1231-spec.md`): NOT_PASSED on 2022-23.** Weekly pull requests and issues of 313 coins on GitHub, topics of 57 forums; signal = two weeks at least 1.5 times the twelve before and in the highest tenth. Chosen on 2020-21 of 18: pull requests + 8 ATR (+14.8 pp).
+Check: +0.29 pp a trade [-0.84, +1.50] (80%), P 60%, random coins +0.26, above 9 of 20 runs with moved counts, common book worse than START alone. These counts follow the price more than they lead it. Do not re-test on 2020-23; forums were never judged (too few before 2021). Counts in `trader/runtime/work_talk/`.
 
 ### Waiting 4-12 h and buying only if the price is higher: not adopted (2026-12-27, `docs/reports/2026-12-27-review-gpt-confirmation.md`)
 

@@ -1,6 +1,6 @@
 # Work of the developers and talk of the users as a new source (2026-12-31)
 
-- **Status: registered before any count was joined with a price.** Offline research in `trader/work_talk.py`; nothing in the bot changes. No shadow or canary is needed. Rollback: not needed.
+- **Status: NOT_PASSED on 2022-23 (section 7); registered before any count was joined with a price.** Offline research in `trader/work_talk.py`; nothing in the bot changes. No shadow or canary is needed. Rollback: not needed.
 - **Operator, 2026-12-31:** «ищи другой источник данных», after 14 rules for a lone riser in a calm market failed (`lone-riser-1231-spec.md`).
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%.
 - **Data:** bench of `championship-1228-spec.md`, 2020-23, the maximum period of the bench, delisted coins included. **2024-26 prices are not read.**
@@ -49,3 +49,24 @@ The effect the check could have seen is printed beside every verdict. 2022-23 ha
 
 ## 6. Tests before the code (`trader/test_work_talk.py`)
 A week is known only after it closed; later counts change nothing; a new project and a sleeping one are not covered; the highest tenth needs 20 coins; a signal is the first in three weeks; UNSEEN and CALM only remove signals; moved counts keep their values; a planted link is found and noise is not; the choice sends one candidate per source; the check needs every condition and does not run without a choice; a user name in a link gives the owner of the code; a forum page is read to its last topic. A forum that gives the same page again is an error, not a count (found on 2026-12-31: the old address of 0x drops the page number when it redirects; the collection hung there, no wrong count was written).
+
+## 7. Result (2026-12-31): NOT_PASSED, 2022-23 used once, 2024-26 not read
+Covered coins that were ever eligible: WORK 257 (median 129 a week), USERS 200 (85), FORUM 55 (30, but no usable week in 2020, so its candidates could not qualify).
+
+**Description, 2020-21.** Rank correlation inside the week, mean of months (t):
+
+| Source | return of the 14 days before | next 7 | next 14 | next 28 |
+|---|---|---|---|---|
+| WORK | +0.056 (3.3) | +0.032 (2.0) | +0.025 (1.7) | +0.022 (1.3) |
+| USERS | +0.049 (3.2) | +0.021 (1.7) | +0.025 (1.5) | +0.035 (1.7) |
+| FORUM, 10 months | +0.058 (2.0) | -0.025 (-1.3) | -0.045 (-1.7) | -0.057 (-1.7) |
+
+Work and talk follow the price more clearly than they lead it.
+
+**Choice, 2020-21.** Of 18 candidates one qualified: WORK, ANY, X8: +14.8 pp a trade over all coins, above 94 of 100 draws. With exit B every form of WORK and USERS lost to all coins.
+
+**Check, 2022-23.** 637 trades: +0.29 pp a trade [-0.84, +1.50] (80%), P 60%; 2022 -0.70, 2023 +1.38; net +0.34%; above 55 of 100 draws of random covered coins, whose mean is +0.26; above 9 of 20 runs with moved counts. Without the best 1% -1.53 against -1.51 of the draws. Early purchases 5.6% against 6.7% of ordinary ones. The common book with START falls (log growth -0.18 against +0.70 of START alone).
+The check could have seen an advantage of about 1.5 pp a trade; a smaller one is not refuted, but the counts chose coins no better than chance.
+
+**Closed on 2020-23:** these three counts, the growth of two weeks against twelve, the three forms, both exits. No forward record, no look at 2024-26. FORUM was never judged: too few forums before 2021.
+**Next source, counted without prices:** stablecoins held on a coin's own chain (DefiLlama): 2, 12, 50 and 62 chains above 1 M USD in July of 2020, 2021, 2022, 2023, so there is no history to choose a rule on. Not started.
