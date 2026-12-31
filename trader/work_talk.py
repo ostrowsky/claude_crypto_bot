@@ -142,6 +142,9 @@ def topics(site: str, ask=get) -> np.ndarray:
         t = (z or {}).get("topic_list", {}).get("topics", [])
         if not t or page > 1500:
             break
+        if page and [x["id"] for x in t] == last:
+            raise RuntimeError(f"{site} gives the same page again: give the address it redirects to")
+        last = [x["id"] for x in t]
         seen |= {x["id"]: x["created_at"] for x in t}
         if min((x["created_at"] for x in t if not x.get("pinned")), default="9") < MONDAY:
             break

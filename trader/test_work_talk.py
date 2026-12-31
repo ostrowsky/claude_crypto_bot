@@ -131,6 +131,13 @@ class Collect(unittest.TestCase):
         w = M.week(M.T.ms("2022-05-02"))
         self.assertEqual((x[w], x[w + 1], x.sum()), (2, 1, 3))
 
+    def test_forum_that_repeats_its_first_page_is_an_error_not_a_count(self):
+        one = [{"id": i, "created_at": f"2023-07-{i:02d}T10:00:00.000Z"} for i in range(1, 6)]
+        n = []
+        with self.assertRaisesRegex(RuntimeError, "same page"):
+            M.topics("https://f.org", lambda u: n.append(u) or {"topic_list": {"topics": one}})
+        self.assertEqual(len(n), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

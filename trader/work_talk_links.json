@@ -317,5 +317,5 @@
 "ZEC": {"github": ["zcash"], "forum": ["https://forum.zcashcommunity.com"]},
 "ZEN": {"github": ["horizenofficial"], "reddit": ["horizen"]},
 "ZIL": {"github": ["zilliqa"], "reddit": ["zilliqa"]},
-"ZRX": {"github": ["0xproject"], "forum": ["https://gov.0x.org"], "reddit": ["0xproject"]}
+"ZRX": {"github": ["0xproject"], "forum": ["https://forum.0xprotocol.org"], "reddit": ["0xproject"]}
 }}
