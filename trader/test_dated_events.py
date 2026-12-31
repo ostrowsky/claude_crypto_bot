@@ -95,6 +95,20 @@ class Trades(unittest.TestCase):
         self.assertEqual(len(M.trades(D, self.ev(("C0", 40, 100)), "DATE", -4, {})["j"]), 0)
 
 
+    def test_a_calendar_moved_out_of_the_years_is_left_out(self):
+        D = world()                                                              # its first month becomes December 2018
+        D["month"], D["year"] = D["month"] - 1, np.where(D["month"] == D["month"][0], 2018, 2019)
+        ev = self.ev(("C0", 40, 100), ("C1", 40 + 180 * 4, 100 + 180 * 4))
+        t = M.trades(D, ev, "DATE", 0, {})
+        self.assertEqual(t["c"].tolist(), [1])
+        self.assertGreaterEqual(int(t["month"].min()), 0)
+        F = world(n=6 * 7 * 200)
+        F["year"][:] = 2018
+        self.assertEqual(M.fed(F, "DATE", 0, {}), {})
+        F["year"][:] = 2024
+        self.assertEqual(M.fed(F, "DATE", 0, {}), {})
+
+
 class Judge(unittest.TestCase):
     def one(self, gain, seed=0, n=100):
         r = np.random.default_rng(seed)

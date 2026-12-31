@@ -73,7 +73,7 @@ def trades(D: dict, events: list, exit_: str, weeks: int, cache: dict) -> dict:
         if c is None or b is None:
             continue
         e, x = (i + weeks * WEEK for i in b)
-        if e < 1 or x >= n or not D["ok"][e - 1, c] or e < free.get(c, 0):
+        if e < 1 or x >= n or D["year"][e - 1] not in YEARS or not D["ok"][e - 1, c] or e < free.get(c, 0):
             continue
         x = min(x, int(D["last"][e - 1, c]) - 1) if exit_ == "DATE" else _sold(D, e - 1, c, cache)
         free[c] = x
@@ -90,7 +90,7 @@ def fed(D: dict, exit_: str, weeks: int, cache: dict) -> dict:
     out = {}
     for d in MEETINGS:
         e, x, b = (i + weeks * WEEK for i in fed_bars(statement(d)))
-        if e < 1 or b >= len(D["px"]) - 1:
+        if e < 1 or b >= len(D["px"]) - 1 or D["year"][e - 1] not in YEARS or D["year"][b - 1] not in YEARS:
             continue
         if exit_ == "DATE":
             out[d] = e - 1, C.ordinary(D, e, x)

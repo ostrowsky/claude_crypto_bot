@@ -33,7 +33,7 @@ The table of events (coin, release, deadline, notice) is read from the texts and
 
 ## 3. Judgement
 - **Excess** for HOLD and SWAP: net minus the mean of all eligible coins bought and sold at the same moments. For FED: net of the basket minus the mean net of the same basket rule over the moved calendars of the same meeting, since there is no other market to compare with.
-- **Moved calendars:** the whole calendar moved by -26..-2 and +2..+26 weeks, 50 times; weekday, hour, coin and length stay. This is the control for a coin that rose by itself in those years (BNB), and the luck pool: in every moved calendar the best z of the six candidates is taken.
+- **Moved calendars:** the whole calendar moved by -26..-2 and +2..+26 weeks, 50 times; weekday, hour, coin and length stay. This is the control for a coin that rose by itself in those years (BNB), and the luck pool: in every moved calendar the best z of the six candidates is taken. A purchase that the move carries out of 2019-2023 is left out (added after the first run stopped with an error there, before it printed any number).
 - **PASSED** needs all: P(excess > 0) >= 80% by draws of months; at least three years with 8 or more trades, excess positive in all of them but one at most; net > 0; excess above zero without its three best trades; z above the best z of at least 40 of the 50 moved calendars.
 - Printed beside each verdict: the effect the test could have seen.
 - No choice is made between years, so there is no second window. A pass is a proposal of one look at 2024-26 by the operator, with many Launchpool events. A failure closes these questions on 2019-23.
