@@ -51,3 +51,28 @@ Silent bars only. For every descriptor: rank correlation inside the bar with the
 
 ## 7. Tests before the code (`trader/test_lone_riser.py`)
 Own return of a coin that moves with the market is zero; nothing changes when later bars change; a gap leaves no number; the smooth path ranks above the jump; AGAINST counts falling bars only; the first bar in 18; the highest fifth needs ten coins; BASE needs the narrow range; a planted rule beats its random draws and noise does not; choice and check need every condition; the check does not run without a choice; shifted data keep their values and lose their dates.
+
+## 8. Log of round 1
+**2026-12-31**, code cc2a22e, one run each. Chosen BASE + B (the only candidate that met section 4); no futures rule was chosen.
+
+| | trades | excess a trade, pp | 80% | years | random at the same bars | net |
+|---|---|---|---|---|---|---|
+| BASE + B, 2020-21 (choice) | 397 | +1.39 | [-0.37, +3.61] | +1.39 / +1.39 | -0.34, above 96% | +6.94% |
+| BASE + B, 2022-23 (check) | 1 291 | **-1.96** | [-2.28, -1.65] | -2.30 / -1.43 | +0.39, above 0% | -2.13% |
+| START + B, same years | 2 399 | +1.65 | [+1.10, +2.19] | +2.22 / +0.58 | | +2.75% |
+
+- **NOT_PASSED**, below all five fair histories (-0.24..+0.63). The check could have seen 0.42 pp. The common book falls from +0.70 to -0.87 (log, two years).
+- NEWMONEY and DOUBTED, 2022: -1.38 and -1.36 pp with exit B, worse than every one of 100 random draws.
+- **Anatomy:** in silence an own rise goes back. Rank correlation of z3 with the next 3 / 7 / 14 days: 2020-21 -0.043 / -0.016 / -0.013 (t -2.0 / -0.6 / -0.4), 2022 -0.089 / -0.071 / -0.058 (t -3.8 / -3.8 / -4.9). Smooth rises are no better than jumps, buyers and new futures money do not help.
+
+## 9. Round 2, registered after round 1 and before its first run
+**Reason:** the rule looked for the rise after it had become visible; there the coin is already dear. A lone trend begins from the coin's own fall, and START ranked NEAR first one day after its low. So: the coin fell against the market while the market is calm.
+**Seen before this text:** everything in section 8. The sign of z3 in 2020-22 is known, so 2020-22 can only choose. **2023 is unseen for these rules** (only BASE was played there) and is the check.
+
+| Rule | Signal (silent bar, first in 18, no cap) |
+|---|---|
+| DIP | z3 <= -1.5 |
+| DEEP | z14 <= -1.5, the same over 14 days |
+| TURN | z14 <= -1.5 and the own return of the last day >= +1 of its spread: the fall has turned |
+
+Exits B and X8. Choice on 2020-22 by section 4 (all three years positive), one check on 2023 by section 5. S1 (`s1-reversal-universe-1021-spec.md`, the worst pairs of 1-28 days in all markets) lost; new here are the calm market, the market removed and the exit. None chosen = NO_RULE. No third round on these years.

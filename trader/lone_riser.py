@@ -4,6 +4,7 @@
                                               lone_riser.py choose    2020-21 (futures rules: 2022), writes the choice and the anatomy
                                               lone_riser.py fair N    1001-1005, the chosen rules on a fair history
                                               lone_riser.py check     2022-23 (futures rules: 2023), once
+                                              ... round2              the same steps for a coin that fell: 2020-22, then 2023
 Writes trader/runtime/lone_riser/ and docs/audit/results/LONE_RISER.json. Nothing after 2023 is read.
 """
 from __future__ import annotations
@@ -27,7 +28,10 @@ E, T, W, TC, BPD, WORLDS, LEVEL = C.E, C.T, C.E.W, SP.TC, C.BPD, C.WORLDS, C.LEV
 FIT, WEEK, LEAST, DRAWS, HIGH, SEEDS = 180, 42, 25, 100, .8, (42, 1, 2)
 BUYING, FUTURES = ("BUYERS", "STOCKING", "TOGETHER", "LEARNED"), ("NEWMONEY", "DOUBTED")
 PRICE = ("LONE", "SMOOTH", "AGAINST", "UPTURN", "BUYERS", "STOCKING", "BASE", "TOGETHER", "LEARNED")
+FALLEN = ("DIP", "DEEP", "TURN")
+ROUNDS = {"2": {"fallen": (FALLEN, (2020, 2021, 2022), (2023,))}}
 GROUPS = {"price": (PRICE, (2020, 2021), (2022, 2023)), "futures": (FUTURES, (2022,), (2023,))}
+ROUNDS[""] = GROUPS
 EXITS, LEARN = ("B", "X8"), ("z3", "smooth", "against", "upturn", "range", "buydev", "buy3d")
 
 
@@ -76,6 +80,7 @@ def descriptors(c, last, ok, q) -> dict:
         d["against"] = np.where(n >= 10, _sum(np.where(down == 1, g, np.where(np.isfinite(g), 0, np.nan)), WEEK) / (s * np.sqrt(np.maximum(n, 1))), np.nan)
         d["upturn"] = _sum(np.where(np.isfinite(g), np.where(g > 0, q, 0 * q), np.nan), WEEK) / _sum(np.where(np.isfinite(g), q, np.nan), WEEK)
         d["own14"] = _sum(g, 14 * BPD)
+        d["z14"], d["z1"] = d["own14"] / (s * np.sqrt(14 * BPD)), _sum(g, BPD) / (s * np.sqrt(BPD))
         path, full = np.cumsum(np.nan_to_num(g), 0), np.isfinite(_sum(g, 121))
         hi, lo = np.full(g.shape, np.nan), np.full(g.shape, np.nan)
         for i in range(g.shape[1]):
@@ -107,6 +112,7 @@ def rules(d: dict, ok, quiet) -> dict:
     p, z = {k: places(d[k], ok) for k in ("smooth", "against", "upturn", "buydev", "buy3d", "oi3", "accounts", "range") if k in d}, d["z3"]
     with np.errstate(invalid="ignore"):
         up, out = z >= 1, {"LONE": z >= 1.5, "SMOOTH": (z >= 1) & (p["smooth"] >= HIGH), "AGAINST": (z >= 1) & (p["against"] >= HIGH), "UPTURN": (z >= 1) & (p["upturn"] >= HIGH)}
+        out["DIP"], out["DEEP"], out["TURN"] = z <= -1.5, d["z14"] <= -1.5, (d["z14"] <= -1.5) & (d["z1"] >= 1)
         first = d["new_high"] & ~np.vstack([np.zeros((1, z.shape[1]), bool), d["new_high"][:-1]])
         out["BASE"] = fresh(d["new_high"]) & first & (p["range"] <= 1 / 3)
         if "buydev" in d:
@@ -280,16 +286,16 @@ def eligible(D: dict, d: dict, name: str) -> np.ndarray:
     return D["ok"] & np.isfinite(d["oi3" if name == "NEWMONEY" else "accounts"]) if name in FUTURES else D["ok"]
 
 
-def write(out: dict) -> None:
+def write(out: dict, part: str) -> None:
     import provenance as PV
-    (T.RES / "LONE_RISER.json").write_text(json.dumps({"spec": "lone-riser-1231-spec.md", **out, "provenance": PV.block()}, indent=1), encoding="utf-8")
+    (T.RES / f"LONE_RISER{part and '_' + part}.json").write_text(json.dumps({"spec": "lone-riser-1231-spec.md", **out, "provenance": PV.block()}, indent=1), encoding="utf-8")
 
 
-def first() -> None:
+def first(part: str) -> None:
     import provenance as PV
-    D, _, quiet = history(0, True)
+    D, _, quiet = history(0, not part)
     Q, cache, R, best, look = outside(D["names"].tolist()), {}, {}, {}, {}
-    for g, (names, years, _) in GROUPS.items():
+    for g, (names, years, _) in ROUNDS[part].items():
         S, d = signals(D, quiet, Q, names, years)
         look[g] = anatomy(D, d, quiet, years)
         print(g, json.dumps(look[g]), flush=True)
@@ -300,35 +306,35 @@ def first() -> None:
                 print(time.strftime("%H:%M"), f"{n}|{x}", {k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items()}, flush=True)
         best[g] = choose(R[g])
     q = {"chosen": best, "first": R, "anatomy": look, "provenance": PV.block()}
-    (folder() / "choice.json").write_text(json.dumps(q, indent=1), encoding="utf-8")
+    (folder() / f"choice{part}.json").write_text(json.dumps(q, indent=1), encoding="utf-8")
     if not any(best.values()):
-        write({"verdict": "NO_RULE", "chosen": best, "first": R, "anatomy": look})
+        write({"verdict": "NO_RULE", "chosen": best, "first": R, "anatomy": look}, part)
     print("chosen", best)
 
 
-def fair(w: int, q: dict) -> None:
-    f, best = folder() / f"w{w}.json", need(q["chosen"])
+def fair(w: int, q: dict, part: str) -> None:
+    f, best = folder() / f"w{w}{part and '_' + part}.json", need(q["chosen"])
     if f.exists():
         return
     D, _, quiet = history(w, any(n.startswith("LEARNED") for n in best.values()))
     Q, out = outside(D["names"].tolist()), {}
     for g, b in best.items():
         n, x = b.split("|")
-        years = GROUPS[g][2]
+        years = ROUNDS[part][g][2]
         S, _ = signals(D, quiet, Q, (n,), years)
         out[g] = TC.stats(D, C.play(D, S[n], x, {}), years)
     f.write_text(json.dumps(out), encoding="utf-8")
     print("fair", w, "done", flush=True)                            # no number is shown before the check
 
 
-def check(q: dict) -> None:
+def check(q: dict, part: str) -> None:
     best = need(q["chosen"])
-    F = [json.loads((folder() / f"w{w}.json").read_text(encoding="utf-8")) for w in WORLDS]
+    F = [json.loads((folder() / f"w{w}{part and '_' + part}.json").read_text(encoding="utf-8")) for w in WORLDS]
     D, start, quiet = history(0, any(n.startswith("LEARNED") for n in best.values()))
     Q, cache, out = outside(D["names"].tolist()), {}, {}
     for g, b in best.items():
         n, x = b.split("|")
-        years = GROUPS[g][2]
+        years = ROUNDS[part][g][2]
         S, d = signals(D, quiet, Q, (n,), years)
         r, t = measure(D, S[n], x, years, cache, eligible(D, d, n))
         s = C.play(D, TC.inside(D, start, years), "B", cache)
@@ -340,22 +346,24 @@ def check(q: dict) -> None:
         a, c = (SP.caught(up, mid, z["e"].astype(int), z["c"].astype(int)) for z in (s, t))
         out[b] = {"verdict": "PASSED" if passed(r, fairs, shift) else "NOT_PASSED", "check": r, "fair": fairs, "shifted": shift, "sees": 1.683 * (r["80"][1] - r["80"][0]) / 2.563,
                   "large_rises": len(up), "start_catches": 100 * float(a.mean()), "both_catch": 100 * float((a | c).mean()), "start": TC.stats(D, s, years)}
-    write({"candidates": out, **{k: q[k] for k in ("chosen", "first", "anatomy")}})
+    write({"candidates": out, **{k: q[k] for k in ("chosen", "first", "anatomy")}}, part)
     print(json.dumps(out, indent=1))
 
 
 def main(argv=None) -> int:
     import provenance as PV
-    a = sys.argv[1:] if argv is None else argv
+    a = list(sys.argv[1:] if argv is None else argv)
+    part = "2" if a[-1:] == ["round2"] else ""
+    a = a[:-1] if part else a
     if a not in (["data"], ["choose"], ["check"]) and not (len(a) == 2 and a[0] == "fair"):
         print(__doc__)
         return 0
     PV.require_clean()
     if a[0] in ("data", "choose"):
-        data() if a[0] == "data" else first()
+        data() if a[0] == "data" else first(part)
         return 0
-    q = json.loads((folder() / "choice.json").read_text(encoding="utf-8"))
-    fair(int(a[1]), q) if a[0] == "fair" else check(q)
+    q = json.loads((folder() / f"choice{part}.json").read_text(encoding="utf-8"))
+    fair(int(a[1]), q, part) if a[0] == "fair" else check(q, part)
     return 0
 
 

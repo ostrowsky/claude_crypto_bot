@@ -121,6 +121,27 @@ class Signals(unittest.TestCase):
         self.assertFalse(M.rules(d, ok, quiet)["LONE"][380:].any())
 
 
+class Fallen(unittest.TestCase):
+    def test_dip_deep_turn(self):
+        c, last, ok = world()
+        x = np.zeros((N, 3))
+        x[383:401, 0] = -.01                                        # falls now
+        x[330:395, 1:] = -.01                                       # fell for days
+        x[395:401, 1] = .008                                        # and has turned
+        c[:, :3] *= np.exp(np.cumsum(x, 0))
+        d = numbers(c, last, ok)
+        r = M.rules(d, ok, np.ones(N, bool))
+        self.assertTrue(r["DIP"][380:401, 0].any())
+        self.assertTrue(r["DEEP"][330:401, 1].any())
+        self.assertTrue(r["TURN"][395:401, 1].any())
+        self.assertFalse(r["TURN"][395:401, 2].any())
+        self.assertFalse(any(r[k][380:401, 5].any() for k in ("DIP", "TURN")))
+
+    def test_2023_only_in_the_check(self):
+        _, first, second = M.ROUNDS["2"]["fallen"]
+        self.assertEqual((first, second), ((2020, 2021, 2022), (2023,)))
+
+
 class Shift(unittest.TestCase):
     def test_values_kept_dates_lost(self):
         x = np.full((3000, 2), np.nan)
