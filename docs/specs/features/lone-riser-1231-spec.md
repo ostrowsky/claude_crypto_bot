@@ -1,6 +1,6 @@
 # A single coin that rises while the market is calm (2026-12-31)
 
-- **Status: registered before the first run.** Offline research in `trader/lone_riser.py`; nothing in the bot changes. No shadow or canary is needed. Rollback: not needed.
+- **Status: done 2026-12-31, NO RULE.** Round 1: the chosen rule failed on 2022-23. Round 2: nothing met the choice on 2020-22, 2023 was not opened for it. Registered before the first run. Offline research in `trader/lone_riser.py`; nothing in the bot changes. No shadow or canary is needed. Rollback: not needed.
 - **Operator, 2026-12-31:** «найди правило для роста отдельной монеты на спокойном рынке», after NEAR (2.09 on 12-28, 2.55 on 12-31) stayed without a signal.
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%.
 - **Data:** the bench of `championship-1228-spec.md` (all pairs incl. delisted, 4h bars, eligible coins, purchase at the next open, cost 0.30%, 2020-23, the maximum period of the bench). **2024-26 is not read.**
@@ -76,3 +76,22 @@ Own return of a coin that moves with the market is zero; nothing changes when la
 | TURN | z14 <= -1.5 and the own return of the last day >= +1 of its spread: the fall has turned |
 
 Exits B and X8. Choice on 2020-22 by section 4 (all three years positive), one check on 2023 by section 5. S1 (`s1-reversal-universe-1021-spec.md`, the worst pairs of 1-28 days in all markets) lost; new here are the calm market, the market removed and the exit. None chosen = NO_RULE. No third round on these years.
+
+## 10. Log of round 2
+**2026-12-31**, one run. **NO_RULE**: nobody met section 4, so 2023 was not opened for these rules.
+
+| | trades 2020-22 | excess a trade, pp | 80% | 2020 / 2021 / 2022 | above random draws |
+|---|---|---|---|---|---|
+| DIP + B | 3 171 | +0.50 | [-0.33, +1.25] | -0.62 / -1.21 / +1.62 | 66% |
+| DIP + X8 | 2 404 | +5.02 | [+0.04, +11.48] | +46.40 / +1.17 / +0.08 | 59% |
+| DEEP + B | 1 829 | -0.71 | [-2.20, +0.65] | -1.68 / -3.63 / +1.66 | 2% |
+| DEEP + X8 | 1 571 | +0.10 | [-2.29, +2.61] | +2.24 / -0.99 / +0.39 | 0% |
+| TURN + B, X8 | 274, 263 | -0.54, -2.62 | | | too few in 2020 (20, 19) |
+
+- A coin fallen against the calm market is not a purchase either: the return of the ordering is short (3 days, t -3.6) and small, and falling coins also keep falling.
+
+## 11. What follows
+- 14 rules, 28 pairs with an exit. In a calm market neither the shape of a visible lone rise, nor who buys, nor new futures money, nor an own fall before it tells the few lasting rises from the rest. **A visible lone breakout is a reason not to buy:** 1.96 pp worse than other coins at the same bars, both years.
+- So START's floor must not be lowered for calm times on the strength of NEAR or STRK.
+- Closed on 2020-23: these rules and their mixes. No third round here. The bot does not change.
+- Limits: "calm" means that START is silent, not low volatility; the futures rules saw 2022 only; the check years were used by earlier tests.
