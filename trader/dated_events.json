@@ -1,0 +1,1482 @@
+{
+ "spec": "dated-events-0101-spec.md",
+ "source": "Binance notices, read by hand from the texts before any price was joined",
+ "events": [
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-01-17 17:31:35",
+   "deadline": "2019-01-28 15:00",
+   "code": "360022109991",
+   "title": "BitTorrent (BTT) Token Sale Events on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "TRX",
+   "release": "2019-01-17 17:31:35",
+   "deadline": "2019-01-28 15:00",
+   "code": "360022109991",
+   "title": "BitTorrent (BTT) Token Sale Events on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "TRX",
+   "release": "2019-01-22 03:14:39",
+   "deadline": "2019-02-11 00:00",
+   "code": "360022060492",
+   "title": "Binance Will Support the BitTorrent (BTT) Airdrop Program for TRON (TRX) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-02-01 08:32:52",
+   "deadline": "2019-02-25 14:00",
+   "code": "360022556372",
+   "title": "Binance Launchpad Will Host the Fetch.AI Token Sale Event on 25th Feb"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-03-05 11:15:02",
+   "deadline": "2019-03-19 14:00",
+   "code": "360024537792",
+   "title": "Introducing Celer Network (CELR) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "THETA",
+   "release": "2019-03-06 10:53:09",
+   "deadline": "2019-03-12 00:00",
+   "code": "360024584132",
+   "title": "Binance Will Support The Theta Network (THETA) Mainnet Token Swap and Distribution of TFUEL"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "IOST",
+   "release": "2019-03-07 09:58:52",
+   "deadline": "2019-03-08 00:00",
+   "code": "360024642452",
+   "title": "Binance Will Support The IOST Mainnet Token Swap"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-04-01 11:05:26",
+   "deadline": "2019-04-24 00:00",
+   "code": "360026114611",
+   "title": "Introducing the Matic Network (MATIC) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "ZIL",
+   "release": "2019-04-18 03:48:07",
+   "deadline": "2019-04-22 00:00",
+   "code": "360027089171",
+   "title": "Binance Will Support the ZIL Mainnet Token Swap"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "MITH",
+   "release": "2019-04-24 11:37:55",
+   "deadline": "2019-04-25 04:00",
+   "code": "360027503551",
+   "title": "Binance Will Support the Mithril (MITH) Token Migration to Binance Chain"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-05-16 04:37:10",
+   "deadline": "2019-05-26 23:59",
+   "code": "360028476111",
+   "title": "Introducing the Harmony (ONE) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "PHX",
+   "release": "2019-05-20 00:41:17",
+   "deadline": "2019-05-22 04:00",
+   "code": "360028589091",
+   "title": "Binance Will Support the Red Pulse Phoenix (PHX) Token Migration to Binance Chain"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "BCPT",
+   "release": "2019-05-30 11:21:38",
+   "deadline": "2019-05-31 00:00",
+   "code": "360028646412",
+   "title": "Binance Will Support the BCPT, GTO and ARN Token Migration to Binance Chain"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "GTO",
+   "release": "2019-05-30 11:21:38",
+   "deadline": "2019-05-31 00:00",
+   "code": "360028646412",
+   "title": "Binance Will Support the BCPT, GTO and ARN Token Migration to Binance Chain"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "ARN",
+   "release": "2019-05-30 11:21:38",
+   "deadline": "2019-05-31 00:00",
+   "code": "360028646412",
+   "title": "Binance Will Support the BCPT, GTO and ARN Token Migration to Binance Chain"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-06-20 10:35:27",
+   "deadline": "2019-07-01 00:00",
+   "code": "360029716271",
+   "title": "Introducing the Elrond (ERD) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-07-22 10:46:06",
+   "deadline": "2019-07-30 00:00",
+   "code": "360030826332",
+   "title": "Introducing the WINk (WIN) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-08-07 00:40:10",
+   "deadline": "2019-08-24 00:00",
+   "code": "360031770792",
+   "title": "Introducing the Perlin (PERL) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "TRX",
+   "release": "2019-08-12 14:27:10",
+   "deadline": "2019-08-27 16:00",
+   "code": "360032248351",
+   "title": "Binance Will Support the WINk (WIN) Airdrop Program for TRON (TRX) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "BNB",
+   "release": "2019-09-05 15:57:07",
+   "deadline": "2019-09-06 00:00",
+   "code": "360033416091",
+   "title": "Binance Launches JEX Token Airdrop Program For All BNB Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-09-06 09:52:10",
+   "deadline": "2019-09-16 00:00",
+   "code": "360033102832",
+   "title": "Introducing the Band Protocol (BAND) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-10-16 09:44:45",
+   "deadline": "2019-10-23 00:00",
+   "code": "360034864652",
+   "title": "Introducing the Kava (KAVA) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2019-11-25 10:21:07",
+   "deadline": "2019-12-03 00:00",
+   "code": "360036753771",
+   "title": "Introducing the Troy (TROY) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "BNT",
+   "release": "2019-11-28 11:57:25",
+   "deadline": "2020-01-01 05:00",
+   "code": "360036941332",
+   "title": "Binance Will Support the ETHBNT Airdrop for Bancor (BNT) Holders"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "IOTX",
+   "release": "2020-01-14 08:34:54",
+   "deadline": "2020-01-15 00:00",
+   "code": "360038397872",
+   "title": "Binance Will Support the IOTX Mainnet Token Swap"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "WTC",
+   "release": "2020-01-19 00:33:28",
+   "deadline": "2020-01-20 00:00",
+   "code": "360038581292",
+   "title": "Binance Will Support the WTC Mainnet Token Swap"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-01-21 00:51:24",
+   "deadline": "2020-02-03 00:00",
+   "code": "360039024731",
+   "title": "Introducing the WazirX (WRX) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "ONE",
+   "release": "2020-01-23 10:55:32",
+   "deadline": "2020-02-03 02:00",
+   "code": "360038718532",
+   "title": "Binance Will Support the Harmony (ONE) Mainnet Token Swap"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "COCOS",
+   "release": "2020-03-20 06:36:47",
+   "deadline": "2020-03-23 02:00",
+   "code": "360040804492",
+   "title": "Binance Will Support the COCOS Mainnet Token Swap"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "MTL",
+   "release": "2020-03-30 09:52:37",
+   "deadline": "2020-03-30 15:30",
+   "code": "360041649191",
+   "title": "Binance Will Support the Upcoming Proton (XPR) Airdrop to Metal (MTL) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-04-13 09:53:13",
+   "deadline": "2020-04-21 00:00",
+   "code": "360041795572",
+   "title": "Introducing the Cartesi (CTSI) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "TRX",
+   "release": "2020-05-12 10:51:32",
+   "deadline": "2020-05-20 00:00",
+   "code": "360043449331",
+   "title": "Binance Will Support the JUST (JST) Airdrop Program for TRON (TRX) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "NULS",
+   "release": "2020-07-07 05:28:23",
+   "deadline": "2020-07-12 05:20",
+   "code": "4f70a20a895f4d979ed1c2052803aa62",
+   "title": "Upcoming NerveNetwork (NVT) Airdrop to NULS (NULS) Holders Supported on Binance"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-08-05 04:00:09",
+   "deadline": "2020-08-13 00:00",
+   "code": "b8e11c5870ba4d16810839473e69a90d",
+   "title": "Introducing The Sandbox (SAND) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "ADX",
+   "release": "2020-08-20 08:52:01",
+   "deadline": "2020-08-21 00:00",
+   "code": "8dfcb46d18b549c88fe753fab318308b",
+   "title": "Binance Will Support the Adex (ADX) & Ocean Protocol (OCEAN) Smart Contract Swaps"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "OCEAN",
+   "release": "2020-08-20 08:52:01",
+   "deadline": "2020-08-21 14:00",
+   "code": "8dfcb46d18b549c88fe753fab318308b",
+   "title": "Binance Will Support the Adex (ADX) & Ocean Protocol (OCEAN) Smart Contract Swaps"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-09-06 08:22:11",
+   "deadline": "2020-09-09 00:00",
+   "code": "372ac176ec224df7bb53654861555ac3",
+   "title": "Introducing Launchpool, a Secure Way to Farm New Assets - Farm Launchpool’s First Project, Bella Protocol (BEL) By Staking BNB, BUSD or ARPA Tokens."
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "ARPA",
+   "release": "2020-09-06 08:22:11",
+   "deadline": "2020-09-09 00:00",
+   "code": "372ac176ec224df7bb53654861555ac3",
+   "title": "Introducing Launchpool, a Secure Way to Farm New Assets - Farm Launchpool’s First Project, Bella Protocol (BEL) By Staking BNB, BUSD or ARPA Tokens."
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-09-14 08:40:35",
+   "deadline": "2020-09-15 00:00",
+   "code": "2f57ec37dc2a4cc99a3dd817a3f1c37b",
+   "title": "Introducing Wing (WING) on Binance Launchpool! Farm WING By Staking BNB, BUSD & ONT Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "ONT",
+   "release": "2020-09-14 08:40:35",
+   "deadline": "2020-09-15 00:00",
+   "code": "2f57ec37dc2a4cc99a3dd817a3f1c37b",
+   "title": "Introducing Wing (WING) on Binance Launchpool! Farm WING By Staking BNB, BUSD & ONT Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-09-23 08:00:02",
+   "deadline": "2020-09-27 00:00",
+   "code": "fc0f0887467444b099f8cc45300ec682",
+   "title": "Introducing Flamingo (FLM) on Binance Launchpool! Farm FLM By Staking BNB and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-09-28 08:00:02",
+   "deadline": "2020-09-29 00:00",
+   "code": "6d7ec713ae0c40c08cc3cfd9a8fd907a",
+   "title": "Introducing Venus (XVS) on Binance Launchpool! Farm XVS By Staking BNB, BUSD & SXP Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "SXP",
+   "release": "2020-09-28 08:00:02",
+   "deadline": "2020-09-29 00:00",
+   "code": "6d7ec713ae0c40c08cc3cfd9a8fd907a",
+   "title": "Introducing Venus (XVS) on Binance Launchpool! Farm XVS By Staking BNB, BUSD & SXP Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-09-29 09:13:50",
+   "deadline": "2020-10-08 00:00",
+   "code": "44788a90eb204201ae7f4cecb5cfc733",
+   "title": "Introducing the First-ever Double Launch - Alpha Finance Lab (ALPHA) on  Binance Launchpad & Launchpool"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BAND",
+   "release": "2020-09-29 09:13:50",
+   "deadline": "2020-09-30 00:00",
+   "code": "44788a90eb204201ae7f4cecb5cfc733",
+   "title": "Introducing the First-ever Double Launch - Alpha Finance Lab (ALPHA) on  Binance Launchpad & Launchpool"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "ARPA",
+   "release": "2020-09-29 12:05:30",
+   "deadline": "2020-09-29 16:00",
+   "code": "a87d145bd0644720bf93599cc5f5a3de",
+   "title": "Binance Will Support the Bella (BEL) Airdrop Program for ARPA (ARPA) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-10-12 08:00:02",
+   "deadline": "2020-10-19 00:00",
+   "code": "9e27bdc2f5e94733aff13d605e8902de",
+   "title": "Introducing the Injective Protocol (INJ) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-10-22 07:42:56",
+   "deadline": "2020-10-23 00:00",
+   "code": "11ac4e42fde644f4a2ee0c358b689679",
+   "title": "Introducing CertiK (CTK) on Binance Launchpool! Farm CTK By Staking BNB, BUSD & CTK Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-10-26 08:00:02",
+   "deadline": "2020-11-03 00:00",
+   "code": "1c097191f01345b090018ffcd30e445c",
+   "title": "Introducing the Axie Infinity (AXS) Token Sale on Binance Launchpad"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "ANT",
+   "release": "2020-10-27 04:00:16",
+   "deadline": "2020-10-28 00:00",
+   "code": "e9b44a61eec443e991bc9fa7d2505b11",
+   "title": "Binance Will Support the Aragon (ANT) Smart Contract Swap & Upgrade"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "KAVA",
+   "release": "2020-11-02 08:00:04",
+   "deadline": "2020-11-03 00:00",
+   "code": "039dc84994d74e498305c1b1b74b7c17",
+   "title": "Introducing Hard Protocol (HARD) on Binance Launchpool! Farm HARD By Staking BNB, BUSD & KAVA Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-11-13 08:00:06",
+   "deadline": "2020-11-14 00:00",
+   "code": "c1d9156771ac4b519db015ca6eff3973",
+   "title": "Introducing Unifi Protocol DAO (UNFI) on Binance Launchpool! Farm UNFI By Staking BNB, BUSD & ETH Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "XRP",
+   "release": "2020-11-25 11:02:16",
+   "deadline": "2020-12-12 00:00",
+   "code": "78c11feba44d443998cf7a5329539e91",
+   "title": "Binance Will Support the Spark (SPARK) Airdrop Program for XRP (XRP) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "XEM",
+   "release": "2020-12-04 07:00:01",
+   "deadline": "2021-01-14 11:07",
+   "code": "983a85523b36455b8d802b2c3723fa5f",
+   "title": "Binance Will Support the Symbol (XYM) Airdrop Program for NEM (XEM) Holders"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "GNT",
+   "release": "2020-12-04 11:00:00",
+   "deadline": "2020-12-07 00:00",
+   "code": "a41ae46cd3ef4a76b502730e6e5baaee",
+   "title": "Binance Will Support Golem (GNT) Token Swap to GLM"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-12-14 11:00:01",
+   "deadline": "2020-12-15 00:00",
+   "code": "7aa2c0949f0244c8a9f51bef80143b0c",
+   "title": "Introducing Juventus and Paris Saint-Germain Fan Tokens on Binance Launchpool! Farm JUV and PSG tokens By Staking BNB, BUSD & CHZ Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "CHZ",
+   "release": "2020-12-14 11:00:01",
+   "deadline": "2020-12-15 00:00",
+   "code": "7aa2c0949f0244c8a9f51bef80143b0c",
+   "title": "Introducing Juventus and Paris Saint-Germain Fan Tokens on Binance Launchpool! Farm JUV and PSG tokens By Staking BNB, BUSD & CHZ Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "ANKR",
+   "release": "2020-12-22 06:08:50",
+   "deadline": "2020-12-24 01:20",
+   "code": "be517700a940423c8d88f9947c83e01f",
+   "title": "Binance Will Support the OnX.Finance (ONX) Airdrop Program for Ankr (ANKR) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-12-22 10:00:00",
+   "deadline": "2020-12-23 00:00",
+   "code": "fcf9a1563a0345869bf1898c888cc4ce",
+   "title": "Introducing Reef Finance (REEF) on Binance Launchpool! Farm REEF By Staking BNB, BUSD & DOT Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "DOT",
+   "release": "2020-12-22 10:00:00",
+   "deadline": "2020-12-23 00:00",
+   "code": "fcf9a1563a0345869bf1898c888cc4ce",
+   "title": "Introducing Reef Finance (REEF) on Binance Launchpool! Farm REEF By Staking BNB, BUSD & DOT Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "MBL",
+   "release": "2020-12-22 11:00:04",
+   "deadline": "2020-12-23 06:00",
+   "code": "c8d8534b4b7a4d73a959dc3ff39af30c",
+   "title": "Binance Will Support the Cobak (CBK) Airdrop Program for MovieBloc (MBL) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2020-12-23 10:00:01",
+   "deadline": "2020-12-24 00:00",
+   "code": "2d09f64f2f9649ae93c111fc0096b361",
+   "title": "Introducing OG, Atlético de Madrid and AS Roma Fan Tokens on Binance Launchpool! Farm OG, ATM & ASR By Staking BNB, BUSD & CHZ Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "CHZ",
+   "release": "2020-12-23 10:00:01",
+   "deadline": "2020-12-24 00:00",
+   "code": "2d09f64f2f9649ae93c111fc0096b361",
+   "title": "Introducing OG, Atlético de Madrid and AS Roma Fan Tokens on Binance Launchpool! Farm OG, ATM & ASR By Staking BNB, BUSD & CHZ Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-01-07 10:00:05",
+   "deadline": "2021-01-08 00:00",
+   "code": "ccc3db0c88734132b07ce4c2e02cf973",
+   "title": "Introducing Bitcoin Standard Hashrate Token (BTCST) on Binance Launchpool! Farm BTCST By Staking BNB, BUSD & BTC Tokens"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "COCOS",
+   "release": "2021-01-18 10:19:36",
+   "deadline": "2021-01-18 22:00",
+   "code": "f555f8013eff42bc9c91eaa48b9da24b",
+   "title": "Binance Will Support the Cocos-BCX (COCOS) 1,000:1 Redenomination Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-01-28 10:00:05",
+   "deadline": "2021-01-29 00:00",
+   "code": "2f63e7cee26b4560968c7eddf6297edb",
+   "title": "Introducing Litentry (LIT) on Binance Launchpool! Farm LIT By Staking BNB, BUSD & DOT Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "DOT",
+   "release": "2021-01-28 10:00:05",
+   "deadline": "2021-01-29 00:00",
+   "code": "2f63e7cee26b4560968c7eddf6297edb",
+   "title": "Introducing Litentry (LIT) on Binance Launchpool! Farm LIT By Staking BNB, BUSD & DOT Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-02-01 13:30:19",
+   "deadline": "2021-02-08 00:00",
+   "code": "3a599775d4474e299c3aed3455e12478",
+   "title": "Introducing the SafePal (SFP) Token Sale With a New Binance Launchpad Subscription Format!"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "WAVES",
+   "release": "2021-02-05 07:44:56",
+   "deadline": "2021-02-10 00:00",
+   "code": "f0b8996fcc834c5086922afe20125179",
+   "title": "Binance Will Support the Neutrino Token (NSBT) Airdrop Program for Waves (WAVES) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "QTUM",
+   "release": "2021-02-10 08:10:49",
+   "deadline": "2021-02-12 15:00",
+   "code": "9ba712cc2d2043bbb28e47e590706c02",
+   "title": "Binance Will Support the QiSwap (QI) Airdrop Program for Qtum (QTUM) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-02-18 10:00:14",
+   "deadline": "2021-02-19 00:00",
+   "code": "020710be61de4e259b1420c59b790c2d",
+   "title": "Introducing DODO (DODO) on Binance Launchpool! Farm DODO By Staking BNB, BETH & BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "KEY",
+   "release": "2021-02-20 06:11:10",
+   "deadline": "2021-02-28 00:00",
+   "code": "a976b8105e0c48179b29c1757f9a623f",
+   "title": "Binance Will Support the SelfKey (KEY) & KeyFi (KEYFI) Airdrop Program for SelfKey (KEY) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "IOST",
+   "release": "2021-02-24 07:42:39",
+   "deadline": "2021-02-25 08:00",
+   "code": "1c5f143554b0479ea0d349122b175b81",
+   "title": "Binance Will Support the Donnie Finance (DON) Airdrop Program for IOST (IOST) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-03-09 10:00:05",
+   "deadline": "2021-03-10 00:00",
+   "code": "35c213a6b14f40d1a14376bfe9f417b1",
+   "title": "Introducing My Neighbor Alice (ALICE) on Binance Launchpool! Farm ALICE By Staking BNB, BUSD & CHR Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "CHR",
+   "release": "2021-03-09 10:00:05",
+   "deadline": "2021-03-10 00:00",
+   "code": "35c213a6b14f40d1a14376bfe9f417b1",
+   "title": "Introducing My Neighbor Alice (ALICE) on Binance Launchpool! Farm ALICE By Staking BNB, BUSD & CHR Tokens"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "BTCST",
+   "release": "2021-03-11 09:52:05",
+   "deadline": "2021-03-15 02:00",
+   "code": "2c08ba9e1a1b409fb6a4a2cb2f5ed58b",
+   "title": "Binance Will Support the BTC Standard Hashrate Token (BTCST) 1:10 Redenomination Plan"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "LOOM",
+   "release": "2021-03-13 11:52:06",
+   "deadline": "2021-03-14 14:00",
+   "code": "d47a8921af924844a6c9456dd556cd31",
+   "title": "Binance Will Support the Loom Network (LOOM) Contract Swap/Upgrade"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "DREP",
+   "release": "2021-03-19 08:08:44",
+   "deadline": "2021-03-22 00:00",
+   "code": "51eb4f0351194fab957bb23cc6ee52dd",
+   "title": "Binance Will Support the DREP (DREP) 100:1 Redenomination Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-03-30 08:00:05",
+   "deadline": "2021-04-07 00:00",
+   "code": "4620c8a2a87c42978519750964af7aa4",
+   "title": "Introducing the Tokocrypto (TKO) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "NPXS",
+   "release": "2021-03-31 03:21:48",
+   "deadline": "2021-04-05 00:00",
+   "code": "8bdcb060635b491d912247fb00603d4d",
+   "title": "Binance Will Support the Pundi X (NPXS) Token Migration & Redenomination Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "FET",
+   "release": "2021-04-09 11:05:22",
+   "deadline": "2021-04-13 23:59",
+   "code": "61c5a8c3063143e89727f0343c2cf80b",
+   "title": "Binance Will Support the Mettalex (MTLX) Airdrop Program for Fetch.ai (FET) Holders"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "SNM",
+   "release": "2021-04-21 06:09:09",
+   "deadline": "2021-04-26 00:00",
+   "code": "d6d077209e774b5fa72f5683d5ea8db8",
+   "title": "Binance Will Support the SONM (SNM) 10:1 Redenomination Plan"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "KNC",
+   "release": "2021-05-12 01:55:08",
+   "deadline": "2021-05-17 02:00",
+   "code": "46398ed8e121442a8f7502369540c0fe",
+   "title": "Binance Will Support the Kyber Network (KNC) Contract Swap"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "XVS",
+   "release": "2021-05-14 12:34:21",
+   "deadline": "2021-05-17 04:18",
+   "code": "7e9d5fa946fd4a889deb45c63a76e304",
+   "title": "Binance Will Support the Venus Reward Token (VRT) Airdrop Program for Venus (XVS) Holders"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "AXS",
+   "release": "2021-05-19 12:35:39",
+   "deadline": "2021-05-24 02:00",
+   "code": "c9526b7b378141f2b77e5393466f45ab",
+   "title": "Binance Will Support the Axie Infinity (AXS) & Smooth Love Potion (SLP) Contract Swap"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "SLP",
+   "release": "2021-05-19 12:35:39",
+   "deadline": "2021-05-24 02:00",
+   "code": "c9526b7b378141f2b77e5393466f45ab",
+   "title": "Binance Will Support the Axie Infinity (AXS) & Smooth Love Potion (SLP) Contract Swap"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "AGI",
+   "release": "2021-05-26 06:55:53",
+   "deadline": "2021-05-28 05:00",
+   "code": "54cc6f779ec2419ea6b94d88769a517f",
+   "title": "Binance Will Support the SingularityNET (AGI) Hard Fork and Token Migration Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-06-01 08:00:06",
+   "deadline": "2021-06-02 00:00",
+   "code": "aff3429ff6c74775b4e20fc23377f142",
+   "title": "Introducing Automata (ATA) on Binance Launchpool! Farm ATA By Staking BNB, BUSD & DOT Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "DOT",
+   "release": "2021-06-01 08:00:06",
+   "deadline": "2021-06-02 00:00",
+   "code": "aff3429ff6c74775b4e20fc23377f142",
+   "title": "Introducing Automata (ATA) on Binance Launchpool! Farm ATA By Staking BNB, BUSD & DOT Tokens"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "SUN",
+   "release": "2021-06-08 09:32:07",
+   "deadline": "2021-06-14 00:00",
+   "code": "f923f2e4056843a9a9b87beb2aaa2f31",
+   "title": "Binance Will Support the SUN (SUN) Token Migration & Redenomination Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "TRX",
+   "release": "2021-06-08 12:52:19",
+   "deadline": "2021-06-10 12:00",
+   "code": "ba650472785243d0b997fe5aae4f5d4f",
+   "title": "Binance Will Support the APENFT (NFT) Airdrop Program for TRON (TRX), BitTorrent (BTT) and JUST (JST) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "BTT",
+   "release": "2021-06-08 12:52:19",
+   "deadline": "2021-06-10 12:00",
+   "code": "ba650472785243d0b997fe5aae4f5d4f",
+   "title": "Binance Will Support the APENFT (NFT) Airdrop Program for TRON (TRX), BitTorrent (BTT) and JUST (JST) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "JST",
+   "release": "2021-06-08 12:52:19",
+   "deadline": "2021-06-10 12:00",
+   "code": "ba650472785243d0b997fe5aae4f5d4f",
+   "title": "Binance Will Support the APENFT (NFT) Airdrop Program for TRON (TRX), BitTorrent (BTT) and JUST (JST) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-06-24 08:13:03",
+   "deadline": "2021-06-25 00:00",
+   "code": "2717f4e91d5a476493ba5380f12f8ebc",
+   "title": "Introducing Klaytn (KLAY) on Binance Launchpool! Farm KLAY by Staking BNB & BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-07-15 08:00:01",
+   "deadline": "2021-07-23 00:00",
+   "code": "6f89120a6dfa4dd2b6a7e14e2912a1e1",
+   "title": "Introducing the Coin98 (C98) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "BQX",
+   "release": "2021-08-10 03:05:47",
+   "deadline": "2021-08-16 02:00",
+   "code": "25e17090279543948c8c7d27ab1668d1",
+   "title": "Binance Will Support the Voyager Token (BQX) Token Swap to Voyager Token (VGX)"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-08-19 08:01:37",
+   "deadline": "2021-08-20 00:00",
+   "code": "3e99653fbe67405fb69e1b6d5b93bb06",
+   "title": "Introducing Mobox (MBOX) on Binance Launchpool! Farm MBOX by Staking BNB, MBOX and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "MBOX",
+   "release": "2021-08-19 08:01:37",
+   "deadline": "2021-08-20 00:00",
+   "code": "3e99653fbe67405fb69e1b6d5b93bb06",
+   "title": "Introducing Mobox (MBOX) on Binance Launchpool! Farm MBOX by Staking BNB, MBOX and BUSD Tokens"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "DATA",
+   "release": "2021-08-27 04:04:31",
+   "deadline": "2021-08-30 02:00",
+   "code": "fbf9fd008da0499cadcbe6824bf137ac",
+   "title": "Binance Will Support the Streamr (DATA) Token Migration Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "IOST",
+   "release": "2021-09-24 05:02:41",
+   "deadline": "2021-09-30 08:00",
+   "code": "6ad1a1abb8104b9fa8400a30bed73525",
+   "title": "Binance Will Support the Second Round of Donnie Finance (DON) Airdrop Program for IOST (IOST) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-09-29 10:00:06",
+   "deadline": "2021-10-08 00:00",
+   "code": "be1c7f558fca417a9da6974e8c294d83",
+   "title": "Introducing the Beta Finance (BETA) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-10-13 08:00:24",
+   "deadline": "2021-10-21 00:00",
+   "code": "7e2ab0778e4b409d857dedcb2d4da175",
+   "title": "Introducing the Lazio Fan Token (LAZIO) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "CDT",
+   "release": "2021-10-14 05:49:05",
+   "deadline": "2021-10-18 02:00",
+   "code": "96e8866829784919a739c1855d21ef76",
+   "title": "Binance Will Support the Blox (CDT) Rebrand to ssv.network (SSV) & Redenomination Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "OMG",
+   "release": "2021-10-25 07:37:26",
+   "deadline": "2021-11-12 00:00",
+   "code": "ccb567574cb14c528b3e5e8e69752c6a",
+   "title": "Binance Will Support the Boba Token (BOBA) Airdrop Program for OMG Network (OMG) Holders"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-10-28 08:00:06",
+   "deadline": "2021-10-29 00:00",
+   "code": "28c68286fe9340cd97740774b4e13af9",
+   "title": "Introducing Mines of Dalarnia (DAR) on Binance Launchpool! Farm DAR By Staking BNB and BUSD"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "PHB",
+   "release": "2021-10-29 07:23:20",
+   "deadline": "2021-11-01 02:00",
+   "code": "3ff40fefd7b54cfc9f745cce0d9dbd37",
+   "title": "Binance Will Support the Phoenix Global (PHB) Token Migration & Redenomination Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-11-05 10:00:05",
+   "deadline": "2021-11-16 00:00",
+   "code": "14e4354e11444c7092934e618f5eac64",
+   "title": "Introducing the FC Porto Fan Token (PORTO) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-11-10 08:00:03",
+   "deadline": "2021-11-11 00:00",
+   "code": "fbc8651b81304e6196a3afa5b209614e",
+   "title": "Introducing Manchester City Fan Token (CITY) on Binance Launchpool! Farm CITY by Staking BNB, CHZ and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "CHZ",
+   "release": "2021-11-10 08:00:03",
+   "deadline": "2021-11-11 00:00",
+   "code": "fbc8651b81304e6196a3afa5b209614e",
+   "title": "Introducing Manchester City Fan Token (CITY) on Binance Launchpool! Farm CITY by Staking BNB, CHZ and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "AVAX",
+   "release": "2021-11-15 08:00:09",
+   "deadline": "2021-11-16 00:00",
+   "code": "b1ed4c326ca8403793a9cfbec11eb3f4",
+   "title": "Introducing BENQI (QI) on Binance Launchpool! Farm QI by Staking BNB, AVAX and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-11-26 13:00:03",
+   "deadline": "2021-11-27 00:00",
+   "code": "75b743ac71ea44be8eb5cac9848b859a",
+   "title": "Introducing Santos FC Fan Token (SANTOS) on Binance Launchpool! Farm SANTOS By Staking BNB and BUSD"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-12-02 08:00:29",
+   "deadline": "2021-12-03 00:00",
+   "code": "abb604b11bc94a1291b463ba22e07cea",
+   "title": "Introducing Merit Circle (MC) on Binance Launchpool! Farm MC by Staking BNB, MC and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "MC",
+   "release": "2021-12-02 08:00:29",
+   "deadline": "2021-12-03 00:00",
+   "code": "abb604b11bc94a1291b463ba22e07cea",
+   "title": "Introducing Merit Circle (MC) on Binance Launchpool! Farm MC by Staking BNB, MC and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-12-06 08:00:06",
+   "deadline": "2021-12-14 00:00",
+   "code": "74919dcc12fa4c8984ab6ab781ea16b5",
+   "title": "Introducing the Voxies (VOXEL) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "BZRX",
+   "release": "2021-12-16 13:30:18",
+   "deadline": "2021-12-20 02:00",
+   "code": "dff27dc6bcbb432c902bcbea5e24ddfa",
+   "title": "Binance Will Support the bZx Protocol Token (BZRX) Token Swap & Redenomination Plan to OokiDAO Token (OOKI)"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2021-12-17 08:00:25",
+   "deadline": "2021-12-18 00:00",
+   "code": "48ad3adac7c145758c789af7f3f4d2f5",
+   "title": "Introducing Highstreet (HIGH) on Binance Launchpool! Farm HIGH by Staking BNB and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "XRP",
+   "release": "2021-12-21 05:18:44",
+   "deadline": "2021-12-24 20:00",
+   "code": "45605c2192e14056b4eea9fc2fbb7282",
+   "title": "Binance Will Support the Sologenic (SOLO) Airdrop Program for XRP (XRP) Holders"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "BTT",
+   "release": "2022-01-10 11:15:59",
+   "deadline": "2022-01-17 02:00",
+   "code": "2722e6da4f5141dd9b2fb07b5b1f3f75",
+   "title": "Binance Will Support the BitTorrent (BTT) Token Migration, Redenomination and Renaming Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2022-01-11 08:00:06",
+   "deadline": "2022-01-20 00:00",
+   "code": "4875ad4e8084442a8831623cd7cccfb2",
+   "title": "Introducing the League of Kingdoms (LOKA) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2022-01-25 11:02:55",
+   "deadline": "2022-01-26 00:00",
+   "code": "5faa6bc0dad5445a9bb0d431872ada91",
+   "title": "Introducing Anchor Protocol (ANC) on Binance Launchpool! Farm ANC by Staking BNB, LUNA and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "LUNA",
+   "release": "2022-01-25 11:02:55",
+   "deadline": "2022-01-26 00:00",
+   "code": "5faa6bc0dad5445a9bb0d431872ada91",
+   "title": "Introducing Anchor Protocol (ANC) on Binance Launchpool! Farm ANC by Staking BNB, LUNA and BUSD Tokens"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2022-02-15 09:00:18",
+   "deadline": "2022-02-21 00:00",
+   "code": "fe1d19f71c6f48668c170fff27da795b",
+   "title": "Introducing the Alpine F1® Team Fan Token (ALPINE) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2022-03-01 09:00:35",
+   "deadline": "2022-03-09 00:00",
+   "code": "990c437588574f9c914de4c00679a7cd",
+   "title": "Introducing the STEPN (GMT) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "ANY",
+   "release": "2022-03-24 10:00:12",
+   "deadline": "2022-03-30 04:00",
+   "code": "d14ebaed2c2d40d591ad377653009151",
+   "title": "Binance Will Support the Anyswap (ANY) Token Migration and Renaming Plan"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "INJ",
+   "release": "2022-04-01 09:15:20",
+   "deadline": "2022-04-11 10:00",
+   "code": "64c09de652f94a639868aecffbe7b013",
+   "title": "Binance Will Support the Mainnet Swap of ERC20 Injective Protocol (INJ)"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "GXS",
+   "release": "2022-04-14 13:16:50",
+   "deadline": "2022-04-25 04:00",
+   "code": "bdfb52830f2f4bfcba496f3f92876b5c",
+   "title": "Binance Will Support the GXChain (GXS) Mainnet Swap & Redenomination Plan to REI Network (REI)"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "EPS",
+   "release": "2022-04-22 05:00:02",
+   "deadline": "2022-05-09 04:00",
+   "code": "cf9526489aa041508f4cd57612f34119",
+   "title": "Binance Will Support the Ellipsis (EPS) Token Migration, Redenomination and Ticker Change to EPX"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2022-04-28 08:00:04",
+   "deadline": "2022-04-29 00:00",
+   "code": "ea7c702d59a84dc29e2ed7ab3ad24c38",
+   "title": "Introducing Project Galaxy (GAL) on Binance Launchpool! Farm GAL By Staking BNB, BUSD and CAKE"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "CAKE",
+   "release": "2022-04-28 08:00:04",
+   "deadline": "2022-04-29 00:00",
+   "code": "ea7c702d59a84dc29e2ed7ab3ad24c38",
+   "title": "Introducing Project Galaxy (GAL) on Binance Launchpool! Farm GAL By Staking BNB, BUSD and CAKE"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "RUNE",
+   "release": "2022-06-02 09:09:23",
+   "deadline": "2022-06-06 04:00",
+   "code": "ad8d5f890de44ccaaf5b9a67b9e6e71e",
+   "title": "Binance Will Support the Mainnet Swap of BEP2 THORChain (RUNE)"
+  },
+  {
+   "kind": "HOLD",
+   "part": "airdrop",
+   "coin": "OGN",
+   "release": "2022-06-20 08:00:01",
+   "deadline": "2022-07-05 00:00",
+   "code": "7f7464e238fa45409b454912e874cb5f",
+   "title": "Binance Will Support the Origin Dollar Governance (OGV) Airdrop for Origin Protocol (OGN) Holders"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "RAMP",
+   "release": "2022-06-27 08:00:18",
+   "deadline": "2022-07-04 04:00",
+   "code": "0a445bbdac634512886df1bdce74f3da",
+   "title": "Binance Will Support the RAMP (RAMP) Token Swap, Redenomination & Rebranding Plan to LeverFi (LEVER)"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "POLY",
+   "release": "2022-09-26 09:00:04",
+   "deadline": "2022-10-10 03:00",
+   "code": "25556b2e078740f1b1e7357a7aa6a94d",
+   "title": "Binance Will Support the Polymath (POLY) Mainnet Swap and Rebranding Plan to Polymesh (POLYX)"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "VIDT",
+   "release": "2022-10-19 10:00:05",
+   "deadline": "2022-10-31 03:00",
+   "code": "ef40b40af1944bc9b399ad9c52861a04",
+   "title": "Binance Will Support the VIDT Datalink (VIDT) Token Swap, Redenomination & Rebranding Plan to VIDT DAO (VIDT)"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2022-10-31 09:30:14",
+   "deadline": "2022-11-01 00:00",
+   "code": "73d44e64598c446cb4ec2f83b776c2f0",
+   "title": "Introducing Hashflow (HFT) on Binance Launchpool! Farm HFT by Staking BNB and BUSD"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "STMX",
+   "release": "2022-11-17 04:35:05",
+   "deadline": "2022-11-21 03:00",
+   "code": "97eb3195f9604f6389d3a8175dd95df2",
+   "title": "Binance Will Support the StormX (STMX) Contract Swap"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2022-11-23 08:00:10",
+   "deadline": "2022-12-01 00:00",
+   "code": "6491cd5c4a9548cc9f8f5a40a31f1ec6",
+   "title": "Introducing the Hooked Protocol (HOOK) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "MFT",
+   "release": "2022-12-20 09:02:16",
+   "deadline": "2023-01-03 03:00",
+   "code": "8d28d328f7b94cf89850fe7e796881d7",
+   "title": "Binance Will Support the Mainframe (MFT) Token Swap, Redenomination & Rebranding Plan to Hifi Finance (HIFI)"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "GTO",
+   "release": "2023-01-16 06:10:04",
+   "deadline": "2023-01-30 03:00",
+   "code": "2300adb470e54d4ba8db292e54e85a93",
+   "title": "Binance Will Support the Gifto (GTO) Token Swap to Gifto (GFT)"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "BNX",
+   "release": "2023-02-10 04:30:03",
+   "deadline": "2023-02-16 03:00",
+   "code": "4d23ada51a2e4fa182835c77d51ba1a9",
+   "title": "Binance Will Support the BinaryX (BNX) Token Swap and Redenomination Plan"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "TRX",
+   "release": "2023-02-17 09:01:02",
+   "deadline": "2023-02-27 04:00",
+   "code": "494f53e94eb64adc8335b88f7e14006a",
+   "title": "Binance Will Support the TRON (TRX) Contract Swap"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "STG",
+   "release": "2023-03-01 04:00:27",
+   "deadline": "2023-03-06 04:00",
+   "code": "6f80531261b64e30bd53c803529922fa",
+   "title": "Binance Will Support the Stargate Finance (STG) Contract Swap"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-03-16 14:24:34",
+   "deadline": "2023-03-22 00:00",
+   "code": "81e9da9067c847dfa3afd959e521c32a",
+   "title": "Introducing the Space ID (ID) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-03-30 07:50:43",
+   "deadline": "2023-03-31 00:00",
+   "code": "5a2799614fe74897aa1c77d1100805c6",
+   "title": "Introducing Radiant Capital (RDNT) on Binance Launchpool! Farm RDNT by Staking BNB and TUSD"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-04-21 07:46:39",
+   "deadline": "2023-04-28 00:00",
+   "code": "1d762131ed2c434fa78044ab69d6b099",
+   "title": "Introducing the Open Campus (EDU) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-04-30 16:00:31",
+   "deadline": "2023-05-01 00:00",
+   "code": "f76980d5d5e54d80b1348fd446e8f5d3",
+   "title": "Introducing Sui (SUI) on Binance Launchpool! Farm SUI by Staking BNB and TUSD"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "GALA",
+   "release": "2023-05-10 04:30:17",
+   "deadline": "2023-05-15 15:00",
+   "code": "71635ff032a048939fa1fca3476ea35c",
+   "title": "Binance Will Support the Gala (GALA) Contract Swap"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "COCOS",
+   "release": "2023-05-18 04:55:04",
+   "deadline": "2023-05-29 08:00",
+   "code": "45852dc155b641bc9e1c23bc41d8ded6",
+   "title": "Binance Will Support the Cocos-BCX (COCOS) Token Swap & Rebranding Plan to COMBO (COMBO)"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-06-13 11:55:00",
+   "deadline": "2023-06-14 00:00",
+   "code": "a28d005ed545464cbb9a3661c26e6b38",
+   "title": "Introducing Maverick Protocol (MAV) on Binance Launchpool! Farm MAV by Staking BNB and TUSD"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-07-03 10:00:24",
+   "deadline": "2023-07-04 00:00",
+   "code": "8baee8ca20d64074ba503aa3963e952e",
+   "title": "Introducing Pendle (PENDLE) on Binance Launchpool! Farm PENDLE by Staking BNB and TUSD"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-07-10 09:21:09",
+   "deadline": "2023-07-17 00:00",
+   "code": "6ad1921b56fb4b369f9cf3e4449e62e2",
+   "title": "Introducing the Arkham (ARKM) Token Sale on Binance Launchpad!"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "QUICK",
+   "release": "2023-07-10 13:40:02",
+   "deadline": "2023-07-17 03:00",
+   "code": "50b38ae7b25a45a7854c94ab67a1e7d0",
+   "title": "Binance Will Support the QuickSwap (QUICK) Token Swap and Redenomination Plan"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-08-01 07:03:24",
+   "deadline": "2023-08-02 00:00",
+   "code": "b1d3b4df9cb34f679783a4fdb891f643",
+   "title": "Introducing Sei (SEI) on Binance Launchpool! Farm SEI by Staking BNB, TUSD and FDUSD"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "AVA",
+   "release": "2023-08-24 03:05:10",
+   "deadline": "2023-08-28 03:00",
+   "code": "f2abc33b6b2c4b1489173a077f883277",
+   "title": "Binance Will Support the Travala.com (AVA) Contract Swap and Rebranding Plan to AVA (AVA)"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-10-10 09:52:19",
+   "deadline": "2023-10-11 00:00",
+   "code": "ae2def9640ef49c1979e1d995d32cd77",
+   "title": "Introducing Neutron (NTRN) on Binance Launchpool! Farm NTRN by Staking BNB, TUSD and FDUSD"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "BIFI",
+   "release": "2023-10-13 06:21:47",
+   "deadline": "2023-10-16 23:00",
+   "code": "d9e5fd9209ad43ce8b5889987b8d846c",
+   "title": "Binance Will Support the Beefy (BIFI) Contract Swap"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "MC",
+   "release": "2023-10-25 05:05:03",
+   "deadline": "2023-11-07 03:00",
+   "code": "0b171519f1824ee288af7343ec91ce33",
+   "title": "Binance Will Support the Merit Circle (MC) Token Swap, Redenomination and Rebranding to Beam (BEAMX)"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-10-27 14:09:09",
+   "deadline": "2023-10-28 00:00",
+   "code": "90ccca2c5d6946ef9439dae41a517578",
+   "title": "Introducing Memecoin (MEME) on Binance Launchpool! Farm MEME by Staking BNB, TUSD and FDUSD"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "ENJ",
+   "release": "2023-10-30 05:05:02",
+   "deadline": "2023-10-31 03:00",
+   "code": "259b21089abd4e0d9e9c2c37adfdb1ae",
+   "title": "Binance Will Support the Enjin Coin (ENJ) Mainnet Swap"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "TOMO",
+   "release": "2023-11-06 09:30:14",
+   "deadline": "2023-11-20 03:00",
+   "code": "034eee2293964e26b915b1ec5c42972a",
+   "title": "Binance Will Support the TomoChain (TOMO) Rebranding to Viction (VIC)"
+  },
+  {
+   "kind": "SWAP",
+   "part": "swap",
+   "coin": "TVK",
+   "release": "2023-11-17 03:30:03",
+   "deadline": "2023-11-27 03:00",
+   "code": "1493a2222fa549ce93f7101abe0941bf",
+   "title": "Binance Will Support the Virtua (TVK) Token Swap and Rebranding to Vanar (VANRY)"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-12-11 12:05:11",
+   "deadline": "2023-12-13 00:00",
+   "code": "2cb7b8a617b548e5b765bcb0f3beb680",
+   "title": "Introducing Fusionist (ACE) on Binance Launchpool! Farm ACE by Staking BNB and FDUSD"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-12-19 10:37:39",
+   "deadline": "2023-12-20 00:00",
+   "code": "a5cb4da2b55b401fb0a9c32ca15e9ebd",
+   "title": "Introducing NFPrompt (NFP) on Binance Launchpool Fair Mode! Farm NFP by Staking BNB, FDUSD and TUSD"
+  },
+  {
+   "kind": "HOLD",
+   "part": "launch",
+   "coin": "BNB",
+   "release": "2023-12-26 10:03:58",
+   "deadline": "2023-12-28 00:00",
+   "code": "1c5f644e22b44e0f90404e0aea216525",
+   "title": "Introducing Sleepless AI (AI) on Binance Launchpool! Farm AI by Staking BNB, FDUSD and TUSD"
+  }
+ ]
+}
