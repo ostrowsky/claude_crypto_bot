@@ -28,3 +28,5 @@ Excess = net minus the mean of all eligible coins over the same bars; draws of m
 
 ## Tests before the code (`trader/test_lending.py`)
 First open an hour after the reading; BNB, unknown coins and the future column are left out; moved dates keep the coin; a purchase must earn and a warning must fall; 80 of 100.
+
+The first run stopped with an error while writing and printed no result; mended with a test, no rule changed.

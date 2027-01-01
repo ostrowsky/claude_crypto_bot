@@ -50,7 +50,7 @@ def judge(kind: str, t: dict, luck: list) -> dict:
     x = {**t, "excess": sign * t["excess"], "net": t["net"] if sign > 0 else -t["excess"]}
     s, z = S.judge_event(x), [sign * v for v in luck]
     return {**s, "net": float(t["net"].mean()), "median": float(np.median(t["net"])), "won": 100 * float((t["net"] > 0).mean()), "excess": float(t["excess"].mean()),
-            "above": sum(s["gain"] > v for v in z), "verdict": "PASSED" if S.passed(s, z) else "NOT_PASSED"}
+            "above": int(sum(s["gain"] > v for v in z)), "verdict": "PASSED" if S.passed(s, z) else "NOT_PASSED"}
 
 
 def run() -> None:
@@ -81,7 +81,7 @@ def run() -> None:
                 pick += [(j, int(r.choice(w)))] if w else []
             luck.append(float(buy(pick)["excess"].mean()))
         far = [float(buy(moved(ev, d))["excess"].mean()) for d in SHIFTS]
-        out[kind] = {**judge(kind, t, luck), "luck": luck, "moved": far, "above_moved": [sum(t["excess"].mean() > v for v in far), len(far)],
+        out[kind] = {**judge(kind, t, luck), "luck": luck, "moved": far, "above_moved": [int(sum(t["excess"].mean() > v for v in far)), len(far)],
                      "without_best_1pct": S.C.without_best(t["excess"]), "trades": [[names[int(c)], int(y), round(float(n), 2), round(float(x), 2)] for c, y, n, x in zip(t["c"], t["year"], t["net"], t["excess"])]}
         print(kind, json.dumps({a: b for a, b in out[kind].items() if a not in ("luck", "moved", "trades")}), "\n luck", np.percentile(luck, [10, 50, 90]).round(2), "moved", np.percentile(far, [10, 50, 90]).round(2), flush=True)
     (T.RES / "LENDING.json").write_text(json.dumps({"spec": "lending-borrow-0101-spec.md", **out, "provenance": PV.block()}, indent=1), encoding="utf-8")

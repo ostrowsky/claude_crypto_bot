@@ -1,4 +1,5 @@
 """Tests of docs/specs/features/lending-borrow-0101-spec.md."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -41,6 +42,7 @@ class Judge(unittest.TestCase):
 
     def test_a_warning_must_fall(self):
         s = L.judge("RISE", self.t(-1), [0.] * 100)
+        json.dumps(s)                                                  # can be written down
         self.assertEqual(s["verdict"], "PASSED")
         self.assertLess(s["excess"], 0)
         self.assertEqual(L.judge("RISE", self.t(-1), [-9.] * 21 + [0.] * 79)["verdict"], "NOT_PASSED")
