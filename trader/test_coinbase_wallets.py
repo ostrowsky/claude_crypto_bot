@@ -78,7 +78,7 @@ class Table(unittest.TestCase):
             self.assertTrue(0 < b - a <= 14 * 86_400_000, e)
             if e["opened"] and b - a < 14 * 86_400_000 - 60_000:
                 self.assertTrue(300_000 <= b - ms(e["opened"]) < 300_000 + 4 * 3_600_000, e)      # the sale needs no knowledge of the future
-            self.assertIsNotNone(M.bars(a, b), e)
+        self.assertEqual([e["coin"] for e in C if M.bars(ms(e["release"]), ms(e["deadline"])) is None], ["BLZ"])      # 8 h: not bought by the 12 h rule
 
     def test_cake(self):
         C = [e for e in self.E if e["kind"] == "CAKE"]
