@@ -1,7 +1,7 @@
 {
  "spec": "protocol-fixes-1105-spec.md P6",
  "rule": "Every look at a held-out window (2026-01-01.. for the trader; 2018-2022 for BH19; the July-October 2026 half of the bot's entries) is listed here with its alpha before or with its result. A test (trader/test_protocol_fixes.py) checks that every trader/runtime/experiments/*_OPENED* marker is listed. Program-wide reading: with N looks, a single accept is credible at alpha 0.05/N.",
- "updated": "2026-12-27",
+ "updated": "2027-01-01",
  "looks": [
   {
    "id": "E1-P1",
@@ -386,6 +386,14 @@
    "alpha": 0.2,
    "marker": "COIN_MODEL_LOOK.json",
    "outcome": "NOT_PASSED: advantage +0.34 pp [0.07, 0.61] repeated, net -0.15% a week"
+  },
+  {
+   "id": "BNB-LAUNCHPOOL",
+   "window": "BNB before Launchpool starts, 2024-01-01..2026-12-31 (dates new; prices already used)",
+   "date": "2027-01-01",
+   "alpha": 0.2,
+   "marker": "BNB_LAUNCHES.json",
+   "outcome": "TRIAL level passed: +1.61 pp [0.73, 2.38] on 25 trades; all of it in 2024 H1, -0.22 on the 13 trades since August 2024; no signal proposed"
   }
  ]
 }
