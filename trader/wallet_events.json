@@ -1,0 +1,537 @@
+{
+ "spec": "coinbase-wallets-0101-spec.md",
+ "source": "COINBASE: first outgoing transfer of the token from the Coinbase wallets (Ethereum logs), opening = first trade on Coinbase; CAKE: PancakeSwap sale contracts, creation and start block (BNB chain)",
+ "events": [
+  {
+   "kind": "COINBASE",
+   "coin": "CHZ",
+   "release": "2021-06-15 02:18:49",
+   "deadline": "2021-06-17 20:00",
+   "opened": "2021-06-17 16:08:00",
+   "tx": "0x0b834debb6cac96274cfb57de7987d62b05c12e043e12b6df4c60080476302b0"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "SHIB",
+   "release": "2021-06-15 07:55:43",
+   "deadline": "2021-06-29 07:55",
+   "opened": "2021-09-09 16:12:00",
+   "tx": "0xbf77ed65a89e02e0d8e901f096f74876a78942404c95b7ed68d82b5f0ded882a"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "MASK",
+   "release": "2021-07-13 21:42:14",
+   "deadline": "2021-07-15 20:00",
+   "opened": "2021-07-15 16:49:00",
+   "tx": "0x97df240615244eadce474f7fb1ece1615151d49f94b65ab63b97be539e5c5d40"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "FET",
+   "release": "2021-07-26 02:15:56",
+   "deadline": "2021-07-27 20:00",
+   "opened": "2021-07-27 16:06:00",
+   "tx": "0x9bdc52f43526f8f96564d611e03602bbf147b85054bfd90370940a2703499149"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "ORN",
+   "release": "2021-08-09 15:34:12",
+   "deadline": "2021-08-11 20:00",
+   "opened": "2021-08-11 19:07:00",
+   "tx": "0xf4902d47ca3d03a657dfb341a18efbf9373d795fda9f96f0fce8f04d9cc755bb"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "IOTX",
+   "release": "2021-08-09 15:36:46",
+   "deadline": "2021-08-11 20:00",
+   "opened": "2021-08-11 19:07:00",
+   "tx": "0x859d885475c87a6d986eb08ffb93cd6fc1600c65b0fc359cbf59ece5f6207dc6"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "AXS",
+   "release": "2021-08-11 19:51:29",
+   "deadline": "2021-08-12 20:00",
+   "opened": "2021-08-12 19:05:00",
+   "tx": "0xbb91d48eba12bdc6461115a5f8f75b1f768e6be342e9225d24283cb9866d23a3"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "TRU",
+   "release": "2021-08-11 19:52:07",
+   "deadline": "2021-08-12 20:00",
+   "opened": "2021-08-12 19:05:00",
+   "tx": "0x1fec66c3bdcbabdcd5120206b239da9b650ec465f2cfff3542eebeab0b81fb72"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "COTI",
+   "release": "2021-08-26 00:29:12",
+   "deadline": "2021-08-27 00:00",
+   "opened": "2021-08-26 22:29:00",
+   "tx": "0x1a59f8ebdd0f42fce075731438e55197eeaaf297a20e3e4e1b92432b1f7e0bd7"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "YFII",
+   "release": "2021-08-31 19:23:27",
+   "deadline": "2021-09-01 20:00",
+   "opened": "2021-09-01 16:40:00",
+   "tx": "0xbb1bb9f31fb311d4999e5c2d092d736a631d5b6cf2848708826e1ccf6bbcabcf"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "BADGER",
+   "release": "2021-10-13 20:11:36",
+   "deadline": "2021-10-14 20:00",
+   "opened": "2021-10-14 16:14:00",
+   "tx": "0x7f434e16dd1bf1f798550019648b1a525985ea0bdf7ed8565cac757e28a56969"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "ARPA",
+   "release": "2021-10-18 18:52:25",
+   "deadline": "2021-10-19 20:00",
+   "opened": "2021-10-19 16:09:00",
+   "tx": "0xd9c610c9eb02cceb132f618f6375c5dff9958fcdaf9cf5769acd0d052335e8c9"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "PERP",
+   "release": "2021-10-18 19:00:18",
+   "deadline": "2021-10-19 20:00",
+   "opened": "2021-10-19 16:09:00",
+   "tx": "0xd60d8d42a8ccd16b55e876fbaabea80650c006b7bfe515294115c6752a8690ea"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "GALA",
+   "release": "2021-11-15 19:59:18",
+   "deadline": "2021-11-16 20:00",
+   "opened": "2021-11-16 17:23:00",
+   "tx": "0xa977cafd83f2d922e6ab57c6c6227e5982676489b9e3d131468b74758442e651"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "SUPER",
+   "release": "2021-12-06 18:33:52",
+   "deadline": "2021-12-07 20:00",
+   "opened": "2021-12-07 17:25:00",
+   "tx": "0x7b6604577e3626537c86e677684dd331357fc1df5aa98976ca95115de1b17e52"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "POLS",
+   "release": "2021-12-07 04:36:56",
+   "deadline": "2021-12-07 20:00",
+   "opened": "2021-12-07 17:25:00",
+   "tx": "0x61c24771270aa09c196476098ee9218035747171a1804607ce54f8a76c95827d"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "IDEX",
+   "release": "2021-12-07 05:56:47",
+   "deadline": "2021-12-07 20:00",
+   "opened": "2021-12-07 17:25:00",
+   "tx": "0x32aa71720c8082d309a3f84081aa1ebd6b0f56bb54faf99e02dac75743f7cd16"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "MDT",
+   "release": "2021-12-08 23:35:06",
+   "deadline": "2021-12-09 20:00",
+   "opened": "2021-12-09 17:14:00",
+   "tx": "0x9a353e3970409a276b22bd882358ff7241f1d3854b7df5ca964e74752e9512fc"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "BLZ",
+   "release": "2021-12-09 08:18:26",
+   "deadline": "2021-12-09 20:00",
+   "opened": "2021-12-09 17:14:00",
+   "tx": "0x26b7cc5485719f412936d93066923a7a4633ea322bc2615da95579dce1a350f7"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "DIA",
+   "release": "2022-01-24 20:00:52",
+   "deadline": "2022-01-25 20:00",
+   "opened": "2022-01-25 18:22:00",
+   "tx": "0x2b2603730d30042383b2ce51405e4195ae8cbba3d0d95a9c76539ab034e7394d"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "UNFI",
+   "release": "2022-01-25 03:40:04",
+   "deadline": "2022-01-25 20:00",
+   "opened": "2022-01-25 18:22:00",
+   "tx": "0x0fbfd5c085106ed768582d71ef36cb8858659f20b3e807f688c69fc0c5e55028"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "RNDR",
+   "release": "2022-02-02 21:04:23",
+   "deadline": "2022-02-03 20:00",
+   "opened": "2022-02-03 19:28:00",
+   "tx": "0x885bc0f3bf7b129fb483d8c30985045d6147cc4d375b7d62274ef97f642f28c5"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "ALICE",
+   "release": "2022-02-15 17:57:30",
+   "deadline": "2022-02-24 20:00",
+   "opened": "2022-02-24 17:16:00",
+   "tx": "0xf8b1f54ce86e1b6d63ef140cff0a17809d9d8600be6977096dce40b756a6f9bc"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "HIGH",
+   "release": "2022-03-08 08:01:16",
+   "deadline": "2022-03-09 00:00",
+   "opened": "2022-03-08 22:44:00",
+   "tx": "0x86831de1a70e81bc7c64ce23bc4ee041fafac2fdd59e01ee9c2a9eb7d118f3b8"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "ERN",
+   "release": "2022-03-08 11:02:42",
+   "deadline": "2022-03-09 00:00",
+   "opened": "2022-03-08 22:32:00",
+   "tx": "0xfe1d75ef38877ecaf739239973ce5250fca1259195cd7ce27ad4ad5e9765c1e9"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "SAND",
+   "release": "2022-05-25 19:33:49",
+   "deadline": "2022-05-26 20:00",
+   "opened": "2022-05-26 16:22:00",
+   "tx": "0x93d91ad295a5a141e99fb0cbd1abaf9c4ed4967d3c11906c73f039089ef27ac6"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "C98",
+   "release": "2022-06-07 05:21:53",
+   "deadline": "2022-06-07 20:00",
+   "opened": "2022-06-07 16:13:00",
+   "tx": "0xb1ce9e5e27747092fda19af756c4246597bc3fa935760aa52f7ee75dd96264b3"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "FIS",
+   "release": "2022-06-14 05:47:32",
+   "deadline": "2022-06-16 20:00",
+   "opened": "2022-06-16 16:41:00",
+   "tx": "0xed37ed7bbd979c817835c646fb59f9806e23c497fafc6290921ac3e01bf753cb"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "POND",
+   "release": "2022-06-14 12:03:22",
+   "deadline": "2022-06-16 20:00",
+   "opened": "2022-06-16 16:13:00",
+   "tx": "0xaf707f61987868f3729b869b0b985c31ffbe27a3bb8c2f13ff7eca768cb692a0"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "DAR",
+   "release": "2022-06-14 15:34:38",
+   "deadline": "2022-06-16 20:00",
+   "opened": "2022-06-16 16:15:00",
+   "tx": "0x9ecbdbd0d55ad82b76b61d79923c10ef66d082340df303deeeccbee8e5ab9574"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "ATA",
+   "release": "2022-06-15 19:45:16",
+   "deadline": "2022-06-16 20:00",
+   "opened": "2022-06-16 16:15:00",
+   "tx": "0x4bd827054e546ed98bb1cc379c06b228efd4040dbc80415d9123642302334441"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "DREP",
+   "release": "2022-06-22 17:40:49",
+   "deadline": "2022-06-23 20:00",
+   "opened": "2022-06-23 18:18:00",
+   "tx": "0x3970633bdb49b72087e9a8776dbe8e97b8df8b57c170219a8d05f0b9201017e3"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "MTL",
+   "release": "2022-07-20 17:49:44",
+   "deadline": "2022-07-21 20:00",
+   "opened": "2022-07-21 18:22:00",
+   "tx": "0xe410b65d82c5a51d2a391398ef1a2972473cb6cb084fe5a889078c2c7decb9b0"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "RARE",
+   "release": "2022-08-02 01:04:05",
+   "deadline": "2022-08-02 20:00",
+   "opened": "2022-08-02 16:14:00",
+   "tx": "0x788357a96d3826b0ca67eb0b5c90867fadd1ed31d6827c9ca3d78b7ea9d0256c"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "CELR",
+   "release": "2022-08-15 22:06:39",
+   "deadline": "2022-08-16 20:00",
+   "opened": "2022-08-16 16:12:00",
+   "tx": "0x3e1517ee441512ae0bcf9559a43568d513c3e48c25782104e8443754bf82db7f"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "OOKI",
+   "release": "2022-08-29 18:00:58",
+   "deadline": "2022-08-30 20:00",
+   "opened": "2022-08-30 16:12:00",
+   "tx": "0xedc7aa0033841e0e9fc5ce11bb8e0f0505405b868f557f895bae64239acb711c"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "ELF",
+   "release": "2022-09-07 22:47:19",
+   "deadline": "2022-09-21 22:47",
+   "opened": null,
+   "tx": "0xb7a973e0bf3ee981fe1b8a26c35e4d01be00723667a9b47b13c80a87c1485370"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "MC",
+   "release": "2022-09-07 23:58:46",
+   "deadline": "2022-09-21 23:58",
+   "opened": null,
+   "tx": "0x9e39fed2cabbfc68b8b72cb2b06204bec1a77c62c890b0c8baeb5bf834e1fffb"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "LDO",
+   "release": "2022-11-16 23:59:11",
+   "deadline": "2022-11-17 20:00",
+   "opened": "2022-11-17 17:12:00",
+   "tx": "0x05da0d2fc564f6bde06d57a0ac005fbbf281ad47924be658ff66ff4fda7b3593"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "T",
+   "release": "2023-01-26 06:04:11",
+   "deadline": "2023-01-26 20:00",
+   "opened": "2023-01-26 17:52:00",
+   "tx": "0xefefce8f0b1b54071e66b31b95a554be118f0d633ab08488ab4007c3338da33d"
+  },
+  {
+   "kind": "COINBASE",
+   "coin": "AUDIO",
+   "release": "2023-01-26 06:42:23",
+   "deadline": "2023-01-26 20:00",
+   "opened": "2023-01-26 17:52:00",
+   "tx": "0x72bb177b401aab2e2a42aa7315a3bb04093d7a511680eb8e770d25acb241c505"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2020-11-20 11:15:00",
+   "deadline": "2020-11-20 13:00",
+   "sale": "blink"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2020-12-21 05:26:00",
+   "deadline": "2020-12-23 07:02",
+   "sale": "ditto"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2020-12-28 04:14:00",
+   "deadline": "2021-01-05 07:08",
+   "sale": "tenet"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-01-07 06:03:00",
+   "deadline": "2021-01-13 09:03",
+   "sale": "helmet"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-01-18 06:31:00",
+   "deadline": "2021-01-21 08:00",
+   "sale": "soteria"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-02-16 03:53:00",
+   "deadline": "2021-02-16 09:10",
+   "sale": "berry"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-03-04 03:02:00",
+   "deadline": "2021-03-04 09:01",
+   "sale": "watch"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-03-08 05:42:00",
+   "deadline": "2021-03-10 09:05",
+   "sale": "belt"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-04-15 07:36:00",
+   "deadline": "2021-04-15 09:01",
+   "sale": "horizon"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-05-18 10:02:00",
+   "deadline": "2021-05-20 09:00",
+   "sale": "hotcross"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-05-25 02:37:00",
+   "deadline": "2021-05-27 13:00",
+   "sale": "kalmar"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-10-26 04:37:00",
+   "deadline": "2021-10-27 10:06",
+   "sale": "dkt"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-11-02 07:09:00",
+   "deadline": "2021-11-04 07:37",
+   "sale": "dar"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-11-15 02:04:00",
+   "deadline": "2021-11-16 11:31",
+   "sale": "porto"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-11-29 13:19:00",
+   "deadline": "2021-12-01 10:34",
+   "sale": "santos"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2021-12-14 12:46:00",
+   "deadline": "2021-12-21 13:01",
+   "sale": "dpt"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-01-11 04:04:00",
+   "deadline": "2022-01-18 14:07",
+   "sale": "froyo"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-02-11 07:49:00",
+   "deadline": "2022-02-18 09:01",
+   "sale": "era"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-03-06 04:19:00",
+   "deadline": "2022-03-11 09:00",
+   "sale": "duet"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-07-05 03:03:00",
+   "deadline": "2022-07-07 11:00",
+   "sale": "trivia"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-07-29 04:34:00",
+   "deadline": "2022-08-04 11:01",
+   "sale": "peel"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-08-23 06:25:00",
+   "deadline": "2022-08-30 12:00",
+   "sale": "wom"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-09-16 11:24:00",
+   "deadline": "2022-09-21 12:02",
+   "sale": "hoop"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-09-24 16:14:00",
+   "deadline": "2022-09-28 11:58",
+   "sale": "co"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-10-17 02:55:00",
+   "deadline": "2022-10-18 11:58",
+   "sale": "wmx"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-10-27 12:39:00",
+   "deadline": "2022-10-27 13:01",
+   "sale": "mgp"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2022-12-12 07:27:00",
+   "deadline": "2022-12-15 12:01",
+   "sale": "squad"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2023-01-13 12:51:00",
+   "deadline": "2023-01-16 11:57",
+   "sale": "arena"
+  },
+  {
+   "kind": "CAKE",
+   "coin": "CAKE",
+   "release": "2023-07-21 11:46:00",
+   "deadline": "2023-07-26 12:00",
+   "sale": "sable"
+  }
+ ]
+}
