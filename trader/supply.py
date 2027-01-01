@@ -54,10 +54,10 @@ def weekly(d: np.ndarray) -> np.ndarray:
     return np.stack([np.median(x[max(0, k - 2):k + 1], 0) for k in w])
 
 
-def week_of_bar() -> np.ndarray:
+def week_of_bar(n: int = 0, day0: str = DAY0) -> np.ndarray:
     """Last week whose Sunday ended a whole day before the open that follows the bar; -1 before the first."""
-    t = T.ms(T.START) + (np.arange(E.N, dtype=np.int64) + 1) * P.BAR_MS
-    return np.maximum((t - T.ms(DAY0) - 2 * DAY) // (7 * DAY), -1)
+    t = T.ms(T.START) + (np.arange(n or E.N, dtype=np.int64) + 1) * P.BAR_MS
+    return np.maximum((t - T.ms(day0) - 2 * DAY) // (7 * DAY), -1)
 
 
 def numbers(w: np.ndarray) -> dict:
