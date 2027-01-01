@@ -81,6 +81,16 @@ class Slow(unittest.TestCase):
         self.assertFalse(S.slowed(S.numbers(y)).any())
 
 
+class Play(unittest.TestCase):
+    def test_trades_carry_their_month(self):
+        old, S.C.play = S.C.play, lambda D, m, name, cache: {"j": np.array([1., 2.]), "net": np.zeros(2)}
+        try:
+            t = S.play({"month": np.array([600, 601, 612]), "year": np.array([2020, 2020, 2021])}, None, {})
+        finally:
+            S.C.play = old
+        self.assertEqual((t["month"].tolist(), t["year"].tolist()), ([601, 612], [2020, 2021]))
+
+
 class Judge(unittest.TestCase):
     M = np.repeat(np.arange(600, 648), 10)
 

@@ -92,6 +92,12 @@ def slowed(q: dict) -> np.ndarray:
 
 
 # ------------------------------------------------------------------ judgement
+def play(D: dict, m, cache: dict) -> dict:
+    t = C.play(D, m, "B", cache)
+    j = t["j"].astype(int)
+    return {**t, "month": D["month"][j], "year": D["year"][j]}
+
+
 def judge_filter(a: dict, k: dict, skipped) -> dict:
     g = E.gain(k["excess"], k["month"], k["year"], (a["excess"], a["month"], a["year"]))
     rest = np.sort(skipped)[3:]
@@ -145,14 +151,14 @@ def run() -> None:
     q, wb = numbers(w), week_of_bar()
     year = (D["year"] >= 2020)[:, None]
     start = E.mask(D, "START")
-    a = C.play(D, start, "B", cache)
+    a = play(D, start, cache)
     spread = lambda H: np.where((wb >= 0)[:, None], H[np.maximum(wb, 0)], False)        # noqa: E731
     first, cover = np.argmax(D["ok"], 0), np.isfinite(q["i4"]).any(0)
     print("covered", int(cover.sum()), "START trades", len(a["j"]), flush=True)
 
     def sift(H, full=False):
         h = spread(H)
-        k = C.play(D, start & ~h, "B", cache)
+        k = play(D, start & ~h, cache)
         if not full:
             return float(k["excess"].mean() - a["excess"].mean())
         v = h[a["j"].astype(int), a["c"].astype(int)]
@@ -178,7 +184,7 @@ def run() -> None:
     def buy(V):
         m = np.zeros(D["ok"].shape, bool)
         m[j[keep]] = V[keep]
-        return C.play(D, m & D["ok"] & year, "B", cache)
+        return play(D, m & D["ok"] & year, cache)
     ev = slowed(q)
     t = buy(ev)
     G = judge_event(t)

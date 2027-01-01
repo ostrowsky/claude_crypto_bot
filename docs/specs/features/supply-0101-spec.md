@@ -35,3 +35,5 @@ Excess = net minus the mean of all eligible coins at the same moments; draws of 
 
 ## 4. Tests before the code (`trader/test_supply.py`)
 Median of past days only, seven days of patience, use two days later; issue; flags last 16 weeks; the filter leaves the unknown alone; a slowdown is one event, a steady, dead or single-step supply none; three trades cannot carry a pass; 80 of 100; swaps stay inside the age group and among covered coins.
+
+The first run stopped with an error before it printed any result (trades came without their month); mended with a test of its own, no rule changed.
