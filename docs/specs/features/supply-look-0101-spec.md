@@ -21,3 +21,5 @@ Printed beside it: false signals and real starts removed, result without the bes
 
 ## Tests before the code (`trader/test_supply_look.py`)
 Table begins on a Sunday, is used a whole day later and reaches the last bar; the asset with the same price is taken, occasional agreement is not enough; trades follow the stop and the opens, a held coin is not bought again; other coins are refused; two years of three, 80 of 100; the look cannot be taken twice; the registered numbers.
+
+The first start stopped with an error before any outcome was printed: the table of outcomes carries six empty days after the last candle. They are now cut, with a test; no rule changed.

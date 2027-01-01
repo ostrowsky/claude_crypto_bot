@@ -120,7 +120,10 @@ def start(V: dict, D: dict, O: dict, own: dict, liquid) -> np.ndarray:
 
 def bench(V: dict, names: list, z) -> dict:
     """The dictionary championship.play reads, from the 2024-26 tables."""
-    n = len(V["net"])
+    n = min(len(V["net"]), len(z["o"]))
+    if np.isfinite(V["net"][n:]).any():
+        raise SystemExit("outcomes after the last candle")
+    V = {k: v[:n] for k, v in V.items()}
     if [str(s) for s in z["names"]] != names:
         raise SystemExit("the supply table has other coins")
     o = z["o"][:n]
@@ -150,7 +153,7 @@ def look() -> None:
     V, liquid = F.table(D0, O)
     with np.load(folder() / "look.npz") as z:
         D, daily = bench(V, [str(s) for s in D0["coins"]] + [str(s) for s in O["names"]], z), z["daily"]
-    hit = start(V, D0, O, own, liquid) & D["ok"]
+    hit = start(V, D0, O, own, liquid)[:len(D["ok"])] & D["ok"]
     w = S.weekly(daily)
     q, wb, cache = S.numbers(w), S.week_of_bar(len(hit), DAY0), {}
     a = S.play(D, hit, cache)

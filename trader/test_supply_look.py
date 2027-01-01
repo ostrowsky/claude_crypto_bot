@@ -63,6 +63,14 @@ class Bench(unittest.TestCase):
         self.assertAlmostEqual(t["net"][0], 100 * (self.o[7, 0] / self.o[4, 0] * S.P.KEEP - 1))
         self.assertAlmostEqual(t["excess"][0], t["net"][0] - 100 * ((self.o[7] / self.o[4]).mean() * S.P.KEEP - 1))
 
+    def test_empty_bars_after_the_last_candle_are_cut(self):
+        add = lambda v, e: np.concatenate([v, np.full((6, 2), e, v.dtype)])       # noqa: E731
+        V = {"net": add(self.V["net"], np.nan), "stop": add(self.V["stop"], -1), "early": add(self.V["early"], np.nan)}
+        self.assertEqual(len(L.bench(V, ["A", "B"], self.z)["ok"]), 40)
+        V["net"][42] = 1
+        with self.assertRaises(SystemExit):
+            L.bench(V, ["A", "B"], self.z)
+
     def test_other_coins_are_refused(self):
         with self.assertRaises(SystemExit):
             L.bench(self.V, ["B", "A"], self.z)
