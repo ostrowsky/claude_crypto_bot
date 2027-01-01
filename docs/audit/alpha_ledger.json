@@ -394,6 +394,14 @@
    "alpha": 0.2,
    "marker": "BNB_LAUNCHES.json",
    "outcome": "TRIAL level passed: +1.61 pp [0.73, 2.38] on 25 trades; all of it in 2024 H1, -0.22 on the 13 trades since August 2024; no signal proposed"
+  },
+  {
+   "id": "SUPPLY-FILTER",
+   "window": "START trades on all liquid coins, 2024-01-01..2026-12-25 (supply new; trades already seen in total)",
+   "date": "2027-01-01",
+   "alpha": 0.2,
+   "marker": "SUPPLY_LOOK.json",
+   "outcome": "NOT_PASSED 0 of 2: skip at 0.05% -0.28 pp [-0.50, -0.05], at 2% -0.03 [-0.12, 0.07]"
   }
  ]
 }

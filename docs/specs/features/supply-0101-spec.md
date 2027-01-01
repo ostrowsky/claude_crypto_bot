@@ -1,6 +1,6 @@
 # New coins put into circulation (2027-01-01)
 
-- **Status: FILTER PASSED on 2020-23, small; SLOW NOT_PASSED (section 5). Waits for one look at 2024-26 by the operator. Registered before any of these numbers was joined with a return.** Research in `trader/supply.py`; the bot does not change. No shadow or canary is needed. Rollback: not needed.
+- **Status: FILTER PASSED on 2020-23, small; SLOW NOT_PASSED (section 5). **The look at 2024-26 was taken on 2027-01-01 and FAILED for both thresholds (`supply-look-0101-spec.md`): closed.** Registered before any of these numbers was joined with a return.** Research in `trader/supply.py`; the bot does not change. No shadow or canary is needed. Rollback: not needed.
 - **Operator, 2027-01-01:** «запусти субагента по поиску другого источника данных. проверяй предложенные им данные на бэктестах. координируй его поиски». Round 2; round 1 is `coinbase-wallets-0101-spec.md`.
 - **Truth harness:** TH-01, TH-03, TH-04, TH-05, TH-08, TH-10, TH-11, TH-12, TH-13. Level: trial, 80%.
 - **Data:** bench of `championship-1228-spec.md`, 2020-23. **Nothing after 2023 is read.**
