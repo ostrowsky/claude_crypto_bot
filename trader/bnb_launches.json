@@ -1,0 +1,216 @@
+{
+ "spec": "bnb-launches-look-0101-spec.md",
+ "source": "Binance notices 2024-26, release time and start of farming read from the texts before any price was joined",
+ "events": [
+  {
+   "coin": "BNB",
+   "release": "2024-01-03 09:36:04",
+   "deadline": "2024-01-05 00:00",
+   "code": "dae94618815044679412f00409625d0a",
+   "title": "Introducing Xai (XAI) on Binance Launchpool! Farm XAI by Staking BNB, FDUSD and TUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-01-15 12:24:45",
+   "deadline": "2024-01-16 00:00",
+   "code": "d408406a0b594b2d82206f7ea9ca60bc",
+   "title": "Introducing Manta (MANTA) on Binance Launchpool! Farm MANTA by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-01-17 11:36:50",
+   "deadline": "2024-01-19 00:00",
+   "code": "8415d71c5cce481fb8bdec3651972366",
+   "title": "Introducing AltLayer (ALT) on Binance Launchpool! Farm ALT by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-02-08 02:35:53",
+   "deadline": "2024-02-09 00:00",
+   "code": "c055fa89dda84402b7b662f13b80fffe",
+   "title": "Introducing Pixels (PIXEL) on Binance Launchpool! Farm PIXEL by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-02-21 07:50:13",
+   "deadline": "2024-02-22 00:00",
+   "code": "0620f90f55f2420b89158808380b6c9d",
+   "title": "Introducing Portal (PORTAL) on Binance Launchpool! Farm PORTAL by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-03-06 10:25:55",
+   "deadline": "2024-03-08 00:00",
+   "code": "3ff4cb81f21346a4a6b1c966e0b797f0",
+   "title": "Introducing AEVO (AEVO) on Binance Launchpool! Farm AEVO by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-03-12 14:30:01",
+   "deadline": "2024-03-14 00:00",
+   "code": "043436c6551d4f67bf1565a253039b39",
+   "title": "Introducing ether.fi (ETHFI) on Binance Launchpool! Farm ETHFI by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-03-29 04:26:14",
+   "deadline": "2024-03-30 00:00",
+   "code": "6c216f219f0e42adb1849759dee3fbd9",
+   "title": "Introducing Ethena (ENA) on Binance Launchpool! Farm ENA by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-04-04 02:32:24",
+   "deadline": "2024-04-05 00:00",
+   "code": "22674210af2b4d35b7ddc62c243d66fa",
+   "title": "Introducing Saga (SAGA) on Binance Launchpool! Farm SAGA by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-04-12 05:52:44",
+   "deadline": "2024-04-13 00:00",
+   "code": "3954d04933da443ab539ca38616013de",
+   "title": "Introducing Omni Network (OMNI) on Binance Launchpool! Farm OMNI by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-04-23 10:22:03",
+   "deadline": "2024-04-24 00:00",
+   "code": "b1e64410cc9c4ab29687392f5581a61b",
+   "title": "Introducing Renzo (REZ) on Binance Launchpool! Farm REZ by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-05-09 15:25:00",
+   "deadline": "2024-05-13 00:00",
+   "code": "b78921ecf7c94e50973850fc47f497b9",
+   "title": "Introducing Notcoin (NOT) on Binance Launchpool! Farm NOT by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-06-06 04:36:06",
+   "deadline": "2024-06-07 00:00",
+   "code": "6556e3b5aae54c76adb0fd267b105a15",
+   "title": "Introducing IO.NET (IO) on Binance Launchpool! Farm IO by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-08-13 12:12:43",
+   "deadline": "2024-08-15 00:00",
+   "code": "94400db7b1934344aadf944166015715",
+   "title": "Introducing Toncoin (TON) on Binance Launchpool and Super Earn! Farm TON by Staking BNB, FDUSD, and TON"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-08-20 16:42:01",
+   "deadline": "2024-08-23 00:00",
+   "code": "fc967d5825774984829b96943a42fadf",
+   "title": "Introducing Dogs (DOGS) on Binance Launchpool! Farm DOGS by Staking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-09-12 15:01:39",
+   "deadline": "2024-09-23 00:00",
+   "code": "4ff1ed79c8e44acfba1d8f4e5a23dd64",
+   "title": "Introducing Hamster Kombat (HMSTR) on Binance Launchpool and Super Earn!"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-09-13 12:32:48",
+   "deadline": "2024-09-16 00:00",
+   "code": "03b4921a44644da2880a290c0e254140",
+   "title": "Introducing Catizen (CATI) on Binance Launchpool! Farm CATI by Locking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-10-08 08:15:33",
+   "deadline": "2024-10-09 00:00",
+   "code": "22df1ba38f4a4033924a1adecf93735e",
+   "title": "Introducing Scroll (SCR) on Binance Launchpool and Pre-Market!"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-11-14 07:32:09",
+   "deadline": "2024-11-15 00:00",
+   "code": "7c4bf0dac2de4842984fc7c066204b05",
+   "title": "Introducing Usual (USUAL) on Binance Launchpool and Pre-Market!"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-12-13 08:59:48",
+   "deadline": "2024-12-14 00:00",
+   "code": "f6c4a4567f5c42d2b0f632bfcdf89093",
+   "title": "Introducing Vana (VANA) on Binance Launchpool! Farm VANA by Locking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2024-12-23 10:19:12",
+   "deadline": "2024-12-24 00:00",
+   "code": "f4717985d5d549c8adf284ef4fbd9107",
+   "title": "Introducing BIO Protocol (BIO) on Binance Launchpool! Farm BIO by Locking BNB and FDUSD"
+  },
+  {
+   "coin": "BNB",
+   "release": "2025-02-25 09:11:14",
+   "deadline": "2025-02-26 00:00",
+   "code": "5e1eb05676a0492f889db144b46d439b",
+   "title": "Introducing RedStone (RED) on Binance Launchpool and Price Cap Mechanism for Binance Pre-Market"
+  },
+  {
+   "coin": "BNB",
+   "release": "2025-03-20 10:14:39",
+   "deadline": "2025-03-21 00:00",
+   "code": "2608d3a348a44a33b04a133b90d45dc2",
+   "title": "Introducing Nillion (NIL) on Binance Launchpool! Farm NIL by Locking BNB, FDUSD, and USDC"
+  },
+  {
+   "coin": "BNB",
+   "release": "2025-03-27 13:29:21",
+   "deadline": "2025-03-28 00:00",
+   "code": "d9d307783a144d9b81772bc690454ba3",
+   "title": "Introducing GUNZ (GUN) on Binance Launchpool! Farm GUN by Locking BNB, FDUSD and USDC"
+  },
+  {
+   "coin": "BNB",
+   "release": "2025-04-10 10:15:06",
+   "deadline": "2025-04-11 00:00",
+   "code": "5a1eedebf6e54c418c326e44df8775b2",
+   "title": "Introducing WalletConnect (WCT) on Binance Launchpool! Farm WCT by Locking BNB, FDUSD and USDC"
+  },
+  {
+   "coin": "BNB",
+   "release": "2025-04-17 08:59:59",
+   "deadline": "2025-04-18 00:00",
+   "code": "c288d0d677304b9e9246eceae0237ff3",
+   "title": "Introducing Initia (INIT) on Binance Launchpool! Farm INIT by Locking BNB, FDUSD and USDC"
+  },
+  {
+   "coin": "BNB",
+   "release": "2025-05-05 14:14:13",
+   "deadline": "2025-05-06 00:00",
+   "code": "7d695afee5c14c789dd8accb05cda42a",
+   "title": "Introducing Space and Time (SXT) on Binance Launchpool! Farm SXT by Locking BNB, FDUSD and USDC"
+  },
+  {
+   "coin": "BNB",
+   "release": "2025-05-22 10:46:16",
+   "deadline": "2025-05-23 00:00",
+   "code": "515c45c283ea44c59b7f4623a3512666",
+   "title": "Introducing Huma Finance (HUMA) on Binance Launchpool! Farm HUMA by Locking BNB, FDUSD, and USDC"
+  },
+  {
+   "coin": "BNB",
+   "release": "2025-10-31 08:09:28",
+   "deadline": "2025-11-01 00:00",
+   "code": "48da65d095eb44e093d856948552c402",
+   "title": "Introducing Kite (KITE) on Binance Launchpool! Farm KITE by Locking BNB, FDUSD and USDC"
+  },
+  {
+   "coin": "BNB",
+   "release": "2026-03-02 12:45:51",
+   "deadline": "2026-03-03 00:00",
+   "code": "d5810276f8c44fa7ade2b93746cd6a0a",
+   "title": "Introducing Opinion (OPN) on Binance Launchpool! Farm OPN by Locking BNB, USDC, U, and USD1"
+  }
+ ]
+}
