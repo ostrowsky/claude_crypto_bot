@@ -17,6 +17,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import config                     # noqa: E402
+import not_coins                  # noqa: E402
 
 FILE = HERE.parent / ".runtime" / "universe" / "coins.json"
 INFO = "/api/v3/exchangeInfo?permissions=SPOT"
@@ -32,13 +33,19 @@ def select(info: list, tags: dict) -> tuple:
             [x["symbol"] for x in k if x["symbol"] not in tags])
 
 
+def tagged(info: list, tags: dict) -> list:
+    """Pairs to USDT that the exchange itself calls a share, a stablecoin or fiat, trading now or not."""
+    return [x["symbol"] for x in info if x["quoteAsset"] == "USDT" and (x["baseAsset"] in FIAT or NOT_COINS & set(tags.get(x["symbol"]) or []))]
+
+
 def _get(url: str):
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
         return json.loads(r.read())
 
 
 def fetch() -> tuple:
-    return select(_get(config.BINANCE_REST + INFO)["symbols"], {x["s"]: x.get("tags") for x in _get(PRODUCTS)["data"]})
+    info, tags = _get(config.BINANCE_REST + INFO)["symbols"], {x["s"]: x.get("tags") for x in _get(PRODUCTS)["data"]}
+    return (*select(info, tags), tagged(info, tags))
 
 
 def _read() -> dict:
@@ -58,7 +65,7 @@ def refresh(now=None) -> None:
     if now - old.get("at", 0) < EVERY_MS:
         return
     try:
-        coins, untagged = fetch()
+        coins, untagged, other = fetch()
         had = old.get("coins", [])
         if not coins or len(set(coins) & set(had)) < KEEP_SHARE * len(had):
             raise ValueError(f"{len(coins)} coins now, {len(had)} before")
@@ -71,6 +78,10 @@ def refresh(now=None) -> None:
     tmp = FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps({"at": now, "coins": coins, "untagged": untagged, "log": log}, ensure_ascii=False), encoding="utf-8")
     os.replace(tmp, FILE)
+    try:
+        not_coins.remember(other, coins, now)
+    except OSError as e:
+        print(f"universe: the list of pairs that are not coins stays: {e}", file=sys.stderr)
 
 
 def all_coins() -> list:

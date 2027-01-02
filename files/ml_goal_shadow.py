@@ -27,8 +27,9 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import config  # noqa: E402
+import not_coins  # noqa: E402
 
-LABEL_VERSION = "goal_early_top20_v1"
+LABEL_VERSION = "goal_early_top20_v2" if not_coins.enabled() else "goal_early_top20_v1"   # v2: leaders among coins only
 TF_LEN = {"15m": timedelta(minutes=15), "1h": timedelta(hours=1)}
 MIN_AGE = timedelta(days=1)
 

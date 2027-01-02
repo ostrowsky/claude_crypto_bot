@@ -128,9 +128,13 @@ async def _fetch_quote_volumes(session: aiohttp.ClientSession) -> Dict[str, floa
         log.warning("quote-volume fetch failed: %s", e)
         return {}
 
+    import not_coins
+    other = not_coins.load()          # tokenized shares and stablecoins (leader-labels-coins-only-0102-spec.md)
     out: Dict[str, float] = {}
     for t in data:
         sym = str(t.get("symbol", ""))
+        if sym in other:
+            continue
         if not sym.endswith("USDT"):
             continue
         if any(ex in sym for ex in config.SCAN_EXCLUDE):

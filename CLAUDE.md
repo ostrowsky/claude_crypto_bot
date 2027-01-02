@@ -149,7 +149,12 @@ that `train_top_gainer` also stop using the snapshot label; that flag went **ON
 `NS_EarlyCapture_top20_v2` on immutable labels and the paragraph above describes
 history, not the current state.
 
-**The primary metric is `NS_EarlyCapture_top20_v2` since 2026-08-17** — computed
+**Since 2027-01-02 the primary metric is `NS_EarlyCapture_top20_v5`** (v6 = the move clock, v7 = the morning report): the same
+value with the day's leaders ranked among COINS only. Tokenized shares and stablecoins (145 of 539 pairs) had taken places since
+June 2026: 29 leaders instead of 36 on 12-18..12-31. v2 travels beside it as `all_pairs_*`; earlier windows are recounted in
+`history`. See §7 "Leaders are ranked among coins only".
+
+**The primary metric was `NS_EarlyCapture_top20_v2` from 2026-08-17 to 2027-01-01** — computed
 on immutable later-EOD labels, `label_provenance = immutable_later_eod_klines`,
 denominator `global_top20_intersect_watchlist_from_label_store`. It is
 **versioned, not redefined**: the old value keeps travelling in the same payload
@@ -1676,6 +1681,15 @@ Rollback: True + restart. Spec: `docs/specs/features/ordinary-messages-off-1227-
 About 0.8 a day; STRK would have come on 12-20 at 0.0504. What followed 898 such cases in 2020-23 is printed in the message: higher after 14 days in 43%, median -5.5%, 6.8 pp worse than the other coins [-12.2, -1.9] (80%), -10% before +20% in 62%.
 Computed in the step of `trend_signals.py`, own state `.runtime/trend/notices.json`, sent by the bot (needs one restart to begin). Rollback: False, no restart. Spec: `docs/specs/features/multiday-notice-1230-spec.md`.
 
+### Leaders are ranked among coins only; the missed report is caught up (2027-01-02, operator)
+
+Since June 2026 Binance lists tokenized shares; with stablecoins they were 145 of the 539 pairs ranked for the day's top 20 and hid every fifth leader.
+`files/not_coins.py` keeps the list (Binance tags `bStocks` / `stablecoin`, fiat; seed `files/not_coins.json`, daily growth in `.runtime/universe/not_coins.json`; never a core coin; delisted coins stay).
+`immutable_labels` leaves these pairs out before ranking, so every reader changes at once: 12-18..12-31 36 leaders (29 before), 12-04..12-17 40 (32), none lost, no change before June except one day.
+The goal model learns on the corrected labels from the next night (`goal_early_top20_v2`); how far this moves the live entry filter is NOT measured. ML-GOAL-GATE: criteria unchanged, both label versions printed.
+Flag `LABELS_COINS_ONLY_ENABLED` (rollback False, no restart). The task `CryptoBot_Pipeline_Daily` now starts after a missed time (`StartWhenAvailable`): on 2027-01-02 the computer was off at 08:00 and there was no report.
+Spec: `docs/specs/features/leader-labels-coins-only-0102-spec.md`.
+
 ### Trial message at a market-wide crash (2026-12-27, operator)
 
 `files/crash_alert.py`, `CRASH_ALERT_ENABLED = True`: when at least half of the watchlist (>= 50 coins with data) lost 10% (log) in 4 h at a
@@ -2025,6 +2039,7 @@ TREND_ALL_COINS_ENABLED = True                # trend signals score every Binanc
 TREND_SIGNALS_ENABLED = True                  # trial signals of multi-day trends with weekly learning, no position (2026-12-27, trend-signals-1227-spec.md)
 IMPULSE_15M_ENABLED = False                   # impulse on 15m off, logged as impulse_15m_shadow (2026-12-27, trend-signals-1227-spec.md)
 MULTIDAY_NOTICE_ENABLED = True               # information about a coin that rises for days against the market, not a buy (2026-12-30, multiday-notice-1230-spec.md)
+LABELS_COINS_ONLY_ENABLED = True              # leaders of the day among coins only, without tokenized shares and stablecoins (2027-01-02, leader-labels-coins-only-0102-spec.md)
 CRASH_ALERT_ENABLED = True                    # trial message when half of the watchlist lost 10% in 4 h, result after 24 h; not a buy (2026-12-27, crash-alert-1227-spec.md)
 FORCED_EXIT_LABEL_ENABLED = True              # prune / rotation exits carry their real reason, not "ATR-трейл пробит" (2026-11-26, forced-exit-label-1126-spec.md)
 ```

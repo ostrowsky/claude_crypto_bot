@@ -20,7 +20,7 @@ if str(HERE) not in sys.path:
 import analyze_learning_progress as A
 
 
-V2 = "NS_EarlyCapture_top20_v2"
+V2 = A.NS_METRIC                 # the primary of today; v5 since 2027-01-02
 IMM = "immutable_later_eod_klines"
 DEN = "global_top20_intersect_watchlist_from_label_store"
 OOS = "out_of_sample_time_holdout"
@@ -42,7 +42,7 @@ def ns_row(day, value, n, *, hhmm="07:00", metric=V2, window=14, prov=IMM,
         "days_full": 13, "days_down_or_partial": 1,
         "decomp_coverage": 0.7143, "decomp_capture_mean": 0.3613,
         "decomp_time_lead_mean": 0.5333,
-        "move_lead_metric": "NS_EarlyCapture_top20_v3",
+        "move_lead_metric": "NS_EarlyCapture_top20_v6",
         "move_lead_early_capture": 0.0, "move_lead_n": 12,
         "move_lead_winners_without_deadline": 2,
     }
@@ -219,7 +219,7 @@ class NorthStarAnalyzeTests(unittest.TestCase):
         self.assertIn("coverage=0.714", text)
         self.assertIn("capture=0.361", text)
         self.assertIn("lead=0.533", text)
-        self.assertIn("NS_EarlyCapture_top20_v3", text)
+        self.assertIn("NS_EarlyCapture_top20_v6", text)
         self.assertIn("move_lead_n=12", text)
         self.assertIn("days_down_or_partial=3", text)
         self.assertIn("11/14", text)
@@ -268,8 +268,8 @@ class BanditSeriesTests(unittest.TestCase):
         self.assertNotIn("0.0473", A.render(got))
 
     def test_auc_on_immutable_close_timing_is_read(self):
-        lp = [lp_row("2026-09-01", auc=0.898)]          # frozen-store epoch
-        lp += [lp_row(_d("2026-09-22", i), auc=a)
+        lp = [lp_row("2026-12-01", auc=0.898)]          # before the epoch of the coins-only labels
+        lp += [lp_row(_d(A.EPOCHS["model"][0], i), auc=a)
                for i, a in enumerate([0.8475, 0.85, 0.8603])]
         verdict, info = run_analyze(lp=lp)["ml_history"]["auc_top20"]
         self.assertEqual(verdict, "DIAGNOSTIC")

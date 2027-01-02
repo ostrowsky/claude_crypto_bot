@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import functools
 import json
 from collections import Counter
 from dataclasses import asdict, dataclass
@@ -127,10 +128,16 @@ def _as_utc_ms(dt_local: datetime) -> int:
     return int(dt_local.astimezone(timezone.utc).timestamp() * 1000)
 
 
+@functools.lru_cache(maxsize=1)
+def _not_coins() -> frozenset:
+    import not_coins
+    return not_coins.load()          # one run is one process; the list changes once a day
+
+
 def _is_target_symbol(symbol: str) -> bool:
     if not symbol.endswith("USDT"):
         return False
-    if symbol in _STABLE_OR_NON_TARGET:
+    if symbol in _STABLE_OR_NON_TARGET or symbol in _not_coins():
         return False
     for suffix in ("UPUSDT", "DOWNUSDT", "BULLUSDT", "BEARUSDT"):
         if symbol.endswith(suffix):

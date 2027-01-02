@@ -10,14 +10,16 @@ from unittest import mock
 
 import numpy as np
 
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
 import config
 import readouts as RO
 import trend_core as C
 import trend_signals as T
 import universe as U
 from test_trend_signals import T0, bars
-
-HERE = Path(__file__).resolve().parent
 
 
 def pair(s, **k):
@@ -32,7 +34,7 @@ class List(unittest.TestCase):
         self.assertEqual(U.select(info, tags), (["BTCUSDT", "GOLDUSDT"], ["NEWUSDT"]))
 
     def refresh(self, d, coins, at, error=None):
-        with mock.patch.object(U, "FILE", Path(d) / "coins.json"), mock.patch.object(U, "fetch", side_effect=error, return_value=(coins, [])):
+        with mock.patch.object(U, "FILE", Path(d) / "coins.json"), mock.patch.object(U, "fetch", side_effect=error, return_value=(coins, [], [])), mock.patch("not_coins.FILE", Path(d) / "not_coins.json"):
             U.refresh(at)
             return U.load()
 
@@ -141,9 +143,9 @@ class Step(unittest.TestCase):
 
 class Readouts(unittest.TestCase):
     def test_each_readout_has_its_own_coins(self):
-        ev = [{"net": 1., "market": 0., "buy_ms": 0}, {"net": 5., "market": 0., "buy_ms": 0, "outside": True}, {"net": 5., "market": 0., "buy_ms": 0, "outside": True}]
+        ev = [{"sym": "A", "ms": 0, "net": n, "market": 0., "buy_ms": 0, "outside": o} for n, o in ((1., False), (5., True), (5., True))]
         reg = {r["id"]: r for r in RO.load_registry()}
-        with mock.patch.object(RO, "scan_events", return_value=ev):
+        with mock.patch.object(RO, "scan_events", return_value=ev), mock.patch("random_twins.compare", return_value={"p": .5, "edge80": (-1., 1.)}):
             self.assertEqual(RO.readout_trend_signals(reg["TREND-SIGNALS"], {"days": []})["sold"], 1)
             self.assertEqual(RO.readout_trend_signals(reg["TREND-SIGNALS-ALL"], {"days": []})["sold"], 2)
 

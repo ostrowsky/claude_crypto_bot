@@ -92,9 +92,9 @@ numbers.
 
 **Вердикт: {IMPROVING / DEGRADING / РАНО СУДИТЬ (INCONCLUSIVE) / НЕДОСТАТОЧНО ДАННЫХ (INSUFFICIENT) / UNKNOWN}**
 
-- North Star `NS_EarlyCapture_top20_v2`: latest `{value}` on `{date}`, **n={n} winner-days**, full days `{full}/{window}`, days_down_or_partial `{down}`; target 0.40, floor 0.25
+- North Star `NS_EarlyCapture_top20_v5`: latest `{value}` on `{date}`, **n={n} winner-days**, full days `{full}/{window}`, days_down_or_partial `{down}`; target 0.40, floor 0.25
 - Разложение: coverage `{cov}`, capture `{cap}`, lead `{lead}` (capture и lead — средние по вошедшим, их произведение ≠ NS)
-- v3 move-lead (`NS_EarlyCapture_top20_v3`): `{v3}`, n `{v3_n}`, без дедлайна `{no_deadline}`
+- v6 move-lead (`NS_EarlyCapture_top20_v6`): `{v3}`, n `{v3_n}`, без дедлайна `{no_deadline}`
 - Непересекающиеся окна: {each `date = value (n)`}
 - Тренд: `{verdict}` — early `{days}` `{value}` (n={n}) → late `{days}` `{value}` (n={n}), Δ `{delta}`, 95% CI `[{lo}, {hi}]`
 - Исключено строк: `{total}` (главные причины: {top 2 reasons}) — ряд до 2026-09-22 не сравнивается с текущим

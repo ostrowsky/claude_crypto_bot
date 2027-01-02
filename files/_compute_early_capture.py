@@ -98,6 +98,13 @@ def load_uptime(cut_dt: datetime):
     return full, partial, hours
 
 
+def window_uptime(hours: dict, cut_dt: datetime) -> tuple[set, dict]:
+    """`load_uptime(cut_dt)` from hours read further back: the first day counts from the hour of the cut only."""
+    first = cut_dt.strftime("%Y-%m-%d")
+    got = {d: len({h for h in hh if h >= cut_dt.hour} if d == first else hh) for d, hh in hours.items() if d >= first}
+    return {d for d, n in got.items() if n >= MIN_ACTIVE_HOURS}, {d: n for d, n in got.items() if 0 < n < MIN_ACTIVE_HOURS}
+
+
 def load_entries(cut_dt: datetime):
     first_entry = {}; pnl_pairs = {}; entries = {}
     with io.open(ROOT/"files"/"bot_events.jsonl", encoding="utf-8") as f:
@@ -224,15 +231,38 @@ def compute_north_star(winners, eod_ret, first_entry, pnl_pairs, label_name: str
     }
 
 
+HISTORY_WINDOWS = 4        # earlier disjoint windows counted again with every run (leader-labels-coins-only-0102-spec.md)
+
+
+def history(winners, eod_ret, first_entry, pnl_pairs, full_days, *, today: str, days: int, windows: int = HISTORY_WINDOWS) -> list:
+    """The same value for the earlier disjoint windows, oldest first; `date` is the day a run would have printed it."""
+    out = []
+    for i in range(windows, 0, -1):
+        end = datetime.strptime(today, "%Y-%m-%d") - timedelta(days=days * i)
+        lo, hi = (end - timedelta(days=days)).strftime("%Y-%m-%d"), (end - timedelta(days=1)).strftime("%Y-%m-%d")
+        full = {d for d in full_days if lo <= d <= hi}
+        w = {k for k in winners if k[0] in full}
+        if not w:
+            continue
+        r = compute_north_star(w, eod_ret, first_entry, pnl_pairs, "history")
+        out.append({"date": end.strftime("%Y-%m-%d"), "from": lo, "to": hi, "n": r["n"], "days_full": len(full),
+                    **{k: r[k] for k in ("early_capture", "decomp_coverage", "decomp_capture_mean", "decomp_time_lead_mean")}})
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=14)
     args = ap.parse_args()
     cut_dt = NOW - timedelta(days=args.days)
 
-    first_entry, pnl_pairs = load_entries(cut_dt)
+    # The journal is read once, far enough back for the recounted history: two more passes could have cost the value
+    # itself, which has 300 s on a loaded machine.
+    past_cut = cut_dt - timedelta(days=args.days * HISTORY_WINDOWS)
+    first_entry, pnl_pairs = load_entries(past_cut)
     watchlist = load_watchlist()  # canonical NS: tradeable universe only
-    full_days, partial_days, _hours = load_uptime(cut_dt)
+    past_days, _, hours = load_uptime(past_cut)
+    full_days, partial_days = window_uptime(hours, cut_dt)
 
     # Top-20 (existing) — filtered to watchlist per the canonical definition
     top20_all, eod_ret = load_winners(ROOT/"files"/"top_gainer_dataset.jsonl",
@@ -250,9 +280,11 @@ def main():
     res_imm = None
     imm_reason = None          # why the immutable value is missing, when it is
     imm_store_last_day = None
+    res_all_pairs, past = None, []
     if getattr(config, "NS_IMMUTABLE_LABELS_ENABLED", False):
         try:
             import immutable_labels as IL
+            import not_coins
             # rank_before_filter=True reproduces the North Star's own
             # denominator, `watchlist INTERSECT global-top20` — the same
             # question label_top20 asks. Ranking inside the watchlist answers
@@ -260,11 +292,19 @@ def main():
             imm_all, imm_eod = IL.winners_by_day(top_n=20, watchlist=watchlist,
                                                  rank_before_filter=True)
             imm_store_last_day = max((k[0] for k in imm_all), default=None)
+            every_day = imm_all
             imm_all = {k for k in imm_all if k[0] >= cut_dt.strftime("%Y-%m-%d")}
             imm = {k for k in imm_all if k[0] in full_days}
             if imm:
                 res_imm = compute_north_star(imm, imm_eod, first_entry,
                                              pnl_pairs, "top20_immutable")
+                if not_coins.enabled():
+                    with not_coins.all_pairs():            # the definition before 2027-01-02, beside the new one
+                        old, old_eod = IL.winners_by_day(top_n=20, watchlist=watchlist, rank_before_filter=True)
+                    res_all_pairs = compute_north_star({k for k in old if k[0] >= cut_dt.strftime("%Y-%m-%d") and k[0] in full_days},
+                                                       old_eod, first_entry, pnl_pairs, "all_pairs")
+                    past = history(every_day, imm_eod, first_entry, pnl_pairs, past_days,
+                                   today=NOW.strftime("%Y-%m-%d"), days=args.days)
             else:
                 # 2026-08-30 .. 2026-09-21 this branch fell through with no
                 # message: the store ended 2026-08-16, the 14-day window moved
@@ -316,7 +356,7 @@ def main():
               f"EC={res_raw['early_capture']:.3f} cov={res_raw['decomp_coverage']:.2f} "
               f"(n={res_raw['n']}) — DO NOT read as performance")
     print()
-    for r in [res_top20, res_imm, res_move, res_sustained]:
+    for r in [res_top20, res_all_pairs, res_imm, res_move, res_sustained]:
         if r is None: continue
         if r["n"] == 0:
             extra = (f" -- {r['winners_without_deadline']} winner-days have no intraday "
@@ -358,7 +398,9 @@ def main():
     # meaning. The leaky value keeps travelling under `legacy_*` so the old
     # series stays reconstructable (TH-04).
     primary = res_imm or res_top20
-    versioned = "NS_EarlyCapture_top20_v2" if res_imm else "NS_EarlyCapture_top20"
+    # v5 = v2 with the leaders ranked among coins only, v6 = v3 likewise (leader-labels-coins-only-0102-spec.md)
+    coins_only = res_all_pairs is not None
+    versioned = ("NS_EarlyCapture_top20_v5" if coins_only else "NS_EarlyCapture_top20_v2") if res_imm else "NS_EarlyCapture_top20"
     # The honest metric was ENABLED but could not be computed. Say so in the
     # artifact and on the console: the fallback value carries the leaky label
     # (CLAUDE.md section 1) and must not be read as progress. The metric NAME is
@@ -366,7 +408,7 @@ def main():
     degraded = bool(getattr(config, "NS_IMMUTABLE_LABELS_ENABLED", False)) and res_imm is None
     if degraded:
         print(chr(10) + "!" * 78)
-        print("!! PRIMARY METRIC DEGRADED: NS_EarlyCapture_top20_v2 was NOT computed.")
+        print("!! PRIMARY METRIC DEGRADED: the value on immutable labels was NOT computed.")
         print("!! " + str(imm_reason))
         print("!! The value below uses the LEAKY rolling-24h label -- not evidence of progress.")
         print("!! Refresh the store: files/build_global_labels.py --days 30")
@@ -377,7 +419,8 @@ def main():
         # (April), and PROJECT_CONTEXT records the two methodologies as
         # "несопоставимы напрямую"; naming it here makes the next silent
         # redefinition visible in the artifact itself.
-        "denominator": ("global_top20_intersect_watchlist_from_label_store"
+        "denominator": ("global_coin_top20_intersect_watchlist_from_label_store" if coins_only else
+                        "global_top20_intersect_watchlist_from_label_store"
                         if res_imm else
                         "top20_within_watchlist_from_top_gainer_dataset"),
         "label_provenance": ("immutable_later_eod_klines" if res_imm
@@ -417,15 +460,21 @@ def main():
         metric["immutable_universe_note"] = (
             "global daily-kline universe ~497 pairs/day; delisted pairs absent")
         # Carried so a downstream reader cannot difference the two by accident.
-        metric["immutable_denominator"] = "global_top20_intersect_watchlist_from_label_store"
+        metric["immutable_denominator"] = metric["denominator"]
         # The same denominator as the primary since the store went global. The
         # residual difference is the window (closed UTC day vs rolling 24h) and
         # the universe (~497 currently-listed pairs, no delisted ones), not the
         # rule — so the two may now be read against each other.
         metric["immutable_comparable_to_primary"] = True
+    if coins_only:
+        metric["all_pairs_metric"] = "NS_EarlyCapture_top20_v2"
+        metric["all_pairs_n"] = res_all_pairs["n"]
+        metric["all_pairs_early_capture"] = res_all_pairs["early_capture"]
+        metric["all_pairs_coverage"] = res_all_pairs["decomp_coverage"]
+        metric["history"] = past
     metric["lead_definition"] = primary.get("lead_definition", "clock_hour")
     if res_move:
-        metric["move_lead_metric"] = "NS_EarlyCapture_top20_v3"
+        metric["move_lead_metric"] = "NS_EarlyCapture_top20_v6" if coins_only else "NS_EarlyCapture_top20_v3"
         # None, not 0.0, when nothing could be scored: a zero reads as "always late"
         metric["move_lead_early_capture"] = res_move["early_capture"] if res_move["n"] else None
         metric["move_lead_n"] = res_move["n"]

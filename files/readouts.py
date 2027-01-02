@@ -928,6 +928,13 @@ def readout_ml_goal_gate(r: dict, ctx: dict) -> dict:
         out["note"] = "no gate rows yet: the flag has not been on"
         return out
     raw = _goal_vs_alt(r, ctx, rows, {k for k, x in enumerate(rows) if x["old_pass"]}, {})
+    import not_coins
+    if not_coins.enabled():            # the definition of a leader changed inside the window; the old one is printed beside
+        with not_coins.all_pairs():
+            o = _goal_vs_alt(r, ctx, rows, {k for k, x in enumerate(rows) if x["old_pass"]}, {}).get("goal") or {}
+        if o.get("winner_days"):
+            out["goal_all_pairs"] = {"winner_days": o["winner_days"], "delta_pp": -o["delta_pp"], "lo95": -o["hi95"], "hi95": -o["lo95"]}
+        out["label_note"] = "since 2027-01-02 leaders are ranked among coins only; the verdict uses these labels, goal_all_pairs the earlier ones"
     out["old_minus_goal"] = {k: raw.get(k) for k in ("goal", "per_trade", "shadow_admitted", "downstream_p")}
     out["_n_trades"] = raw.get("_n_trades", 0)
     g, t = raw.get("goal") or {}, raw.get("per_trade") or {}

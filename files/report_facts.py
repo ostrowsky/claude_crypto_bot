@@ -144,6 +144,7 @@ def collect(today: date) -> dict:
 def _collect(today: date) -> dict:
     import _compute_early_capture as E
     import immutable_labels as IL
+    import not_coins
     cur, prev = windows(today)
     wl = set(E.load_watchlist())
     win, eod = IL.winners_by_day(top_n=20, watchlist=wl, rank_before_filter=True)
@@ -173,7 +174,7 @@ def _collect(today: date) -> dict:
     days = [d for d in cur if d in full]
     pr = precision({(e["_dt"].strftime("%Y-%m-%d"), e["sym"]) for e in events if e["event"] == "entry" and e["sym"] in wl}, win, days, len(wl))
     lead = [-c["lead_hours"] for c in now if c["stage"] in ENTERED and c.get("lead_hours") is not None]
-    return {"available": True, "metric": "NS_EarlyCapture_top20_v4", "from": cur[0], "to": cur[-1], "days_window": len(cur), "days_full": len(days), **summary(now),
+    return {"available": True, "metric": "NS_EarlyCapture_top20_v7" if not_coins.enabled() else "NS_EarlyCapture_top20_v4", "coins_only": not_coins.enabled(), "from": cur[0], "to": cur[-1], "days_window": len(cur), "days_full": len(days), **summary(now),
             "no_candles": sum(m[:10] in cur for m in missing), "trend": {**trend(before, now), "from_prev": prev[0], "to_prev": prev[-1]}, **pr,
             "tts_n": len(lead), "tts_median_h": float(np.median(lead)) if lead else None, "tts_early": sum(c["stage"] == "caught_early" for c in now),
             "mode_impulse_speed": mode_result(events, "impulse_speed", cur),

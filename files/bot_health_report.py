@@ -1557,6 +1557,8 @@ def _main_lines(f: dict, trend: str) -> list[str]:
                    f"{f['mean_pnl']:+.1f}% до комиссий на первую сделку в лидере ({f['n_closed']} закрытых, в минусе {f['lost_share']:.0%}).")
     if not _ordinary_messages_on():
         out.append("<i>Это сделки обычных правил из журнала: сообщения о них выключены.</i>")
+    if f.get("coins_only"):
+        out.append("<i>Лидеры дня — первые 20 среди монет: токены акций и стейблкоины не считаются (с 02.01.2027).</i>")
     if f["days_full"] < f["days_window"]:
         out.append(f"⚠️ <b>Покрытие работы: {f['days_full']} полных дней из {f['days_window']}</b>; считаются только полные дни.")
     if f.get("no_candles"):

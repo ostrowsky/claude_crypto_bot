@@ -333,7 +333,8 @@
     "rollback": "delta <= 0 OR per-trade upper 95% < -0.10 pp",
     "otherwise": "inconclusive; extend the window with a new entry, criteria never loosened"
    },
-   "rollback": "ML_GOAL_GATE_ENABLED = False + restart"
+   "rollback": "ML_GOAL_GATE_ENABLED = False + restart",
+   "label_change": "2027-01-02, inside the window: leaders are ranked among coins only (leader-labels-coins-only-0102-spec.md). Criteria unchanged; the verdict is taken on the corrected labels, the goal gain on the earlier ones is printed beside it."
   },
   {
    "id": "LEADER-FLOOR12",

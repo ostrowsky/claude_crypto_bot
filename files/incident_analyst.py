@@ -409,7 +409,7 @@ def winners_of(day: str) -> list:
 def analyse_day(day: str, *, use_llm: bool = True, fetch=fetch_15m) -> dict:
     w = winners_of(day)
     report = {"day": day, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "definition": "immutable later-EOD top-20 (global rank) on the watchlist"}
+              "definition": "immutable later-EOD top-20 (global rank among coins) on the watchlist"}
     if not w:
         return {**report, "status": "labels_missing", "cases": [], "summary": {}}
     syms = {s for s, _, _ in w}

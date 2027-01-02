@@ -52,7 +52,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 # ── Comparability rules (spec §2) ─────────────────────────────────────────────
 
-NS_METRIC = "NS_EarlyCapture_top20_v2"
+NS_METRIC = "NS_EarlyCapture_top20_v5"      # leaders among coins only, since 2027-01-02 (leader-labels-coins-only-0102-spec.md)
 NS_LABEL_PROVENANCE = "immutable_later_eod_klines"
 # Two North Star rows are comparable only if ALL of these agree.
 NS_DEFINITION_KEYS = ("metric", "days_window", "label_provenance",
@@ -71,9 +71,10 @@ EPOCHS: Dict[str, Tuple[str, str]] = {
         "rows fell 11 110 -> 6 816 over 08-23..09-21 and were 11 618 on 09-22",
     ),
     "model": (
-        "2026-09-22",
-        "label store refreshed (0573da3): the top-gainer model had retrained on "
-        "frozen labels for 34 nights; AUC 0.898 -> 0.848 that night",
+        "2027-01-03",
+        "leaders are ranked among coins only (leader-labels-coins-only-0102-spec.md): "
+        "the top-gainer model learns other labels from this night; the epoch before "
+        "it began on 2026-09-22, when the label store was refreshed (0573da3)",
     ),
 }
 
@@ -406,6 +407,15 @@ def ns_points(md_rows: List[dict]) -> Tuple[List[dict], Dict[str, int]]:
             break
 
     by_date: Dict[str, dict] = {}
+    # Earlier windows counted again by the newest run of the current definition: rows of the old definition
+    # cannot be compared, the recounted ones can.
+    for h in (ec.get("history") or []) if ref else []:
+        by_date[h["date"]] = {"date": h["date"], "value": h["early_capture"], "n": int(h["n"]), "span": (h["from"], h["to"]),
+                              "days_window": ec.get("days_window"), "days_full": h.get("days_full"), "days_down_or_partial": None,
+                              "coverage": h.get("decomp_coverage"), "capture": h.get("decomp_capture_mean"),
+                              "lead": h.get("decomp_time_lead_mean"), "lead_definition": ec.get("lead_definition"),
+                              "v3_metric": None, "v3_value": None, "v3_n": None, "v3_without_deadline": None,
+                              "store_last_day": h["to"], "recounted": True}
     for r in rows:
         ec = r.get("_compute_early_capture.py") or {}
         day = _iso_date(r.get("ts"))
@@ -417,7 +427,7 @@ def ns_points(md_rows: List[dict]) -> Tuple[List[dict], Dict[str, int]]:
         key = tuple(ec.get(k) for k in NS_DEFINITION_KEYS)
         if ref is None or key != ref:
             diff = [k for k, a, b in zip(NS_DEFINITION_KEYS, key, ref or key) if a != b]
-            skip("definition differs: " + (", ".join(diff) or "no v2 reference row"))
+            skip("definition differs: " + (", ".join(diff) or "no reference row of the current definition"))
             continue
         if ec.get("primary_degraded"):
             skip("primary degraded to the leaky label")
@@ -802,7 +812,7 @@ def render(a: Dict[str, Any]) -> str:
           f"capture={_f(lt.get('capture'), 3)} lead={_f(lt.get('lead'), 3)}  "
           f"(capture, lead = means over entered winners; NS = mean of per-winner product)")
         v3 = ("not computable" if lt.get("v3_value") is None else _f(lt.get("v3_value")))
-        P(f"  v3 move-lead  : {lt.get('v3_metric') or 'NS_EarlyCapture_top20_v3'} = {v3}  "
+        P(f"  v3 move-lead  : {lt.get('v3_metric') or 'NS_EarlyCapture_top20_v6'} = {v3}  "
           f"move_lead_n={lt.get('v3_n')}  winners without deadline={lt.get('v3_without_deadline')}")
     else:
         P(f"  metric        : {ns.get('metric')} - no comparable point")

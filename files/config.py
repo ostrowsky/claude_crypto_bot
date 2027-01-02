@@ -178,6 +178,11 @@ PHANTOM_MAX_LABEL_AGE_DAYS: int = 14
 # value to FALL, because that is the metric starting to ask the right thing.
 NS_MOVE_RELATIVE_LEAD_ENABLED: bool = True
 NS_IMMUTABLE_LABELS_ENABLED: bool = True
+
+# Leaders of the day are ranked among coins: tokenized shares, stablecoins and fiat are left out (not_coins.py,
+# leader-labels-coins-only-0102-spec.md). 145 of 539 ranked pairs were not coins and hid every fifth leader.
+# Rollback: False, no restart.
+LABELS_COINS_ONLY_ENABLED: bool = True
 TRAIN_IMMUTABLE_LABELS_ENABLED: bool = True    # flipped 2026-08-17 (global label universe)
 # 0.0 = pure global rank, which is what the ORIGINAL label is: top-N of all
 # USDT pairs. The floor existed only because the store held the watchlist

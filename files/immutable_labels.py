@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import not_coins  # noqa: E402
 from label_store import LabelStore, WELL_COVERED_FRACTION  # noqa: E402
 
 DEFAULT_TOP_N = 20
@@ -35,6 +36,13 @@ def _by_day(records: Iterable[dict]) -> dict[str, list[dict]]:
         if rec.get("complete"):
             out[rec["utc_day"]].append(rec)
     return out
+
+
+def _coins(records: Iterable[dict]) -> list[dict]:
+    """Without tokenized shares, stablecoins and fiat: they took a quarter of the ranked places
+    (leader-labels-coins-only-0102-spec.md). The store itself keeps them."""
+    out = not_coins.load()
+    return [r for r in records if r["symbol"] not in out]
 
 
 def winners_by_day(*, top_n: int = DEFAULT_TOP_N, watchlist: set[str] | None = None,
@@ -60,7 +68,7 @@ def winners_by_day(*, top_n: int = DEFAULT_TOP_N, watchlist: set[str] | None = N
     manufacture winners out of missing data (TH-05).
     """
     store = store or LabelStore()
-    records = store.records()
+    records = _coins(store.records())
     if watchlist is not None and not rank_before_filter:
         records = [r for r in records if r["symbol"] in watchlist]
 
@@ -97,7 +105,7 @@ def label_for(symbol: str, utc_day: str, *, top_n: int = DEFAULT_TOP_N,
         winners, _ = winners_by_day(top_n=top_n, store=store)
         known = {(d, s) for d, s in winners}
         all_keys = {(r["utc_day"], r["symbol"])
-                    for r in (store or LabelStore()).records() if r.get("complete")}
+                    for r in _coins((store or LabelStore()).records()) if r.get("complete")}
         if cache is not None:
             cache["winners"], cache["known"] = known, all_keys
     else:
@@ -126,7 +134,7 @@ def tier_labels(days: list, symbols: list, *, tiers=(5, 10, 20, 50),
     1.02×, and only the return floor took it to 4.07×.
     """
     store = store or LabelStore()
-    records = [r for r in store.records() if r.get("complete")]
+    records = [r for r in _coins(store.records()) if r.get("complete")]
     per_day = _by_day(records)
     known = {(r["utc_day"], r["symbol"]) for r in records}
 
