@@ -76,7 +76,10 @@ automatic control of the session refused it. The readout raises an anomaly when 
 ## 6. Missed start
 
 `CryptoBot_Pipeline_Daily`: `StartWhenAvailable = true`. Nothing else in the task changes. The pipeline is started once, as soon as the
-computer is on. The old definition is kept in `.runtime/pipeline/task_pipeline_daily_0102.xml`.
+computer is on. On such a day the nightly learning, which writes the leaders of yesterday, starts at the same moment. So the pipeline first waits until
+yesterday has at least 95% of the pairs of the day before, looking once a minute, at most `PIPELINE_WAIT_LABELS_MIN = 90` minutes
+(0 = no wait). On an ordinary morning it does not wait. After the limit the report goes out and says that the main value is not
+counted. The old definition is kept in `.runtime/pipeline/task_pipeline_daily_0102.xml`.
 
 ## 7. Tests and check
 

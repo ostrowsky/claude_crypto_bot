@@ -1687,7 +1687,7 @@ Since June 2026 Binance lists tokenized shares; with stablecoins they were 145 o
 `files/not_coins.py` keeps the list (Binance tags `bStocks` / `stablecoin`, fiat; seed `files/not_coins.json`, daily growth in `.runtime/universe/not_coins.json`; never a core coin; delisted coins stay).
 `immutable_labels` leaves these pairs out before ranking, so every reader changes at once: 12-18..12-31 36 leaders (29 before), 12-04..12-17 40 (32), none lost, no change before June except one day.
 The goal model learns on the corrected labels from the next night (`goal_early_top20_v2`); how far this moves the live entry filter is NOT measured. ML-GOAL-GATE: criteria unchanged, both label versions printed.
-Flag `LABELS_COINS_ONLY_ENABLED` (rollback False, no restart). The task `CryptoBot_Pipeline_Daily` now starts after a missed time (`StartWhenAvailable`): on 2027-01-02 the computer was off at 08:00 and there was no report.
+Flag `LABELS_COINS_ONLY_ENABLED` (rollback False, no restart). The task `CryptoBot_Pipeline_Daily` now starts after a missed time (`StartWhenAvailable`): on 2027-01-02 the computer was off at 08:00 and there was no report. It first waits for yesterday's leaders (`PIPELINE_WAIT_LABELS_MIN = 90`).
 Spec: `docs/specs/features/leader-labels-coins-only-0102-spec.md`.
 
 ### Trial message at a market-wide crash (2026-12-27, operator)

@@ -19,6 +19,7 @@ import bot_health_report as H
 import config
 import immutable_labels as IL
 import not_coins as NC
+import pipeline_run as PR
 import readouts as RO
 import universe as U
 from test_learning_progress_comparable import ns_row
@@ -184,6 +185,34 @@ class Versions(Base):
         self.assertIn("coins only", o["label_note"])
         reg = json.loads((HERE / "readout_registry.json").read_text(encoding="utf-8"))
         self.assertIn("coins only", next(x for x in reg["readouts"] if x["id"] == "ML-GOAL-GATE")["label_change"])
+
+
+class CatchUp(unittest.TestCase):
+    """A report started after a missed time waits for the labels that the nightly learning is still writing."""
+
+    def wait(self, answers, max_min=90):
+        t, n = [0.], []
+
+        def counts():
+            n.append(1)
+            a = answers[min(len(n), len(answers)) - 1]
+            if isinstance(a, Exception):
+                raise a
+            d = datetime.now(timezone.utc)
+            return {(d - timedelta(days=i)).strftime("%Y-%m-%d"): v for i, v in zip((1, 2), a)}
+        with contextlib.redirect_stdout(io.StringIO()):
+            r = PR.wait_for_labels(max_min, counts, lambda s: t.__setitem__(0, t[0] + s), lambda: t[0])
+        return r["ok"], len(n)
+
+    def test_an_ordinary_morning_does_not_wait(self):
+        self.assertEqual(self.wait([(539, 539)]), (True, 1))
+
+    def test_it_waits_until_the_day_is_complete(self):
+        self.assertEqual(self.wait([(0, 539), ValueError("half a line"), (300, 539), (538, 539)]), (True, 4))
+
+    def test_it_gives_up_and_the_report_still_goes(self):
+        self.assertEqual(self.wait([(0, 539)], max_min=3), (False, 4))
+        self.assertEqual(self.wait([(0, 539)], max_min=0), (False, 1))
 
 
 if __name__ == "__main__":

@@ -183,6 +183,10 @@ NS_IMMUTABLE_LABELS_ENABLED: bool = True
 # leader-labels-coins-only-0102-spec.md). 145 of 539 ranked pairs were not coins and hid every fifth leader.
 # Rollback: False, no restart.
 LABELS_COINS_ONLY_ENABLED: bool = True
+
+# A morning report started after a missed time waits for yesterday's leaders: the nightly learning that writes them starts at
+# the same moment. Longest wait in minutes; 0 = do not wait. leader-labels-coins-only-0102-spec.md section 6.
+PIPELINE_WAIT_LABELS_MIN: int = 90
 TRAIN_IMMUTABLE_LABELS_ENABLED: bool = True    # flipped 2026-08-17 (global label universe)
 # 0.0 = pure global rank, which is what the ORIGINAL label is: top-N of all
 # USDT pairs. The floor existed only because the store held the watchlist

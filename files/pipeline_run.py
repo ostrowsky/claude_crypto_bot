@@ -24,9 +24,10 @@ import json
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import config
 import pipeline_lib as PL
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -76,6 +77,32 @@ def run_step(name: str, args: list[str], timeout: int = 300) -> dict:
         return {"step": name, "ok": False, "error": str(e)}
 
 
+def labels_ready(today: str, day_counts: dict) -> bool:
+    """Yesterday is in the label store almost as fully as the day before it."""
+    d = datetime.strptime(today, "%Y-%m-%d")
+    last, before = (day_counts.get((d - timedelta(days=i)).strftime("%Y-%m-%d"), 0) for i in (1, 2))
+    return last > 0 and last >= .95 * before
+
+
+def wait_for_labels(max_min: float, counts=None, sleep=time.sleep, clock=time.monotonic) -> dict:
+    """After a missed start the report and the nightly learning begin together (leader-labels-coins-only-0102-spec.md)."""
+    if counts is None:
+        import label_store as LS
+        counts = lambda: LS.coverage_by_day(LS.LabelStore().records())          # noqa: E731
+    today, t0, ready = datetime.now(timezone.utc).strftime("%Y-%m-%d"), clock(), False
+    while True:
+        try:
+            ready = labels_ready(today, counts())
+        except Exception as e:                  # the file is being written, or there is none: look again
+            print(f"[orch] labels: {type(e).__name__}: {e}")
+        if ready or clock() - t0 >= 60 * max_min:
+            break
+        sleep(60)
+    s = clock() - t0
+    print(f"[orch] labels of yesterday {'ready' if ready else 'NOT ready'} after {s:.0f}s")
+    return {"step": "wait labels", "ok": ready, "returncode": 0 if ready else 1, "duration_sec": round(s, 2), "stdout_tail": "", "stderr_tail": ""}
+
+
 def main():
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group()
@@ -94,6 +121,8 @@ def main():
 
     py = str(PL.PYEMBED)
     files = str(PL.FILES_DIR)
+
+    results.append(wait_for_labels(float(getattr(config, "PIPELINE_WAIT_LABELS_MIN", 0))))
 
     # L0 — canonical metrics (North Star + business metrics).
     # MUST run before L1: bot_health_report.py reads metrics_daily_latest
