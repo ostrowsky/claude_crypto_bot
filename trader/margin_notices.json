@@ -1,0 +1,270 @@
+{
+"source": "titles of Binance notices, trader/runtime/notices; release time UTC; the first notice of a coin",
+"events": [
+{
+"coin": "BCHA",
+"release": "2021-07-14 10:11",
+"kind": "OTHER"
+},
+{
+"coin": "YFI",
+"release": "2022-05-20 06:00",
+"kind": "OTHER"
+},
+{
+"coin": "YFII",
+"release": "2022-05-20 06:00",
+"kind": "OTHER"
+},
+{
+"coin": "TCT",
+"release": "2022-09-15 08:05",
+"kind": "OTHER"
+},
+{
+"coin": "DF",
+"release": "2022-09-23 06:30",
+"kind": "OTHER"
+},
+{
+"coin": "GTO",
+"release": "2022-11-18 10:00",
+"kind": "OTHER"
+},
+{
+"coin": "TRIBE",
+"release": "2022-11-18 10:00",
+"kind": "OTHER"
+},
+{
+"coin": "CVC",
+"release": "2022-11-28 06:45",
+"kind": "OTHER"
+},
+{
+"coin": "ACA",
+"release": "2022-12-06 11:23",
+"kind": "OTHER"
+},
+{
+"coin": "BNX",
+"release": "2022-12-08 11:02",
+"kind": "OTHER"
+},
+{
+"coin": "TORN",
+"release": "2022-12-08 11:02",
+"kind": "OTHER"
+},
+{
+"coin": "CHESS",
+"release": "2022-12-15 06:20",
+"kind": "CROSS"
+},
+{
+"coin": "CVP",
+"release": "2022-12-15 06:20",
+"kind": "CROSS"
+},
+{
+"coin": "FET",
+"release": "2022-12-22 11:59",
+"kind": "CROSS"
+},
+{
+"coin": "FORTH",
+"release": "2022-12-22 11:59",
+"kind": "CROSS"
+},
+{
+"coin": "KEY",
+"release": "2022-12-22 11:59",
+"kind": "CROSS"
+},
+{
+"coin": "MBOX",
+"release": "2022-12-22 11:59",
+"kind": "CROSS"
+},
+{
+"coin": "WIN",
+"release": "2022-12-22 11:59",
+"kind": "CROSS"
+},
+{
+"coin": "AION",
+"release": "2022-12-22 11:59",
+"kind": "OTHER"
+},
+{
+"coin": "BTS",
+"release": "2022-12-22 11:59",
+"kind": "OTHER"
+},
+{
+"coin": "ATA",
+"release": "2022-12-29 05:15",
+"kind": "CROSS"
+},
+{
+"coin": "DEXE",
+"release": "2022-12-29 05:15",
+"kind": "CROSS"
+},
+{
+"coin": "HIGH",
+"release": "2022-12-29 05:15",
+"kind": "CROSS"
+},
+{
+"coin": "STPT",
+"release": "2022-12-29 05:15",
+"kind": "CROSS"
+},
+{
+"coin": "WAN",
+"release": "2022-12-29 05:15",
+"kind": "CROSS"
+},
+{
+"coin": "AGLD",
+"release": "2023-01-05 08:25",
+"kind": "CROSS"
+},
+{
+"coin": "DATA",
+"release": "2023-01-05 08:25",
+"kind": "CROSS"
+},
+{
+"coin": "ERN",
+"release": "2023-01-05 08:25",
+"kind": "CROSS"
+},
+{
+"coin": "FIO",
+"release": "2023-01-05 08:25",
+"kind": "CROSS"
+},
+{
+"coin": "TROY",
+"release": "2023-01-05 08:25",
+"kind": "CROSS"
+},
+{
+"coin": "FLM",
+"release": "2023-01-13 06:45",
+"kind": "CROSS"
+},
+{
+"coin": "KMD",
+"release": "2023-01-13 06:45",
+"kind": "CROSS"
+},
+{
+"coin": "COCOS",
+"release": "2023-01-13 06:45",
+"kind": "OTHER"
+},
+{
+"coin": "CREAM",
+"release": "2023-01-13 06:45",
+"kind": "OTHER"
+},
+{
+"coin": "SCRT",
+"release": "2023-01-13 06:45",
+"kind": "OTHER"
+},
+{
+"coin": "NEXO",
+"release": "2023-01-19 07:10",
+"kind": "CROSS"
+},
+{
+"coin": "POLS",
+"release": "2023-01-19 07:10",
+"kind": "CROSS"
+},
+{
+"coin": "QUICK",
+"release": "2023-01-19 07:10",
+"kind": "CROSS"
+},
+{
+"coin": "ALCX",
+"release": "2023-01-19 07:10",
+"kind": "OTHER"
+},
+{
+"coin": "TOMO",
+"release": "2023-01-19 07:10",
+"kind": "OTHER"
+},
+{
+"coin": "JST",
+"release": "2023-01-27 06:10",
+"kind": "CROSS"
+},
+{
+"coin": "SNM",
+"release": "2023-01-27 06:10",
+"kind": "CROSS"
+},
+{
+"coin": "SUN",
+"release": "2023-01-27 06:10",
+"kind": "CROSS"
+},
+{
+"coin": "GNO",
+"release": "2023-02-07 06:00",
+"kind": "OTHER"
+},
+{
+"coin": "IRIS",
+"release": "2023-02-07 06:00",
+"kind": "OTHER"
+},
+{
+"coin": "MLN",
+"release": "2023-02-07 06:00",
+"kind": "OTHER"
+},
+{
+"coin": "WTC",
+"release": "2023-02-07 06:00",
+"kind": "OTHER"
+},
+{
+"coin": "LOOM",
+"release": "2023-02-22 11:00",
+"kind": "CROSS"
+},
+{
+"coin": "STRAX",
+"release": "2023-02-22 11:00",
+"kind": "CROSS"
+},
+{
+"coin": "OG",
+"release": "2023-02-22 11:00",
+"kind": "OTHER"
+},
+{
+"coin": "NEBL",
+"release": "2023-03-27 07:00",
+"kind": "CROSS"
+},
+{
+"coin": "DCR",
+"release": "2023-03-27 07:00",
+"kind": "OTHER"
+},
+{
+"coin": "XVG",
+"release": "2023-03-27 07:00",
+"kind": "OTHER"
+}
+]
+}
